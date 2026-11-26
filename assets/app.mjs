@@ -142,26 +142,26 @@ cycle(step){let opts=[...$('issueSelect').options],at=opts.findIndex(o=>o.select
  const fmt=t=>t?.slice(0,16).replace('T',' ');
  $('scope').textContent=c.replay?`Rolling ${c.rollingLead} h · ${fmt(c.validFrom)} — ${fmt(c.validUntil)} UTC. Different issue times; dots are the actual archived predictions.`:`Issued ${fmt(c.issue)} UTC · archived forecasts through ${fmt(c.validUntil)} UTC. The common start is the known issue-time position; the first forecast is +${Math.min(...c.paths.flatMap(p=>p.points.map(p=>p.h)))} h.`;
  const selected=this.view==='showcase'&&c.showcase;
- $('storyBanner').innerHTML=c.replay?`<strong>All rolling forecasts · ${c.rollingLead} h lead</strong><br><small>Compare dots at the same valid time. Different issues are not one forecast path.</small>`:`<strong>${this.view==='reference'&&c.paperFigure?'Paper figure · same original issue':selected?'Selected improvement example':this.view==='later'?'Later forecast archive':this.view==='models'?(c.verifiedModelTimes?.length?'Verified model comparison':'Model comparison archive'):'Single issued forecast'}</strong><br>Issued ${fmt(c.issue)} UTC · ${Math.max(...c.paths.flatMap(p=>p.points.map(p=>p.forecastLead)))} h forecast${c.validUntil>c.observedUntil?' · <span class="bad">Observation unavailable after '+fmt(c.observedUntil)+' UTC</span>':''}<br><small>${this.view==='reference'&&c.paperFigure?'21 Oct 18 UTC — 24 Oct 12 UTC verification · selected by chronological order in the paper.':selected?'Complete 6–72 h case; chosen for lower mean error and area without lower empirical coverage. All issues remain available.':c.mode==='comparison'?`${c.verifiedModelTimes?.length??0} shared verifying time${c.verifiedModelTimes?.length===1?'':'s'} across archived models. Faint white: pre-issue track context.`:'Forecast dots are unchanged. Curves are display connectors only.'}</small>`;
+ $('caseNotesContent').innerHTML=c.replay?`<strong>All rolling forecasts · ${c.rollingLead} h lead</strong><br><small>Compare dots at the same valid time. Different issues are not one forecast path.</small>`:`<strong>${this.view==='reference'&&c.paperFigure?'Paper figure · same original issue':selected?'Selected improvement example':this.view==='later'?'Later forecast archive':this.view==='models'?(c.verifiedModelTimes?.length?'Verified model comparison':'Model comparison archive'):'Single issued forecast'}</strong><br>Issued ${fmt(c.issue)} UTC · ${Math.max(...c.paths.flatMap(p=>p.points.map(p=>p.forecastLead)))} h forecast${c.validUntil>c.observedUntil?' · <span class="bad">Observation unavailable after '+fmt(c.observedUntil)+' UTC</span>':''}<br><small>${this.view==='reference'&&c.paperFigure?'21 Oct 18 UTC — 24 Oct 12 UTC verification · selected by chronological order in the paper.':selected?'Complete 6–72 h case; chosen for lower mean error and area without lower empirical coverage. All issues remain available.':c.mode==='comparison'?`${c.verifiedModelTimes?.length??0} shared verifying time${c.verifiedModelTimes?.length===1?'':'s'} across archived models. Faint white: pre-issue track context.`:'Forecast dots are unchanged. Curves are display connectors only.'}</small>`;
  const turnCase=selected&&c.storm==='SHANSHAN';
  document.body.classList.toggle('turnCase',turnCase);
  if(turnCase){
   const note=document.createElement('small');note.className='turnNote';
   note.textContent='Near Japan, Feedback reduces the northward overshoot. The observed track turns east sooner than either forecast.';
-  $('storyBanner').append(note);
+  $('caseNotesContent').append(note);
   const group=document.createElement('div');group.className='turnOptions';
   for(const [h,label] of [[48,'+48 h · Near the turn'],[72,'+72 h · Final position']]){
    const button=document.createElement('button');button.type='button';button.dataset.turnLead=h;button.textContent=label;
    button.onclick=()=>{app.timeline.h=h;app.timeline.play=false;app.timeline.render();app.changed(false)};
    group.append(button);
   }
-  $('storyBanner').append(group);
+  $('caseNotesContent').append(group);
  }
  if(c.landCheck?.length){
   const n=c.landCheck.length,m=c.landCheck.filter(x=>x.crossingSegments.some(([a,b])=>a>=12&&b>12));
   $('archiveLand').textContent=`${n-m.length} of ${n} archived forecast center lines stay over water on this map after +12 h. ${m.length?'Land intersections after +12 h: '+m.map(x=>x.model).join(', ')+'.':''}`;
   const button=document.createElement('button');button.className='archiveInfo';button.textContent='About the later tracks';
-  button.onclick=()=>$('archiveDialog').showModal();$('storyBanner').append(document.createElement('br'),button);
+  button.onclick=()=>$('archiveDialog').showModal();$('caseNotesContent').append(document.createElement('br'),button);
   if(this.view==='later'&&!this.laterExplanationSeen){this.laterExplanationSeen=true;$('archiveDialog').showModal()}
  }
  $('detail').textContent='';
@@ -264,7 +264,7 @@ hit(e,click){this.mouse.set(e.clientX/innerWidth*2-1,-e.clientY/innerHeight*2+1)
   }
  }
  const left=document.querySelector('.left').getBoundingClientRect().right+6,right=document.querySelector('.right').getBoundingClientRect().left-6;
- const top=$('storyBanner').getBoundingClientRect().bottom+4,bottom=Math.min(document.querySelector('.timeline').getBoundingClientRect().top-4,$('evidence').getBoundingClientRect().height?$('evidence').getBoundingClientRect().top-4:innerHeight);
+ const top=$('views').getBoundingClientRect().bottom+4,bottom=Math.min(document.querySelector('.timeline').getBoundingClientRect().top-4,$('evidence').getBoundingClientRect().height?$('evidence').getBoundingClientRect().top-4:innerHeight);
  const overlap=(a,b)=>a.x<b.x+b.w+4&&a.x+a.w+4>b.x&&a.y<b.y+b.h+4&&a.y+a.h+4>b.y;
  const labels=this.markerLabels.map(item=>{
   const {v}=item,pos=v.clone().project(camera);
@@ -286,7 +286,7 @@ hit(e,click){this.mouse.set(e.clientX/innerWidth*2-1,-e.clientY/innerHeight*2+1)
 class Application{async init(){await stage(0,'Loading forecast archive');const [cases,coast]=await Promise.all([loadArchiveAsset('forecasts.json'),loadArchiveAsset('coastline.json')]);this.cases=DataAdapter.normalize(cases);await stage(1,'Building WebGL scene');this.manager=new SceneManager();await stage(2,'Generating ocean, land and atmosphere');this.earth=new EarthRenderer(this.manager.scene,coast);this.atmosphere=new AtmosphereRenderer(this.manager.scene);this.weather=new WeatherEffects(this.manager.scene);await stage(3,'Preparing storm and forecast geometry');this.storm=new TyphoonSystem(this.manager.scene);this.track=new TrackRenderer(this.manager.scene);this.region=new ConformalRegionRenderer(this.manager.scene);this.windRegion=new WindRadiusRenderer(this.manager.scene);this.camera=new CameraController(this.manager);this.timeline=new TimelineController();await stage(4,'Connecting scientific controls');this.ui=new UIController();this.ui.populate();await stage(5,'Compiling procedural materials');this.manager.renderer.compile(this.manager.scene,this.manager.camera);this.elapsed=0;this.intro=false;$('introSkip').style.display='none';this.frame();this.manager.start();await stage(6,'Ready');$('loading').style.display='none';window.typhoonLab={app:this,GeoProjection,DataAdapter};}focus(){let pts=this.current.paths.filter(p=>['base','corrected'].includes(p.id)).flatMap(p=>p.points);let vec=pts.reduce((s,p)=>s.add(GeoProjection.v(p.lat,p.lon)),new THREE.Vector3()).normalize();return{lat:Math.asin(vec.y)*180/Math.PI,lon:Math.atan2(-vec.z,vec.x)*180/Math.PI}}load(i){this.current=this.cases[i];$('issueSelect').value=i;this.regionKey=null;this.timeline.set(this.current);this.ui.load(this.current);this.track.load(this.current,this.ui.colors);this.changed();this.frame()}frame(){this.camera.fit(this.current,this.ui.visible)}changed(metrics=true){this.track.update(this.timeline.h,this.ui.visible);let h=$('regionLead').value==='current'?this.timeline.h:$('regionLead').value,key=[this.current.issue,this.current.branch,$('level').value,h==='all'?'all':(this.current.paths.find(p=>p.id==='corrected')||this.current.paths[0]).points.filter(p=>p.h<=+h+.001).at(-1)?.h,h==='all',$('regionModel').value,$('regionShape').value,$('regions').checked,$('opacity').value].join('|');if(key!==this.regionKey){this.region.load(this.current,+$('level').value,h,$('regionModel').value,+$('opacity').value);this.regionKey=key}if(metrics)this.ui.metrics();let path=this.current.paths.find(p=>p.id==='corrected')||this.current.paths[0],ps=path.points;
  const selected=ps.filter(p=>p.h<=this.timeline.h+.001).at(-1),p=selected||(!this.current.replay?this.current.forecastOrigin:null)||ps[0];
  this.currentPosition=p;this.currentForecast=selected;
- for(const button of $('storyBanner').querySelectorAll('[data-turn-lead]')){
+ for(const button of $('caseNotesContent').querySelectorAll('[data-turn-lead]')){
   const active=p.h===+button.dataset.turnLead;button.classList.toggle('active',active);button.setAttribute('aria-pressed',String(active));
  }this.storm.setPosition(p);this.storm.group.scale.setScalar(.48);this.windRegion.load(p,p.windRadii,$('windRadii').checked);
  this.track.current(this.current,p.h,this.ui.visible,$('errorLinks').checked);
