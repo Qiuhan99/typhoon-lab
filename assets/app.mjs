@@ -66,6 +66,19 @@ const isApex=shape=>shape==='apex'||shape==='apex60';
 const halfDegrees=shape=>shape==='apex60'||shape==='narrow'?30:15;
 const shapeLevels=shape=>!regionShapes.includes(shape)?[]:isApex(shape)?[.05,.10,.15,.20,.25,.30]:shape==='adaptive'?[.1,.2,.3,.4,.5,.6,.7,.8,.9]:[.3,.4,.5,.6,.7,.8,.9];
 const percent=level=>Math.round(level*100)+'%';
+function fanMissReason(region, observation){
+ if(!observation||region.covered!==false||!Number.isFinite(region.halfAngle))return '';
+ const [lat,lon]=region.origin,a=lat*Math.PI/180,b=observation.lat*Math.PI/180,d=(observation.lon-lon)*Math.PI/180;
+ const az=Math.atan2(Math.sin(d)*Math.cos(b),Math.cos(a)*Math.sin(b)-Math.sin(a)*Math.cos(b)*Math.cos(d));
+ const separation=Math.acos(THREE.MathUtils.clamp(Math.cos(az-region.bearing),-1,1));
+ if(separation>region.halfAngle+1e-9){
+  const deg=x=>Math.round(x*180/Math.PI);
+  return ` · ${deg(separation)}° from axis (±${deg(region.halfAngle)}° allowed)`;
+ }
+ const distance=GeoProjection.distance({lat,lon},observation);
+ if(distance>region.hi+1e-7)return ` · ${Math.round(distance)} km from vertex (${Math.round(region.hi)} km radius)`;
+ return '';
+}
 function activeRegion(p,level,shape=$('regionShape').value){
  const regions=shape==='archive'?p?.regions:regionShapes.includes(shape)?p?.[shape]:null;
  return regions?.find(q=>Math.abs(q.level-level)<.001);
@@ -229,7 +242,7 @@ cycle(step){let opts=[...$('issueSelect').options],at=opts.findIndex(o=>o.select
  option.disabled=!c.paths.some(path=>path.points.some(p=>p[option.value]?.length||p[option.value+'Check']));
  const picker=$('regionShape');picker.disabled=[...picker.options].every(o=>o.disabled);
  if(!picker.disabled&&picker.selectedOptions[0]?.disabled)picker.value=[...picker.options].find(o=>!o.disabled).value;
- this.regionLevel(c);$('regionLead').innerHTML='<option value="current">Current time</option><option value="all">All available</option>';for(let h of [...new Set(c.paths.flatMap(p=>p.points.filter(p=>regionShapes.some(k=>p[k]?.length)).map(p=>p.h)))].sort((a,b)=>a-b))$('regionLead').add(new Option(c.replay?new Date(Date.parse(c.issue)+h*3600000).toISOString().slice(5,16).replace('T',' '):`+${h} h`,h));$('windRadii').disabled=!c.paths.some(p=>p.points.some(p=>p.windRadii));$('windNote').textContent=$('windRadii').disabled?'not provided':'';this.metrics();this.evidence();document.querySelector('.right').scrollTop=0;document.querySelector('.left').scrollTop=0;}
+ this.regionLevel(c);$('regionLead').innerHTML='<option value="current">Current time</option><option value="all">All available leads</option>';for(let h of [...new Set(c.paths.flatMap(p=>p.points.filter(p=>regionShapes.some(k=>p[k]?.length)).map(p=>p.h)))].sort((a,b)=>a-b))$('regionLead').add(new Option(c.replay?new Date(Date.parse(c.issue)+h*3600000).toISOString().slice(5,16).replace('T',' '):`+${h} h`,h));$('windRadii').disabled=!c.paths.some(p=>p.points.some(p=>p.windRadii));$('windNote').textContent=$('windRadii').disabled?'not provided':'';this.metrics();this.evidence();document.querySelector('.right').scrollTop=0;document.querySelector('.left').scrollTop=0;}
 regionLevel(c){
  const picker=$('regionShape'),shape=picker.value,apex=isApex(shape),available=!picker.disabled;
  const levels=available?shapeLevels(shape):[];
@@ -239,7 +252,7 @@ regionLevel(c){
  for(const l of levels)$('level').add(new Option(percent(l),l));
  $('level').value=available?String(old):'';
  if(available){$('levelSlider').min=apex?5:shape==='adaptive'?10:30;$('levelSlider').max=apex?30:90;$('levelSlider').step=apex?5:10;$('levelSlider').value=String(Math.round(100*old));$('levelReadout').value=$('levelSlider').value+'%';}
- $('regionNote').textContent=!available?'No matching calibrated shapes for this archive. Its forecasts and available position errors are still shown.':apex?`The vertex is the forecast point. The fan follows the path (±${halfDegrees(shape)}°). Unsupported levels are marked unavailable. Coverage is pointwise.`:shape==='adaptive'?'The axis follows the issued track with a historical bearing adjustment. Opening and radius use earlier matched errors only. Each fan covers one valid time.':shape==='corridor'?'Along-track and cross-track errors jointly calibrate an ellipse at each lead. Coverage is pointwise.':`The ${2*halfDegrees(shape)}° sector follows the issued path, with its vertex set back from the forecast point. Coverage is pointwise.`;
+ $('regionNote').textContent=!available?'No matching calibrated shapes for this archive. Its forecasts and available position errors are still shown.':apex?`The vertex is the forecast point. The fan follows the path (±${halfDegrees(shape)}°). Unsupported levels are marked unavailable. Coverage is pointwise.`:shape==='adaptive'?'The axis follows the issued track with a historical bearing adjustment. Opening and radius use earlier matched errors only. Match each fan to its white verifying point. All available leads shows the individual regions together.':shape==='corridor'?'Along-track and cross-track errors jointly calibrate an ellipse at each lead. Coverage is pointwise.':`The ${2*halfDegrees(shape)}° sector follows the issued path, with its vertex set back from the forecast point. Coverage is pointwise.`;
  if(available&&c.matchedPaperRegions)$('regionNote').textContent+=' Shapes use the identical paper Base and Feedback forecasts. Agency models are tracks only.';
 }
 label(path){return /ATCF.*CMC/i.test(path.label)?'CMC · agency forecast':/ATCF.*UKM/i.test(path.label)?'UKM · agency forecast':/ATCF.*NGX/i.test(path.label)?'NGX · agency forecast':path.label}
@@ -263,13 +276,20 @@ metrics(){
  });
  const selected=support.find(row=>Math.abs(row.nominal-level)<.001);
  const rk=selected?.shared??keys.filter(k=>getq(a.get(k))&&getq(b.get(k))&&getq(a.get(k)).method===getq(b.get(k)).method);
- const stats=map=>({error:mean(keys.map(k=>{const p=map.get(k);return GeoProjection.distance(p,{lat:p.truth[0],lon:p.truth[1]})})),area:mean(rk.map(k=>getq(map.get(k)).area)),cov:mean(rk.map(k=>+getq(map.get(k)).covered))});
+ const stats=map=>({
+  error:mean(keys.map(k=>{const p=map.get(k);return GeoProjection.distance(p,{lat:p.truth[0],lon:p.truth[1]})})),
+  area:mean(rk.map(k=>getq(map.get(k)).area)),
+  hits:rk.filter(k=>getq(map.get(k)).covered).length
+ });
  const sa=stats(a),sb=stats(b),num=(x,d=1)=>x==null?'N/A':x.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d}),date=t=>t.slice(0,16).replace('T',' ');
  const delta=sa.area>0?(sb.area/sa.area-1)*100:null,de=sb.error-sa.error;
  const box=(title,x,y,d=1)=>`<div><span>${title}</span><b>${num(x,d)} → ${num(y,d)}</b></div>`;
  const valid=keys.map(k=>a.get(k).time).sort();
- let html=`<div class="metriccaption">${this.view==='reference'&&c.paperFigure?'Paper figure · 21 Oct 12 UTC':this.view==='showcase'&&c.showcase?'Selected complete forecast':c.replay?'All rolling forecasts':'Current issued forecast'} · Base → Feedback</div><div class="statgrid">${box('Mean error · km',sa.error,sb.error)}${!rk.length?'':box('Mean area · km²',sa.area,sb.area,0)}${!rk.length?'':box('Empirical coverage · %',sa.cov*100,sb.cov*100,2)}${!rk.length?'':`<div><span>Area change · Feedback / Base</span><b class="${delta==null?'neutral':delta<=0?'good':'bad'}">${delta==null?'N/A':(delta>0?'+':'')+delta.toFixed(2)+'%'}</b></div>`}</div>`;
+ const coverage=rk.length?`<div><span>Empirical coverage · %</span><b>${num(100*sa.hits/rk.length,2)} → ${num(100*sb.hits/rk.length,2)}</b><small>${sa.hits}/${rk.length} → ${sb.hits}/${rk.length} shared targets</small></div>`:'';
+ const regionScope=rk.length?`<div class="mini region-scope">Area and coverage summarize ${rk.length} shared forecasts in this view. The region panel reports the displayed lead.</div>`:'';
+ let html=`<div class="metriccaption">${this.view==='reference'&&c.paperFigure?'Paper figure · 21 Oct 12 UTC':this.view==='showcase'&&c.showcase?'Selected complete forecast':c.replay?'All rolling forecasts':'Current issued forecast'} · Base → Feedback</div><div class="statgrid">${box('Mean error · km',sa.error,sb.error)}${!rk.length?'':box('Mean area · km²',sa.area,sb.area,0)}${coverage}${!rk.length?'':`<div><span>Area change · Feedback / Base</span><b class="${delta==null?'neutral':delta<=0?'good':'bad'}">${delta==null?'N/A':(delta>0?'+':'')+delta.toFixed(2)+'%'}</b></div>`}</div>`;
  html+=`<div class="${de<=0?'good':'bad'}">${keys.length?`Error ${de<=0?'improves':'increases'} by ${num(Math.abs(de),2)} km`: 'No paired verifying observations'}</div><div class="mini muted">N=${keys.length} paired positions · ${c.replay?c.rollingLead+' h fixed lead':'stored forecast leads'}${level?`<br>Regions: N=${rk.length} · ${Math.round(level*100)}% nominal · ${rk.length?getq(a.get(rk[0])).method:'no paired regions at this level'}`:'<br>No matching calibrated regions for this view.'}<br>${valid.length?date(valid[0])+' — '+date(valid.at(-1))+' UTC':''}</div>`;
+ html+=regionScope;
  if(c.matchedPaperRegions)html+='<div class="mini muted">Region statistics are for the matching paper Base and Feedback forecasts. Agency tracks have no regions in this view.</div>';
  if(selected&&keys.length){
   const counts=`Base ${selected.base.length}/${keys.length} · Feedback ${selected.feedback.length}/${keys.length} · Shared ${rk.length}/${keys.length}`;
@@ -289,7 +309,7 @@ metrics(){
  for(const value of [this.label?this.label(path):path.label,num(err),qs.length?num(mean(qs.map(q=>+q.covered))*100,2)+'%':'N/A',num(mean(qs.map(q=>q.area)),0)]){let td=document.createElement('td');td.textContent=value;tr.append(td)}tr.firstChild.style.color=this.colors[path.id];$('metricRows').append(tr)}
  $('metricNote').textContent=`N=${common.length} common verified predictions for visible models, matched by issue + valid time + lead. Region N=${regionCommon.length}.${common.length&&!regionCommon.length?' No regions of the same method are shared by all visible models at this level.':''}`;
  $('regionLevelsAnalysis').hidden=!support.length;
- $('regionLevelsNote').textContent=keys.length?'Available regions / paired positions. Coverage and mean area (km²) use each model’s available subset. Shared counts define the paired sidebar comparison. Horizon controls the map only.':'No paired positions with verifying observations in this view.';
+ $('regionLevelsNote').textContent=keys.length?'Available regions / paired positions. Coverage and mean area (km²) use each model’s available subset. Shared counts define the paired sidebar comparison. Horizon controls which lead is drawn. Each region verifies a single position.':'No paired positions with verifying observations in this view.';
  const cell=qs=>!qs.length?`0/${keys.length}<small>Unavailable</small>`:
   `${qs.length}/${keys.length}<small>${num(mean(qs.map(q=>+q.covered))*100,1)}% covered · ${num(mean(qs.map(q=>q.area)),0)} km²</small>`;
  $('regionLevelRows').innerHTML=keys.length?support.map(({nominal,base,feedback,shared})=>
@@ -348,7 +368,7 @@ hit(e,click){this.mouse.set(e.clientX/innerWidth*2-1,-e.clientY/innerHeight*2+1)
   line.hidden=false;line.style.left=x+'px';line.style.top=y+'px';line.style.width=Math.hypot(ex-x,ey-y)+'px';line.style.transform=`rotate(${Math.atan2(ey-y,ex-x)}rad)`;
  }
  for(let {el,v} of this.labels){let front=v.dot(camera.position.clone().sub(v))>0,p=v.clone().project(camera);el.style.display=front&&p.z<1?'block':'none';el.style.left=((p.x+1)*innerWidth/2)+'px';el.style.top=((-p.y+1)*innerHeight/2)+'px'}}destroy(){this.labels.forEach(l=>l.el.remove())}}
-class Application{async init(){await stage(0,'Loading forecast archive');const [cases,coast]=await Promise.all([loadArchiveAsset('forecasts.json'),loadArchiveAsset('coastline.json')]);this.cases=DataAdapter.normalize(cases);await stage(1,'Building WebGL scene');this.manager=new SceneManager();await stage(2,'Generating ocean, land and atmosphere');this.earth=new EarthRenderer(this.manager.scene,coast);this.atmosphere=new AtmosphereRenderer(this.manager.scene);this.weather=new WeatherEffects(this.manager.scene);await stage(3,'Preparing storm and forecast geometry');this.storm=new TyphoonSystem(this.manager.scene);this.track=new TrackRenderer(this.manager.scene);this.region=new ConformalRegionRenderer(this.manager.scene);this.windRegion=new WindRadiusRenderer(this.manager.scene);this.camera=new CameraController(this.manager);this.timeline=new TimelineController();await stage(4,'Connecting scientific controls');this.ui=new UIController();this.ui.populate();await stage(5,'Compiling procedural materials');this.manager.renderer.compile(this.manager.scene,this.manager.camera);this.elapsed=0;this.intro=false;$('introSkip').style.display='none';this.frame();this.manager.start();await stage(6,'Ready');$('loading').style.display='none';window.typhoonLab={app:this,GeoProjection,DataAdapter};try{if(!sessionStorage.getItem('typhoonQuickStartSeen')){$('quickStart').showModal();sessionStorage.setItem('typhoonQuickStartSeen','1')}}catch{}}focus(){let pts=this.current.paths.filter(p=>['base','corrected'].includes(p.id)).flatMap(p=>p.points);let vec=pts.reduce((s,p)=>s.add(GeoProjection.v(p.lat,p.lon)),new THREE.Vector3()).normalize();return{lat:Math.asin(vec.y)*180/Math.PI,lon:Math.atan2(-vec.z,vec.x)*180/Math.PI}}load(i){this.current=this.cases[i];$('issueSelect').value=i;this.regionKey=null;this.timeline.set(this.current);this.ui.load(this.current);this.track.load(this.current,this.ui.colors);this.changed();this.frame()}frame(){this.camera.fit(this.current,this.ui.visible)}changed(metrics=true){this.track.update(this.timeline.h,this.ui.visible);let h=$('regionLead').value==='current'?this.timeline.h:$('regionLead').value,key=[this.current.issue,this.current.branch,$('level').value,h==='all'?'all':(this.current.paths.find(p=>p.id==='corrected')||this.current.paths[0]).points.filter(p=>p.h<=+h+.001).at(-1)?.h,h==='all',$('regionModel').value,$('regionShape').value,$('regions').checked,$('opacity').value].join('|');if(key!==this.regionKey){this.region.load(this.current,+$('level').value,h,$('regionModel').value,+$('opacity').value);this.regionKey=key}if(metrics)this.ui.metrics();let path=this.current.paths.find(p=>p.id==='corrected')||this.current.paths[0],ps=path.points;
+class Application{async init(){await stage(0,'Loading forecast archive');const [cases,coast]=await Promise.all([loadArchiveAsset('forecasts.json'),loadArchiveAsset('coastline.json')]);this.cases=DataAdapter.normalize(cases);await stage(1,'Building WebGL scene');this.manager=new SceneManager();await stage(2,'Generating ocean, land and atmosphere');this.earth=new EarthRenderer(this.manager.scene,coast);this.atmosphere=new AtmosphereRenderer(this.manager.scene);this.weather=new WeatherEffects(this.manager.scene);await stage(3,'Preparing storm and forecast geometry');this.storm=new TyphoonSystem(this.manager.scene);this.track=new TrackRenderer(this.manager.scene);this.region=new ConformalRegionRenderer(this.manager.scene);this.windRegion=new WindRadiusRenderer(this.manager.scene);this.camera=new CameraController(this.manager);this.timeline=new TimelineController();await stage(4,'Connecting scientific controls');this.ui=new UIController();this.ui.populate();await stage(5,'Compiling procedural materials');this.manager.renderer.compile(this.manager.scene,this.manager.camera);this.elapsed=0;this.intro=false;$('introSkip').style.display='none';this.frame();this.manager.start();await stage(6,'Ready');$('loading').style.display='none';window.typhoonLab={app:this,GeoProjection,DataAdapter};try{if(!sessionStorage.getItem('typhoonQuickStartSeen')){$('quickStart').showModal();sessionStorage.setItem('typhoonQuickStartSeen','1')}}catch{}}focus(){let pts=this.current.paths.filter(p=>['base','corrected'].includes(p.id)).flatMap(p=>p.points);let vec=pts.reduce((s,p)=>s.add(GeoProjection.v(p.lat,p.lon)),new THREE.Vector3()).normalize();return{lat:Math.asin(vec.y)*180/Math.PI,lon:Math.atan2(-vec.z,vec.x)*180/Math.PI}}load(i){this.current=this.cases[i];$('issueSelect').value=i;this.regionKey=null;this.readoutKey=null;this.timeline.set(this.current);this.ui.load(this.current);this.track.load(this.current,this.ui.colors);this.changed();this.frame()}frame(){this.camera.fit(this.current,this.ui.visible)}changed(metrics=true){this.track.update(this.timeline.h,this.ui.visible);let h=$('regionLead').value==='current'?this.timeline.h:$('regionLead').value,key=[this.current.issue,this.current.branch,$('level').value,h==='all'?'all':(this.current.paths.find(p=>p.id==='corrected')||this.current.paths[0]).points.filter(p=>p.h<=+h+.001).at(-1)?.h,h==='all',$('regionModel').value,$('regionShape').value,$('regions').checked,$('opacity').value].join('|');if(key!==this.regionKey){this.region.load(this.current,+$('level').value,h,$('regionModel').value,+$('opacity').value);this.regionKey=key}if(metrics)this.ui.metrics();let path=this.current.paths.find(p=>p.id==='corrected')||this.current.paths[0],ps=path.points;
  const selected=ps.filter(p=>p.h<=this.timeline.h+.001).at(-1),p=selected||(!this.current.replay?this.current.forecastOrigin:null)||ps[0];
  this.currentPosition=p;this.currentForecast=selected;
  for(const button of $('caseNotesContent').querySelectorAll('[data-turn-lead]')){
@@ -368,6 +388,39 @@ class Application{async init(){await stage(0,'Loading forecast archive');const [
   const paths=this.current.paths, ids=$('regionModel').value==='both'?['base','corrected']:[$('regionModel').value];
   const missing=ids.filter(id=>!available(paths.find(path=>path.id===id)));
   if(missing.length)$('regionBadge').textContent+=` · unavailable: ${missing.map(id=>id==='corrected'?'Feedback':id==='base'?'Base':id).join(', ')}`;
+ }
+ const readout=$('regionReadout'),overlayLead=$('regionLead').value;
+ readout.hidden=!$('regions').checked||!nominal;
+ const readoutH=overlayLead==='current'||overlayLead==='all'?selected?.h:+overlayLead;
+ const readoutKey=this.regionKey+'|'+readoutH;
+ if(!readout.hidden&&this.readoutKey!==readoutKey){
+  this.readoutKey=readoutKey;
+  const paths=this.current.paths.filter(path=>$('regionModel').value==='both'?['base','corrected'].includes(path.id):path.id===$('regionModel').value);
+  const reference=paths.flatMap(path=>path.points).find(q=>q.h===readoutH&&q.forecastLead>0);
+  readout.replaceChildren();
+  if(reference){
+   const label=document.createElement('div');
+   label.className='muted';
+   label.textContent=`+${reference.forecastLead} h · ${reference.time.slice(5,16).replace('T',' ')} UTC · ${percent(nominal)} nominal`;
+   readout.append(label);
+   for(const path of paths){
+    const q=path.points.find(q=>q.h===readoutH),region=qFor(q);
+    const el=document.createElement('div');el.className='region-readout-row';
+    const name=document.createElement('span'),area=document.createElement('strong'),status=document.createElement('span');
+    name.textContent=path.id==='base'?'Base':path.id==='corrected'?'Feedback':path.label;
+    area.textContent=region?`${Math.round(region.area).toLocaleString('en-US')} km²`:'Unavailable';
+    const verifying=this.current.observations.find(o=>o.time===q?.time);
+    if(region){
+     status.className=region.covered==null?'muted':region.covered?'good':'bad';
+     status.textContent=region.covered==null?'Awaiting verification':
+      region.covered?'Observed point inside':'Observed point outside'+fanMissReason(region,verifying);
+    }else{
+     status.className='muted';
+     status.textContent='No calibrated region for this lead';
+    }
+    el.append(name,area,status);readout.append(el);
+   }
+  }else readout.textContent='Move the timeline to a forecast lead.';
  }
  const degrees=x=>Math.round((x*180/Math.PI+360)%360)+'°';
  const relative=x=>Math.round(x*180/Math.PI)+'°';
