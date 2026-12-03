@@ -89,6 +89,7 @@ class ObservationIntake {
   $('quickObservations').onclick=$('observationsOpen').onclick;
   $('staticObservationsHint').hidden=!!token;
   $('runObservations').hidden=!token;
+  $('localForecastModeControl').hidden=!token;
   $('observationExample').onclick=$('quickExample').onclick;
   $('observationFile').onchange=event=>this.loadFile(event.target);
   $('saveObservations').onclick=()=>this.save(this.input.payload.stormId+'-observations.json',
@@ -159,7 +160,7 @@ class ObservationIntake {
   if(!this.input?.ready||!this.token)return;
   return this.task('Running the two TabPFN stages on this computer…',async()=>{
    const response=await fetch('/forecast',{method:'POST',headers:{'Content-Type':'application/json','X-Typhoon-Token':this.token},
-    body:JSON.stringify(this.input.payload)});
+    body:JSON.stringify({...this.input.payload,forecastMode:$('localForecastMode').value})});
    const result=await response.json();
    if(!response.ok)throw Error(result.error||'Local forecast failed.');
    this.ui.loadForecastPackage(result);
@@ -171,6 +172,11 @@ class ObservationIntake {
 
 // Derived views retain issued coordinates and never create interpolated forecasts.
 class ForecastViews {
+ static cycleCases(cases,storm) {
+  const sameStorm=cases.filter(c=>c.storm===storm&&!c.replay);
+  const refits=sameStorm.filter(c=>c.experiment===rollingExperiment);
+  return (refits.length?refits:sameStorm.filter(c=>c.mode==='paper')).sort((a,b)=>a.issue.localeCompare(b.issue));
+ }
  static rollingViews(cases) {
   const result=[...cases];
   const originals=cases.filter(c=>c.mode==='paper'&&!c.replay);
@@ -186,8 +192,18 @@ class ForecastViews {
   }
   return result;
  }
- static performance(cases,storm) {
-  const originals=cases.filter(c=>c.storm===storm&&c.mode==='paper'&&c.experiment==='paper_raw_coordinates'&&!c.replay);
+ static paperCases(cases,storm){
+  return cases.filter(c=>c.storm===storm&&c.mode==='paper'&&c.experiment==='paper_raw_coordinates'&&!c.replay);
+ }
+ static evaluationCases(cases,storm,strategy,issue){
+  if(strategy==='refit')return this.cycleCases(cases,storm).filter(c=>c.experiment===rollingExperiment);
+  const paper=this.paperCases(cases,storm);
+  if(strategy!=='fixed')return paper;
+  const fixed=paper.find(c=>c.issue===issue)||paper.find(c=>c.paperFigure)||paper.find(c=>c.showcase)||paper[0];
+  return fixed?[fixed]:[];
+ }
+ static performance(cases,storm,strategy='archive',issue) {
+  const originals=this.evaluationCases(cases,storm,strategy,issue);
   const pairs=new Map(),key=p=>[p.issuedAt,p.time,p.forecastLead].join('|');
   for(const c of originals){
    const a=c.paths.find(p=>p.id==='base'),b=c.paths.find(p=>p.id==='corrected');
@@ -203,7 +219,9 @@ class ForecastViews {
    const n=rr.length,base=n?rr.reduce((s,p)=>s+p.base,0)/n:null,feedback=n?rr.reduce((s,p)=>s+p.feedback,0)/n:null,times=rr.map(p=>p.time).sort();
    return {n,base,feedback,reduction:base>0?(1-feedback/base)*100:null,improved:rr.filter(p=>p.feedback<p.base).length,issues:new Set(rr.map(p=>p.issue)).size,validFrom:times[0],validUntil:times.at(-1)};
   };
-  return {storm,...summarize(rows),leads:[...new Set(rows.map(p=>p.lead))].sort((a,b)=>a-b).map(lead=>({lead,...summarize(rows.filter(p=>p.lead===lead))}))};
+  const summary={storm,...summarize(rows),leads:[...new Set(rows.map(p=>p.lead))].sort((a,b)=>a-b).map(lead=>({lead,...summarize(rows.filter(p=>p.lead===lead))}))};
+  if(strategy!=='archive')summary.strategy=strategy;
+  return summary;
  }
  static window(c,lead) {
   if(c.replay||lead==='all'||!Number.isFinite(+lead))return c;
@@ -282,6 +300,7 @@ function activeRegion(p,level,shape=$('regionShape').value){
 const probabilityModes=['field','contours','fan'];
 const probabilityLevels=[.1,.2,.3,.4,.5,.6,.7,.8,.9,.95];
 const modelNames={base:'TabPFN Base',corrected:'TabPFN · R-ICL'};
+const rollingExperiment='local_f0_rolling_r_icl_v1';
 const displayBranch=name=>name.replace(/residual feedback|direct.feedback/gi,'R-ICL');
 function geographicOffset(from,to){
  const rad=Math.PI/180,a=from.lat*rad,b=to.lat*rad,d=(to.lon-from.lon)*rad;
@@ -346,21 +365,23 @@ function quantileSorted(values,p){
  const at=(values.length-1)*p,lo=Math.floor(at),hi=Math.ceil(at);
  return values[lo]+(values[hi]-values[lo])*(at-lo);
 }
-function weightedFanKDE(field,history,motion){
+function weightedFanKDE(field,history,motion,tuning={}){
  const [speed,direction,turn]=motion;
+ const {bandwidth=1,motionMix=.75,motionWidth=1}=tuning;
  const relative=history.map(([, ,s,h,t])=>{
   const dv=Math.log((1+s)/(1+speed))/.7;
-  return Math.exp(-.5*(dv*dv+(wrapAngle(h-direction)/.95)**2+(wrapAngle(t-turn)/.75)**2));
+  return Math.exp(-.5*(dv*dv+(wrapAngle(h-direction)/.95)**2+(wrapAngle(t-turn)/.75)**2)/motionWidth**2);
  });
  const total=relative.reduce((a,b)=>a+b,0);
- const weights=relative.map(x=>total>0?.75*x/total+.25/history.length:1/history.length);
+ const weights=relative.map(x=>total>0?motionMix*x/total+(1-motionMix)/history.length:1/history.length);
  const effectiveN=1/weights.reduce((sum,w)=>sum+w*w,0);
  const cdf=[];let sum=0;
  for(const w of weights){sum+=w;cdf.push(sum)}
  // Same deterministic sampler and seed for historical calibration queries and live queries.
  let state=3498085;
  const random=()=>{state=(Math.imul(state,1664525)+1013904223)>>>0;return (state+.5)/4294967296};
- const [[a],[c,d]]=field.inverse;
+ const inverse=field.inverse.map(row=>row.map(value=>value/bandwidth));
+ const [[a],[c,d]]=inverse;
  const samples=[],counts=new Uint16Array(history.length);
  for(let i=0;i<2000;i++){
   const u=random();let lo=0,hi=cdf.length-1;
@@ -372,14 +393,14 @@ function weightedFanKDE(field,history,motion){
  }
  const centers=[],bootstrapWeights=[];
  counts.forEach((count,i)=>{if(count){centers.push(history[i].slice(0,2));bootstrapWeights.push(count/2000)}});
- return {samples,centers,weights:bootstrapWeights,inverse:field.inverse,normalizer:field.normalizer,effectiveN};
+ return {samples,centers,weights:bootstrapWeights,inverse,normalizer:field.normalizer/bandwidth**2,effectiveN};
 }
-function fitDirectionalFan(point,bearing,motion,anchors,radius,field,fit){
+function fitDirectionalFan(point,bearing,motion,anchors,radius,field,fit,tuning){
  const anchor=chooseFanAnchor(point,anchors,radius);
  if(!anchor)return null;
  const [distance,track]=geographicOffset(anchor,point);
  const innerFloor=Math.max(2,Math.min(120,.18*distance));
- const kde=weightedFanKDE(field,fit,motion);
+ const kde=weightedFanKDE(field,fit,motion,tuning);
  const polarSamples=[];
  for(const [x,y] of kde.samples){
   if(Math.hypot(x,y)>radius)continue;
@@ -443,6 +464,35 @@ function directionalRegion(fan,rank,level,kind,truth,polar=polarBounds(fan,rank)
  const angularRange=visible.length?[visible[0].theta,visible.at(-1).theta]:null;
  return {rank,level,kind,method:'Bounded directional fan',angularRange,slices,area,mass:Math.min(1,mass),
   covered:truth?directionalScore(fan,truth)<=rank+1e-10:null};
+}
+function maximumFanRank(fan){
+ const far=fan.distance+fan.radius;
+ return Math.max(...[fan.innerFloor,far].flatMap(r=>[-FAN_LIMIT,FAN_LIMIT].map(angle=>fanRank(fan,r,angle))));
+}
+function integratedRankLookup(fan,maxRank){
+ const polar=polarBounds(fan,maxRank),cells=[],da=(polar.right-polar.left)/128;
+ for(let i=0;i<128;i++){
+  const angle=polar.left+(i+.5)*da,radii=boundedRay(fan,polar,angle);
+  if(!radii)continue;
+  const [near,far]=radii,dr=(far-near)/16;
+  for(let j=0;j<16;j++){
+   const r=near+(j+.5)*dr;
+   const target=fromVector(forward(fan.anchor,fan.track+angle,r));
+   const [x,y,distance]=fieldCoordinates(fan.point,fan.bearing,target);
+   const t=distance/R,jacobian=t>1e-10?t/Math.sin(t):1;
+   const mass=fieldDensity(fan.kde,x,y)*R*Math.sin(r/R)*jacobian*dr*da;
+   cells.push([fanRank(fan,r,angle),mass]);
+  }
+ }
+ cells.sort((a,b)=>a[0]-b[0]);
+ let total=0;
+ for(const cell of cells){total+=cell[1];cell[1]=total}
+ return target=>{
+  const i=cells.findIndex(cell=>cell[1]>=target);
+  if(i<0)return maxRank;
+  const [rank,mass]=cells[i],[previousRank,previousMass]=cells[i-1]??[0,0];
+  return previousRank+(rank-previousRank)*(target-previousMass)/(mass-previousMass);
+ };
 }
 const formatProbabilityMass=mass=>(mass*100).toFixed(1)+'%';
 const formatFanArea=area=>Math.round(area).toLocaleString('en-US')+' km²';
@@ -515,7 +565,7 @@ function fanTexture(fan){
  values.forEach((v,i)=>{const n=Math.round(v/peak*65535);bytes[i*4]=n>>8;bytes[i*4+1]=n&255;bytes[i*4+3]=255});
  return {side,extent,peak,bytes,...fan.kde};
 }
-function fanCalScores(field,motionData,radius,lead,cutoff){
+function fanCalScores(field,motionData,radius,lead,cutoff,tuning){
  const cached=fanCalibration.get(motionData)??new Map();
  fanCalibration.set(motionData,cached);
  const byRow=cached.get(radius)??new Map();
@@ -528,7 +578,7 @@ function fanCalScores(field,motionData,radius,lead,cutoff){
   let score=Infinity;
   if(!outside){
    const anchors=history.map(([h,a,b])=>({...fromVector(tangentPosition(target,0,a,b)),forecastLead:h}));
-   const fan=fitDirectionalFan(target,0,[speed,direction,turn],anchors,radius,field,motionData.fit);
+   const fan=fitDirectionalFan(target,0,[speed,direction,turn],anchors,radius,field,motionData.fit,tuning);
    score=directionalScore(fan,fromVector(tangentPosition(target,0,x,y)));
   }
   const result={time,score,outside};
@@ -542,15 +592,19 @@ function getDirectionalProfile(point,name){
  const store=fanModels.get(info)??new Map();
  fanModels.set(info,store);
  if(store.has(name))return store.get(name);
- const {field,bearing,motion,geometry}=info;
- const fan=fitDirectionalFan(point,bearing,geometry.motion,geometry.anchors,profile.radius,field,motion.fit);
+ const {field,bearing,motion}=info;
+ const fan=fitPointFan(point,name);
  if(!fan){store.set(name,null);return null}
  const truth=point.truth?{lat:point.truth[0],lon:point.truth[1]}:null;
- const cutoff=Date.parse(point.issuedAt),lead=point.forecastLead;
- const calibration=fanCalScores(field,motion,profile.radius,lead,cutoff);
+ const cutoff=Number.isFinite(info.calibrationCutoff)?info.calibrationCutoff:Date.parse(point.issuedAt),lead=point.forecastLead;
+ const calibration=info.rollingHistory?
+  info.rollingHistory.filter(row=>row.time<cutoff).map(({time,point:earlier,truth})=>{
+   const previous=fitPointFan(earlier,name);
+   return {time,score:directionalScore(previous,truth),outside:!previous||geographicOffset(earlier,truth)[0]>previous.radius};
+  }):fanCalScores(field,motion,fan.radius,lead,cutoff,info.tuning);
  const finite=calibration.map(row=>row.score).filter(Number.isFinite).sort((a,b)=>a-b);
  const n=calibration.length,cohort=n>=32?{n,finite:finite.length,diskN:calibration.filter(row=>!row.outside).length,
-  support:finite.length/(n+1),last:new Date(calibration.at(-1).time).toISOString()}:null;
+  support:finite.length/(n+1),last:new Date(Math.max(...calibration.map(row=>row.time))).toISOString()}:null;
  const allRegions=new Map();
  const getRegion=(kind,level,q)=>{
   const cacheKey=[kind,level,q].join('|');
@@ -561,10 +615,50 @@ function getDirectionalProfile(point,name){
   const k=Math.ceil(level*(n+1));
   return cohort&&k>=1&&k<=finite.length?getRegion('conformal',level,finite[k-1]):null;
  };
- const modelRegions=()=>[.20,.42,.68].map(q=>getRegion('model',q,quantileSorted(fan.scores,q)));
- const result={...profile,fan,cohort,getCalibrated,modelRegions,truth,texture:null};
+ const maxRank=maximumFanRank(fan);
+ const maximumRegion=()=>getRegion('model',null,maxRank);
+ let layers=null;
+ const modelRegions=()=>{
+  if(layers)return layers;
+  const maximum=maximumRegion(),supported=[.50,.70,.90].filter(target=>target<maximum.mass-.001);
+  const includeMax=supported.length<3;
+  const targets=[...supported];
+  const first=supported[0]??maximum.mass,missing=3-supported.length-Number(includeMax);
+  for(let i=1;i<=missing;i++)targets.push(first*i/(missing+1));
+  const rankAt=integratedRankLookup(fan,maxRank);
+  layers=targets.sort((a,b)=>a-b).map(target=>{
+   let rank=rankAt(target),region=getRegion('model',target,rank);
+   // Refine against the displayed region integral if the rank-grid estimate misses.
+   if(Math.abs(region.mass-target)>.0015){
+    let lo=0,hi=maxRank;
+    for(let i=0;i<9;i++){
+     if(region.mass<target)lo=rank;
+     else hi=rank;
+     rank=(lo+hi)/2;
+     region=getRegion('model',target,rank);
+     if(Math.abs(region.mass-target)<.001)break;
+    }
+   }
+   return region;
+  });
+  if(includeMax)layers.push(maximum);
+  return layers;
+ };
+ const result={...profile,radius:fan.radius,fan,cohort,getCalibrated,modelRegions,maximumRegion,truth,texture:null,
+  calibrationN:n};
  store.set(name,result);
  return result;
+}
+const pointFans=new WeakMap();
+function fitPointFan(point,name){
+ const info=point.probability,profiles=pointFans.get(info)??new Map();
+ if(profiles.has(name))return profiles.get(name);
+ const {field,bearing,motion,geometry}=info;
+ const radius=info.radii?.[name]??info.profiles[name].radius;
+ const fan=fitDirectionalFan(point,bearing,geometry.motion,geometry.anchors,radius,field,motion.fit,info.tuning);
+ profiles.set(name,fan);
+ pointFans.set(info,profiles);
+ return fan;
 }
 
 function attachProbabilityFields(cases,library){
@@ -578,12 +672,13 @@ function attachProbabilityFields(cases,library){
    // Strip derived metadata in imports, then derive it only for a compatible predictor.
    delete p.probability;
    const paper=c.experiment==='paper_raw_coordinates'||(c.experiment==='two_stage_0A_raw_coordinates_v1'&&p.matchedPaperRegions);
-   const local=c.experiment==='local_f0_r_icl_v1'&&c.modelVersion==='TabPFN v3.5';
+   const rolling=c.experiment===rollingExperiment&&c.modelVersion==='TabPFN v3.5';
+   const local=(c.experiment==='local_f0_r_icl_v1'||rolling)&&c.modelVersion==='TabPFN v3.5';
    if((!paper&&!local)||!modelNames[path.id])return;
    const field=library?.groups?.[path.id+':'+p.forecastLead];
    const cutoff=Date.parse(p.issuedAt);
    if(!field||!(Date.parse(field.fitEnd)<cutoff))return;
-   const canonical=paperBearings.get(key(p,path.id));
+   const canonical=paper?paperBearings.get(key(p,path.id)):null;
    const bearing=canonical?.bearing??localBearing(path.points,i);
    const geometry=canonical?.geometry??forecastMotion(path,c.forecastOrigin,i);
    const motion=library?.motion?.[path.id+':'+p.forecastLead];
@@ -593,7 +688,7 @@ function attachProbabilityFields(cases,library){
    const verification=verifying?{r:verifying[2],density:fieldDensity(field,verifying[0],verifying[1])}:null;
    const profiles={};
    for(const [name,profile] of Object.entries(field.profiles)){
-    const cohort=profile.cohorts.filter(row=>Date.parse(row.last)<cutoff).at(-1);
+    const cohort=rolling?null:profile.cohorts.filter(row=>Date.parse(row.last)<cutoff).at(-1);
     const regions={};
     for(const [level,q] of Object.entries(cohort?.regions??{})){
      const covered=verification?verification.r<=profile.radius+1e-8&&verification.density>=q.threshold:null;
@@ -602,7 +697,10 @@ function attachProbabilityFields(cases,library){
     profiles[name]={radius:profile.radius,diskMass:profile.diskMass,cohort,regions,verification};
    }
    // Keep the shared grid out of serialized forecast packages.
-   Object.defineProperty(p,'probability',{value:{field,bearing,profiles,geometry,motion},configurable:true});
+   const tuning=library.fanTuning?.parameters?.[path.id+':'+p.forecastLead];
+   const radii=library.fanTuning?.radii?.[p.forecastLead];
+   Object.defineProperty(p,'probability',{value:{field,bearing,profiles,geometry,motion,tuning,radii,
+    rollingHistory:rolling?[]:null,calibrationCutoff:rolling?Date.parse(c.cutoff):null},configurable:true});
   });
  }
  // Built-in fixed-lead archives retain their original issued tangent.
@@ -610,6 +708,24 @@ function attachProbabilityFields(cases,library){
   const source=cases.filter(q=>q.storm===c.storm&&q.mode==='paper'&&!q.replay);
   const map=new Map(source.flatMap(q=>(q.paths.find(item=>item.id===path.id)?.points??[]).map(p=>[key(p,path.id),p])));
   for(const p of path.points){const original=map.get(key(p,path.id));if(original?.probability)Object.defineProperty(p,'probability',{value:original.probability,configurable:true})}
+ }
+ const history=new Map();
+ const rollingCases=cases.filter(c=>c.experiment===rollingExperiment&&!c.replay).sort((a,b)=>Date.parse(a.issue)-Date.parse(b.issue));
+ for(const c of rollingCases){
+  const fixes=new Map(c.observations.map(o=>[Date.parse(o.time),o]));
+  for(const path of c.paths)for(const p of path.points){
+   const info=p.probability;
+   if(!info?.rollingHistory||!info.geometry)continue;
+   const id=[c.stormId,c.mode,c.retrospectiveReplay,path.id,p.forecastLead].join('|');
+   const previous=history.get(id)??[];
+   info.rollingHistory=previous.slice();
+   const fix=fixes.get(Date.parse(p.time)),available=Date.parse(fix?.availableAt);
+   const cutoff=info.calibrationCutoff,created=c.retrospectiveReplay?cutoff:Date.parse(c.generatedAt);
+   if(available>=Date.parse(p.time)&&created<Date.parse(p.time)){
+    previous.push({time:available,point:p,truth:fix});
+    history.set(id,previous);
+   }
+  }
  }
 }
 function selectedProfile(p){return p?.probability?.profiles[$('maximumRadius').value||'adaptive']}
@@ -862,7 +978,7 @@ class ConformalRegionRenderer{
    node.style.color=index===0?'#ecfcff':color;
    node.textContent=formatProbabilityMass(cumulative?band.cumulativeMass:band.mass);
    $('fieldLabels').append(node);
-   this.labels.push({node,points:fanLabelPoints(profile.fan,band),level:band.region.level,inside:true});
+   this.labels.push({node,points:fanLabelPoints(profile.fan,band),level:band.region.level??.95,inside:true});
   }
   const band=bands.at(-1),node=document.createElement('div');
   node.className='fan-outside';
@@ -993,14 +1109,14 @@ go(mode,p){let target=GeoProjection.v(p.lat,p.lon),north=GeoProjection.v(Math.mi
 class TimelineController{
  constructor(){this.h=0;this.play=false;this.max=72;$('play').onclick=()=>{if(this.h>=this.max)this.h=0;this.play=!this.play;this.render();app.changed()};$('resetTime').onclick=()=>{this.h=0;this.play=false;this.render();app.changed()};$('time').oninput=e=>{this.h=this.stops.reduce((a,b)=>Math.abs(b-+e.target.value)<Math.abs(a-+e.target.value)?b:a);this.play=false;this.render();app.changed()}}
  set(c){this.stops=[...new Set([0,...c.paths.flatMap(p=>p.points.map(p=>p.h))])].sort((a,b)=>a-b);this.max=this.stops.at(-1);this.h=!c.replay&&app?.ui?.view==='later'&&c.verifiedModelTimes?.length?(Date.parse(c.verifiedModelTimes.at(-1))-Date.parse(c.issue))/3600000:this.max;this.play=false;$('time').max=this.max;$('time').setAttribute('aria-label','Valid time in archived forecast');const ticks=this.stops.filter((h,i,a)=>a.length<=5||i%Math.ceil((a.length-1)/4)===0||i===a.length-1);$('ticks').innerHTML=ticks.map(h=>`<span style="position:absolute;left:${h/(this.max||1)*100}%;transform:translateX(${h===0?'0':h===this.max?'-100':'-50'}%)">${c.replay?new Date(Date.parse(c.issue)+h*3600000).toISOString().slice(5,16).replace('T',' '):'+'+Math.round(h)+' h'}</span>`).join('');this.render()}
- render(){const shown=this.stops.filter(h=>h<=this.h+.001).at(-1)??0;$('time').value=this.h;$('play').textContent=this.play?'Ⅱ':'▶';$('leadBadge').textContent=app?.current?.replay?`Rolling ${app.current.rollingLead} h forecasts`:shown===0?'Known origin · +0 h':`Forecast +${shown} h`;$('clock').textContent=new Date(Date.parse(app.current.issue)+shown*3600000).toISOString().slice(0,16).replace('T',' ')+' UTC'}
+ render(){const shown=this.stops.filter(h=>h<=this.h+.001).at(-1)??0;$('time').value=this.h;$('play').textContent=this.play?'Ⅱ':'▶';$('leadBadge').textContent=app?.current?.replay?`Rolling ${app.current.rollingLead} h forecasts`:shown===0?'Known origin · +0 h':`Forecast +${shown} h`;$('clock').textContent=new Date(Date.parse(app.current.issue)+shown*3600000).toISOString().slice(0,16).replace('T',' ')+' UTC';$('forecastClockScope').textContent=app.current.experiment===rollingExperiment?(app.current.retrospectiveReplay?'REPLAY CYCLE · UTC':'LOCAL FORECAST · UTC'):'ARCHIVED FORECAST · UTC'}
  update(dt){if(this.play){this.h=Math.min(this.max,this.h+dt*+$('speed').value);if(this.h>=this.max)this.play=false;this.render();app.changed(false)}}destroy(){}
 }
 class DataAdapter{static normalize(cases){if(!Array.isArray(cases)){let d=cases;if(d.paths){cases=[d];return this.normalize(cases)}cases=[{storm:d.storm.name,issue:d.storm.issueTime,branch:'Imported research data',observations:d.observations||[],paths:Object.entries(Object.groupBy?Object.groupBy(d.forecasts,p=>p.model):d.forecasts.reduce((a,p)=>((a[p.model]??=[]).push(p),a),{})).map(([id,ps])=>({id:id==='tabpfn_baseline'?'base':id==='residual_corrected'?'corrected':id,label:id,points:ps.map(p=>({...p,h:p.horizonHours,regions:p.conformalRegion?[{...p.conformalRegion}]:[]}))}))}]}for(let c of cases){c.mode??='paper';c.experiment??='imported';c.stormId??=c.storm;c.branch??='Imported local experiment';if(!c.storm||!Number.isFinite(Date.parse(c.issue)))throw Error('Invalid storm or issue time');for(let path of c.paths){path.points.sort((a,b)=>a.h-b.h);for(let p of path.points){p.time??=new Date(Date.parse(c.issue)+p.h*3600000).toISOString();p.issuedAt??=c.issue;p.forecastLead??=p.h;if(!Number.isFinite(p.lat)||Math.abs(p.lat)>90||!Number.isFinite(p.lon)||!Number.isFinite(p.h)||p.h<0)throw Error('Invalid coordinates or horizon');p.lon=((p.lon+180)%360+360)%360-180;for(let q of p.regions||[]){if(!Number.isFinite(q.level)||q.level<=0||q.level>=1)throw Error('Region level must be between 0 and 1');if(q.polygon){if(q.polygon.length<3||q.polygon.some(v=>v.length!==2||!v.every(Number.isFinite)||Math.abs(v[1])>90))throw Error('Invalid region polygon');continue;}if(q.semiMajorKm){let t=(90-(q.bearingDegrees||0))*Math.PI/180,a=q.semiMajorKm,b=q.semiMinorKm;q.sigma=[a*a*Math.cos(t)**2+b*b*Math.sin(t)**2,(a*a-b*b)*Math.cos(t)*Math.sin(t),a*a*Math.sin(t)**2+b*b*Math.cos(t)**2];q.hi=1;q.lo=0}if(!q.sigma||q.sigma[0]<=0||q.sigma[0]*q.sigma[2]-q.sigma[1]**2<=0)throw Error('Region covariance must be positive definite')}}}c.observations=(c.observations||[]).map(o=>({...o,time:o.time||o.valid_at_utc})).sort((a,b)=>Date.parse(a.time)-Date.parse(b.time));for(let path of c.paths)for(let p of path.points){if(!p.truth){let t=Date.parse(p.time||c.issue)+(!p.time?p.h*3600000:0),o=c.observations.find(o=>Date.parse(o.time)===t);if(o)p.truth=[o.lat,o.lon]}}c.validFrom??=c.paths.flatMap(p=>p.points.map(p=>p.time)).sort()[0];c.validUntil??=c.paths.flatMap(p=>p.points.map(p=>p.time)).sort().at(-1);c.observedFrom??=c.observations[0]?.time||'Unavailable';c.observedUntil??=c.observations.at(-1)?.time||'Unavailable';}return cases}}
 class PerformanceCharts {
  static number(value,digits=2){return value==null?'N/A':value.toLocaleString('en-US',{minimumFractionDigits:digits,maximumFractionDigits:digits})}
  static change(value){return value==null?'N/A':`${value<0?'−':'+'}${Math.abs(value).toFixed(2)}%`}
- static plot(rows,selected,changes=false){
+ static plot(rows,selected,changes=false,refit=false){
   const W=720,H=300,left=62,right=22,top=22,bottom=changes?54:64,width=W-left-right,height=H-top-bottom;
   const x=h=>left+(h-6)/66*width;
   let lo=0,hi;
@@ -1013,7 +1129,7 @@ class PerformanceCharts {
   if(!changes)for(const [field,color] of [['base',COL.base],['feedback',COL.corrected]]){
    // Connect only adjacent stored leads, leaving gaps if a lead is absent.
    const chunks=[];let chunk=[];
-   for(const row of rows){if(chunk.length&&row.lead-chunk.at(-1).lead>6){chunks.push(chunk);chunk=[]}chunk.push(row)}chunks.push(chunk);
+   for(const row of rows){if(!refit&&chunk.length&&row.lead-chunk.at(-1).lead>6){chunks.push(chunk);chunk=[]}chunk.push(row)}chunks.push(chunk);
    for(const points of chunks)out+=`<polyline points="${points.map(r=>`${x(r.lead)},${y(r[field])}`).join(' ')}" fill="none" stroke="${color}" stroke-width="3"/>`;
   }
   for(const row of rows){
@@ -1032,10 +1148,10 @@ class PerformanceCharts {
  }
  static render(data,selected){
   const num=(v,d=2)=>this.number(v,d),change=v=>this.change(v);
-  if(!data.n){$('performanceCards').textContent='No paired paper forecasts are archived for this cyclone.';for(const id of ['performanceErrors','performanceChanges','performanceRows','performanceDetail','performanceScope'])$(id).replaceChildren();return}
+  if(!data.n){$('performanceCards').textContent='No paired forecasts in this evaluation cohort.';for(const id of ['performanceErrors','performanceChanges','performanceRows','performanceDetail','performanceScope'])$(id).replaceChildren();return}
   const sign=data.reduction>=0?'good':'bad';
-  $('performanceCards').innerHTML=`<div><span>Mean error · all archived leads</span><strong><i style="color:${COL.base}">${num(data.base)}</i> → <i style="color:${COL.corrected}">${num(data.feedback)}</i><small> km</small></strong></div><div><span>Overall error reduction</span><strong class="${sign}">${change(data.reduction)}</strong><small>Paired mean across all available leads</small></div><div><span>Evaluation sample</span><strong>${data.n}<small> paired predictions</small></strong><small>${data.issues} original issue times · paper experiment</small></div>`;
-  $('performanceErrors').innerHTML=this.plot(data.leads,selected);
+  $('performanceCards').innerHTML=`<div><span>Mean error · available leads</span><strong><i style="color:${COL.base}">${num(data.base)}</i> → <i style="color:${COL.corrected}">${num(data.feedback)}</i><small> km</small></strong></div><div><span>Overall error reduction</span><strong class="${sign}">${change(data.reduction)}</strong><small>Paired mean across available leads</small></div><div><span>Evaluation sample</span><strong>${data.n}<small> paired predictions</small></strong><small>${data.issues} original issue times · ${data.strategy==='refit'?'TabPFN rolling refits':'paper experiment'}</small></div>`;
+  $('performanceErrors').innerHTML=this.plot(data.leads,selected,false,data.strategy==='refit');
   $('performanceChanges').innerHTML=this.plot(data.leads,selected,true);
   $('performanceRows').innerHTML=data.leads.map(row=>`<tr class="${row.lead===selected?'selected':''}"><th scope="row"><button type="button" data-performance-lead="${row.lead}" aria-pressed="${row.lead===selected}">+${row.lead} h</button></th><td>${row.n}</td><td>${num(row.base)}</td><td>${num(row.feedback)}</td><td class="${row.reduction>=0?'good':'bad'}">${change(row.reduction)}</td></tr>`).join('');
   const improved=data.leads.filter(row=>row.reduction>0).length;
@@ -1043,15 +1159,68 @@ class PerformanceCharts {
   const row=data.leads.find(row=>row.lead===selected)||data.leads.at(-1),fmt=t=>t.slice(0,16).replace('T',' ')+' UTC';
   $('performanceDetail').innerHTML=`<div class="eyebrow">SELECTED FORECAST LEAD</div><h3>+${row.lead} h across ${row.issues} issues</h3><div class="performance-lead-gain ${row.reduction>=0?'good':'bad'}">${change(row.reduction)}</div><p>${row.reduction>=0?'Lower':'Higher'} paired mean error with R-ICL.</p><dl><div><dt>Base</dt><dd>${num(row.base)} km</dd></div><div><dt>R-ICL</dt><dd>${num(row.feedback)} km</dd></div><div><dt>Paired N</dt><dd>${row.n}</dd></div><div><dt>Improved positions</dt><dd>${row.improved} / ${row.n}</dd></div></dl><p class="muted">Valid ${fmt(row.validFrom)} – ${fmt(row.validUntil)}.</p><button type="button" data-inspect-lead="${row.lead}">Inspect +${row.lead} h on map</button><p class="muted">The diagnostic map shows one fixed-lead endpoint from each issue. Dots from different issues are separate forecasts.</p>`;
  }
+ static fanPairs(cases){
+  const byLead=new Map();
+  for(const c of cases){
+   const base=c.paths.find(path=>path.id==='base'),corrected=c.paths.find(path=>path.id==='corrected');
+   const index=new Map((corrected?.points??[]).map(p=>[[p.issuedAt,p.time,p.forecastLead].join('|'),p]));
+   for(const p of base?.points??[]){
+    const q=index.get([p.issuedAt,p.time,p.forecastLead].join('|'));
+    if(!p.truth||!q?.truth||p.truth.some((v,i)=>q.truth[i]!==v)||!p.probability||!q.probability)continue;
+    const pairs=byLead.get(p.forecastLead)??[];
+    pairs.push([p,q]);byLead.set(p.forecastLead,pairs);
+   }
+  }
+  return byLead;
+ }
+ static fanSummary(pairs,presets,nominal=false){
+  const available=pairs.flatMap(pair=>{
+   const profiles=presets.map(preset=>pair.map(p=>getDirectionalProfile(p,preset)));
+   return profiles.every(row=>row.every(Boolean))?[profiles]:[];
+  });
+  return presets.map((preset,i)=>{
+   const rows=available.map(profiles=>profiles[i]);
+   if(!rows.length)return null;
+   const summarize=arm=>{
+    const regions=rows.map(row=>row[arm].maximumRegion());
+    const mean=property=>regions.reduce((sum,q)=>sum+Number(q[property]),0)/regions.length;
+    const radialCoverage=100*rows.filter(row=>row[arm].verification.r<=row[arm].radius).length/rows.length;
+    return {mass:100*mean('mass'),area:mean('area'),coverage:100*mean('covered'),radialCoverage};
+   };
+   const comparable=nominal?rows.map(row=>row.map(profile=>profile.getCalibrated(.5))).filter(row=>row.every(Boolean)):[];
+   return {preset,radius:rows[0][0].radius,n:rows.length,base:summarize(0),corrected:summarize(1),calibratedN:comparable.length};
+  }).filter(Boolean);
+ }
+ static fanPlot(rows,{xKey,yKey,xLabel,yLabel,unit,xFormat=Math.round}){
+  if(!rows.length)return '<p class="muted">No common verified fans in this cohort.</p>';
+  const W=540,H=230,left=60,right=22,top=25,bottom=43;
+  const xValues=rows.flatMap(row=>['base','corrected'].map(id=>xKey==='area'?row[id].area:row[xKey]));
+  const lo=Math.min(...xValues),hi=Math.max(...xValues),max=hi===lo?hi+1:hi;
+  const x=v=>left+(v-lo)/(max-lo)*(W-left-right);
+  const y=v=>top+(100-v)/100*(H-top-bottom);
+  let out=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${yLabel} by ${xLabel}">`;
+  for(const tick of [0,25,50,75,100])out+=`<text x="${left-8}" y="${y(tick)+4}" text-anchor="end" fill="#adc6d5" font-size="12">${tick}%</text><line x1="${left}" x2="${W-right}" y1="${y(tick)}" y2="${y(tick)}" stroke="#8cbed52d"/>`;
+  const ticks=xKey==='area'?(lo===hi?[lo]:[lo,(lo+hi)/2,hi]):[...new Set(xValues)];
+  for(const tick of ticks)out+=`<text x="${x(tick)}" y="${H-22}" text-anchor="middle" fill="#adc6d5" font-size="12">${xFormat(tick)}</text>`;
+  for(const id of ['base','corrected']){
+   const points=rows.map(row=>({x:x(xKey==='area'?row[id].area:row[xKey]),y:y(row[id][yKey]),value:row[id][yKey],n:row.n}));
+   out+=`<polyline points="${points.map(p=>[p.x,p.y].join(',')).join(' ')}" fill="none" stroke="${COL[id]}" stroke-width="2"/>`;
+   for(const p of points)out+=`<circle cx="${p.x}" cy="${p.y}" r="4" fill="${COL[id]}"><title>${modelNames[id]} · ${p.value.toFixed(1)}% · N=${p.n}</title></circle>`;
+  }
+  return out+`<text x="${left}" y="14" fill="#adc6d5" font-size="12">${yLabel}</text><text x="${(left+W-right)/2}" y="${H-4}" text-anchor="middle" fill="#adc6d5" font-size="12">${xLabel} · ${unit}</text></svg>`;
+ }
 }
 
 class UIController{constructor(){
  $('forecastWindow').onchange=()=>app.load(+$('issueSelect').value);
+ $('forecastStrategy').onchange=()=>this.navigate($('forecastStrategy').value==='cycles'?'cycles':'path');
+ $('cycleLead').onchange=()=>{this.cycleLead=+$('cycleLead').value;app.load(+$('issueSelect').value)};
  $('sameIssueComparison').onclick=()=>this.navigate(this.view==='models'?'path':'models',app.currentSource.issue);
  $('modelMode').onclick=()=>this.navigate('models');
  $('casePreset').onchange=()=>this.navigate($('casePreset').value);
  $('performanceBack').onclick=() =>this.showPerformance();$('performancePath').onclick=()=>this.navigate('path');
  $('performanceStorm').onchange=()=>{$('stormSelect').value=$('performanceStorm').value;this.renderPerformance()};
+ $('performanceStrategy').onchange=()=>this.renderPerformance();
  const performanceAction=e=>{const target=e.target.closest('[data-inspect-lead],[data-performance-lead]');if(!target)return;if(target.dataset.inspectLead)this.inspectPerformanceLead(+target.dataset.inspectLead);else{this.performanceLead=+target.dataset.performanceLead;this.renderPerformance()}};
  $('performancePanel').onclick=performanceAction;$('performancePanel').onkeydown=e=>{if(['Enter',' '].includes(e.key)&&e.target.matches('g[data-performance-lead]')){e.preventDefault();performanceAction(e)}};
  $('regionLevelRows').onclick=e=>{
@@ -1065,7 +1234,14 @@ class UIController{constructor(){
  for(const id of ['maximumRadius','level'])$(id).oninput=()=>app.changed();
  for(const id of ['regions','regionModel','probabilityLabels','showSamples','errorLinks'])$(id).oninput=()=>app.changed(false);
  $('focusField').onclick=()=>this.focusUncertainty();
- this.view='reference';this.visible=new Set(['observed','base','corrected']);this.colors={...COL};this.labels=[];for(let [name,lat,lon] of [['TAIWAN',23.7,121],['PHILIPPINES',13,122],['JAPAN',36,137],['CHINA',29,112],['HONG KONG',22.3,114.2],['PHILIPPINE SEA',20,134]]){let el=document.createElement('div');el.className='geo-label';el.textContent=name;document.body.append(el);this.labels.push({el,v:GeoProjection.v(lat,lon,1.005)})}for(let b of document.querySelectorAll('[data-view]'))b.onclick=()=>{this.setView(b.dataset.view)};$('resetView').onclick=()=>this.setView('regional');$('analysis').onclick=()=>this.showPerformance();$('explore').onclick=()=>this.navigate('path');$('compare').onclick=()=>{for(let p of app.current.paths)this.visible.add(p.id);app.changed();$('metrics').classList.add('show')};$('closeMetrics').onclick=()=>$('metrics').classList.remove('show');$('windRadii').onchange=()=>app.changed();$('observed').onchange=e=>{e.target.checked?this.visible.add('observed'):this.visible.delete('observed');app.changed()};$('stormSelect').onchange=()=>this.navigate(this.defaultView($('stormSelect').value));$('experimentMode').onchange=()=>this.navigate($('experimentMode').value==='paper'?'rolling':'models');for(const button of document.querySelectorAll('[data-case-view]'))button.onclick=()=>this.navigate(button.dataset.caseView);$('hideEvidence').onclick=()=>{$('evidencePlot').hidden=!$('evidencePlot').hidden;$('evidenceNote').hidden=$('evidencePlot').hidden;$('hideEvidence').textContent=$('evidencePlot').hidden?'Show chart':'Hide chart'};for(const id of ['smoothPaths','connectRolling','fullContext'])$(id).onchange=()=>{app.track.load(app.current,this.colors);app.changed();app.frame()};$('experimentSelect').onchange=()=>this.issues('experiment');$('rollingLead').onchange=()=>{this.performanceLead=+$('rollingLead').value;this.issues('lead')};$('prevCycle').onclick=()=>this.cycle(-1);$('nextCycle').onclick=()=>this.cycle(1);$('tour').onclick=()=>{app.touring=!app.touring;app.tourElapsed=0;$('tour').textContent=app.touring?'Pause cycles':'Play all cycles'};$('introSkip').onclick=()=>{app.intro=false;$('introSkip').style.display='none';this.setView('regional')};$('singleIssue').onchange=()=>this.issues('inspect');$('issueSelect').onchange=()=>app.load(+$('issueSelect').value);$('file').onchange=()=>this.importFile($('file'));
+ this.view='reference';this.visible=new Set(['observed','base','corrected']);this.colors={...COL};this.labels=[];for(let [name,lat,lon] of [['TAIWAN',23.7,121],['PHILIPPINES',13,122],['JAPAN',36,137],['CHINA',29,112],['HONG KONG',22.3,114.2],['PHILIPPINE SEA',20,134]]){let el=document.createElement('div');el.className='geo-label';el.textContent=name;document.body.append(el);this.labels.push({el,v:GeoProjection.v(lat,lon,1.005)})}for(let b of document.querySelectorAll('[data-view]'))b.onclick=()=>{this.setView(b.dataset.view)};$('resetView').onclick=()=>this.setView('regional');$('analysis').onclick=()=>this.showPerformance();$('explore').onclick=()=>this.navigate('path');$('compare').onclick=()=>{for(let p of app.current.paths)this.visible.add(p.id);app.changed();$('metrics').classList.add('show')};$('closeMetrics').onclick=()=>$('metrics').classList.remove('show');$('windRadii').onchange=()=>app.changed();$('observed').onchange=e=>{e.target.checked?this.visible.add('observed'):this.visible.delete('observed');app.changed()};$('stormSelect').onchange=()=>this.navigate(this.view==='cycles'?'cycles':this.defaultView($('stormSelect').value));$('experimentMode').onchange=()=>this.navigate($('experimentMode').value==='paper'?'rolling':'models');for(const button of document.querySelectorAll('[data-case-view]'))button.onclick=()=>this.navigate(button.dataset.caseView);$('hideEvidence').onclick=()=>{$('evidencePlot').hidden=!$('evidencePlot').hidden;$('evidenceNote').hidden=$('evidencePlot').hidden;$('hideEvidence').textContent=$('evidencePlot').hidden?'Show chart':'Hide chart'};for(const id of ['smoothPaths','connectRolling','fullContext'])$(id).onchange=()=>{app.track.load(app.current,this.colors);app.changed();app.frame()};$('experimentSelect').onchange=()=>this.issues('experiment');$('rollingLead').onchange=()=>{this.performanceLead=+$('rollingLead').value;this.issues('lead')};$('prevCycle').onclick=()=>this.cycle(-1);$('nextCycle').onclick=()=>this.cycle(1);$('tour').onclick=()=>{
+  const issues=$('issueSelect');
+  if(!app.touring&&issues.selectedIndex===issues.options.length-1){
+   issues.selectedIndex=0;app.load(+issues.value);
+  }
+  app.touring=!app.touring;app.tourElapsed=0;
+  $('tour').textContent=app.touring?'Pause cycles':'Play all cycles';
+ };$('introSkip').onclick=()=>{app.intro=false;$('introSkip').style.display='none';this.setView('regional')};$('singleIssue').onchange=()=>this.issues('inspect');$('issueSelect').onchange=()=>app.load(+$('issueSelect').value);$('file').onchange=()=>this.importFile($('file'));
  const localToken=document.querySelector('meta[name="local-forecast-token"]')?.content;
  $('quickOpen').onclick=()=>$('quickStart').showModal();
  $('quickExample').onclick=()=>{
@@ -1118,18 +1294,23 @@ loadForecastPackage(cases){
   const key=c=>[c.stormId,c.experiment,c.issue,c.rollingLead].join('|');
   const keys=new Set(imported.map(key));
   app.cases=app.cases.filter(c=>c.mode!=='imported'||!keys.has(key(c))).concat(imported);
-  this.populate(imported.at(-1).storm);this.navigate('imported');
+  this.populate(imported.at(-1).storm);this.navigate(imported.at(-1).experiment===rollingExperiment?'cycles':'imported');
   $('notice').textContent='Forecast package loaded in this browser.';
 }
 syncNavigation(c){
  const primary=this.performanceOpen||c.replay?'performance':this.view==='models'?'models':'path';
  for(const button of document.querySelectorAll('[data-primary-view]')){const active=button.dataset.primaryView===primary;button.classList.toggle('active',active);button.setAttribute('aria-pressed',String(active))}
- $('pathCaseControls').hidden=c.replay||c.mode!=='paper';
+ const cycles=this.view==='cycles';
+ $('forecastStrategy').value=cycles?'cycles':'fixed';
+ $('forecastStrategyControl').hidden=c.mode==='comparison'||c.replay;
+ $('cycleLeadControl').hidden=!cycles;
+ $('singleIssueControl').hidden=cycles;
+ $('pathCaseControls').hidden=cycles||c.replay||c.mode!=='paper';
  const preset=$('casePreset');for(const option of preset.options)if(option.value==='reference')option.disabled=c.storm!=='CHAMPI';
  preset.value=c.paperFigure?'reference':c.showcase?'showcase':'issue';
  $('performanceBack').hidden=!c.replay;
  $('leadFocus').replaceChildren();
- if(!c.replay)for(const h of [24,48,72]){
+ if(!c.replay&&!cycles)for(const h of [24,48,72]){
   const point=(c.paths.find(p=>p.id==='corrected')||c.paths[0]).points.find(p=>p.forecastLead===h);
   if(!point)continue;const button=document.createElement('button');button.type='button';button.textContent=`+${h} h`;button.setAttribute('aria-label',`Inspect +${h} h forecast`);
   button.onclick=()=>{app.timeline.h=point.h;app.timeline.play=false;app.timeline.render();app.changed(false)};$('leadFocus').append(button);
@@ -1140,7 +1321,7 @@ syncNavigation(c){
   note.textContent=!same?`No matching comparison is archived for the selected path issue (${date(this.comparisonRequest)}). Showing the separate archive issued ${date(c.issue)}. Its forecasts are evaluated within their own experiment.`:c.experiment==='two_stage_0A_raw_coordinates_v1'?`Same issue as the selected path: ${date(c.issue)}. Base and R-ICL use the identical archived positions. The model table scores only common issue + valid time + lead.`:`Same issue date (${date(c.issue)}), separate ${c.experiment==='cv_sensitivity'?'CV benchmark':'archived experiment'}. Its Base and R-ICL forecasts differ from the paper experiment.`;
   note.classList.toggle('alignment-warning',!same||c.experiment!=='two_stage_0A_raw_coordinates_v1');
  }
- if(c.mode==='paper'&&!c.replay)this.pathState={storm:c.storm,issue:c.issue,view:c.paperFigure?'reference':c.showcase?'showcase':'issue',window:$('forecastWindow').value,h:app.timeline.h};
+ if(c.mode==='paper'&&!c.replay&&this.view!=='cycles')this.pathState={storm:c.storm,issue:c.issue,view:c.paperFigure?'reference':c.showcase?'showcase':'issue',window:$('forecastWindow').value,h:app.timeline.h};
 }
 showPerformance(){
  if(app.currentSource?.mode==='paper'&&!app.currentSource.replay)this.pathState={storm:app.currentSource.storm,issue:app.currentSource.issue,view:this.view,window:$('forecastWindow').value,h:app.timeline.h};
@@ -1153,23 +1334,55 @@ showPerformance(){
  for(const button of document.querySelectorAll('[data-primary-view]')){const active=button.dataset.primaryView==='performance';button.classList.toggle('active',active);button.setAttribute('aria-pressed',String(active))}
 }
 renderPerformance(){
- const storm=$('performanceStorm').value,data=ForecastViews.performance(app.cases,storm);
+ const storm=$('performanceStorm').value,strategy=$('performanceStrategy').value||'archive';
+ const issue=this.pathState?.storm===storm?this.pathState.issue:null;
+ const data=ForecastViews.performance(app.cases,storm,strategy,issue);
  if(!data.leads.some(row=>row.lead===this.performanceLead))this.performanceLead=data.leads.at(-1)?.lead;
  $('performanceTitle').textContent=`${storm} · accuracy across forecast leads`;
  PerformanceCharts.render(data,this.performanceLead);
+ if(app.probabilityLibrary)this.renderFanEvaluation(ForecastViews.evaluationCases(app.cases,storm,strategy,issue),this.performanceLead);
  $('performanceStormRows').innerHTML=[...new Set(app.cases.filter(c=>c.mode==='paper').map(c=>c.storm))].map(name=>{
   const q=ForecastViews.performance(app.cases,name);return `<tr><th scope="row">${q.storm}</th><td>${q.n}</td><td>${PerformanceCharts.number(q.base)}</td><td>${PerformanceCharts.number(q.feedback)}</td><td class="${q.reduction>=0?'good':'bad'}">${PerformanceCharts.change(q.reduction)}</td></tr>`;
  }).join('');
 }
+async renderFanEvaluation(cases,lead){
+ const revision=this.fanEvaluationRevision=(this.fanEvaluationRevision??0)+1;
+ const pairs=PerformanceCharts.fanPairs(cases),horizons=[];
+ const ids=['coverageRadius','massHorizon','coverageArea'];
+ for(const id of ids)$(id).textContent='Computing paired fan statistics…';
+ $('fanEvaluationScope').textContent='';
+ for(const [h,group] of [...pairs.entries()].sort((a,b)=>a[0]-b[0])){
+  await new Promise(resolve=>setTimeout(resolve,0));
+  if(revision!==this.fanEvaluationRevision||!this.performanceOpen)return;
+  const [row]=PerformanceCharts.fanSummary(group,['reference']);
+  if(row)horizons.push({...row,lead:h});
+ }
+ const radii=PerformanceCharts.fanSummary(pairs.get(lead)??[],['tight','reference','adaptive'],true)
+  .filter((row,i,all)=>i===0||row.radius!==all[i-1].radius);
+ $('coverageRadius').innerHTML=PerformanceCharts.fanPlot(radii,{xKey:'radius',yKey:'radialCoverage',xLabel:'Radius',yLabel:'Observed within radius',unit:'km'});
+ $('massHorizon').innerHTML=PerformanceCharts.fanPlot(horizons,{xKey:'lead',yKey:'mass',xLabel:'Forecast lead',yLabel:'Maximum bounded model mass',unit:'h'});
+ $('coverageArea').innerHTML=PerformanceCharts.fanPlot(radii,{xKey:'area',yKey:'coverage',xLabel:'Mean fan area',yLabel:'Observed coverage',unit:'thousand km²',xFormat:v=>Math.round(v/1000)});
+ $('fanEvaluationScope').textContent=radii.length?`+${lead} h · N=${radii[0].n} common verified pairs per radius. Amber Base, cyan R-ICL. Radius coverage checks distance to the forecast. The area chart checks membership in the full admissible fan. Paired 50% conformal fans by radius: ${radii.map(row=>row.radius+' km '+row.calibratedN+'/'+row.n).join(' · ')}.`:'';
+}
 inspectPerformanceLead(lead){
- const data=ForecastViews.performance(app.cases,$('performanceStorm').value);
+ const strategy=$('performanceStrategy').value||'archive',storm=$('performanceStorm').value;
+ const data=ForecastViews.performance(app.cases,storm,strategy,this.pathState?.issue);
  if(!data.leads.some(row=>row.lead===lead))return;
- $('stormSelect').value=$('performanceStorm').value;this.performanceLead=lead;this.navigate('rolling');
+ $('stormSelect').value=$('performanceStorm').value;this.performanceLead=lead;
+ if(strategy==='refit'){
+  this.navigate('cycles');
+  if([6,12,24].includes(lead)){this.cycleLead=lead;$('cycleLead').value=String(lead);app.load(+$('issueSelect').value)}
+ }else if(strategy==='fixed'){
+  this.navigate('path',this.pathState?.issue);
+  const point=activePlaybackPoint(app.current,lead);
+  if(point){app.timeline.h=point.h;app.timeline.render();app.changed(false)}
+ }else this.navigate('rolling');
 }
 navigate(view,issue){
  const previous=app.currentSource,storm=$('stormSelect').value;let preserveH=null;
+ if(view==='cycles'&&this.view!=='cycles')this.cycleLead=6;
  if(view==='path'){
-  const paper=previous&&!previous.replay&&previous.storm===storm?app.cases.find(c=>c.storm===storm&&c.mode==='paper'&&!c.replay&&c.issue===previous.issue):null;
+  const paper=this.view!=='cycles'&&previous&&!previous.replay&&previous.storm===storm?app.cases.find(c=>c.storm===storm&&c.mode==='paper'&&!c.replay&&c.issue===previous.issue):null;
   const saved=this.pathState?.storm===storm?this.pathState:null;
   if(paper){issue=paper.issue;view=paper.paperFigure?'reference':paper.showcase?'showcase':'issue';preserveH=app.timeline.h}
   else if(saved){issue=saved.issue;view=['reference','showcase','issue'].includes(saved.view)?saved.view:'issue';$('forecastWindow').value=saved.window;preserveH=saved.h}
@@ -1184,7 +1397,23 @@ navigate(view,issue){
  this.issues('view');
  if(preserveH!=null&&app.currentSource.issue===issue){app.timeline.h=Math.min(preserveH,app.timeline.max);app.timeline.render();app.changed(false)}
 }
+rollingCycles(){
+ const cycles=ForecastViews.cycleCases(app.cases,$('stormSelect').value);
+ const select=$('issueSelect');select.replaceChildren();
+ if(!cycles.length){$('modeHelp').textContent='No independently issued cycles are available for this cyclone.';return}
+ for(const c of cycles)select.add(new Option(c.issue.slice(0,16).replace('T',' ')+' UTC',app.cases.indexOf(c)));
+ $('issueControls').hidden=false;$('rollingLead').hidden=true;$('rollingLabel').hidden=true;
+ document.querySelector('.right').classList.add('inspect');
+ $('tour').textContent='Play all cycles';
+ $('experimentSelect').hidden=true;$('experimentLabel').hidden=true;
+ $('cycleLead').value=String(this.cycleLead??=6);
+ $('modeHelp').textContent=cycles[0].experiment===rollingExperiment?
+  'Six-hour TabPFN refits. Both contexts advance using verified earlier forecasts. Each cycle has its own origin, lead and verifying time.':
+  'Archive replay. Each stored issue starts a separate forecast. The archive may skip some six-hour cycles.';
+ select.value=select.options[0].value;app.load(+select.value);
+}
 issues(reason='storm'){
+ if(this.view==='cycles'){this.rollingCycles();return}
  const storm=$('stormSelect').value,view=this.view||'showcase',mode=view==='imported'?'imported':['models','later'].includes(view)?'comparison':'paper';$('experimentMode').value=mode==='imported'?'paper':mode;
  for(const button of document.querySelectorAll('[data-case-view]')){button.classList.toggle('active',button.dataset.caseView===view);button.hidden=button.dataset.caseView==='imported'&&mode!=='imported';button.disabled=mode==='imported'&&button.dataset.caseView!=='imported'||['reference','later'].includes(button.dataset.caseView)&&storm!=='CHAMPI'}
  let cc=app.cases.filter(c=>c.storm===storm&&c.mode===mode&&(view!=='later'||c.validUntil>'2026-10-26T00:00:00Z')),exp=$('experimentSelect').value,previous=$('issueSelect').value;
@@ -1232,9 +1461,12 @@ forecastContext(c){
   const lo=Math.min(...leads),hi=Math.max(...leads);line(`Shown +${lo}${hi===lo?'':'–'+hi} h · valid through ${fmt(c.validUntil)}`);
   if(c.observationSource==='Hong Kong Observatory')line('Source: HKO analysed positions · bulletin '+fmt(c.observationBulletinTime));
   if(c.forecastOrigin)line(`Known origin: ${c.forecastOrigin.lat.toFixed(2)}° N, ${c.forecastOrigin.lon.toFixed(2)}° E`);
-  if(c.windowLead)line(`Windowed view of an archived forecast through ${fmt(raw.validUntil)}. Statistics use only shown leads.`);
+  if(c.experiment===rollingExperiment){
+   line(`${c.rollingContextRows} mature same-storm rows added to each context.`);
+   if(c.retrospectiveReplay)line('Replay uses observation valid time as the availability proxy.');
+  }else if(c.windowLead)line(`Windowed view of an archived forecast through ${fmt(raw.validUntil)}. Statistics use shown leads.`);
  }
- const applicable=c.storm==='CHAMPI'&&c.mode!=='imported';$('caseDifference').hidden=!applicable;
+ const applicable=c.storm==='CHAMPI'&&c.mode!=='imported'&&this.view!=='cycles';$('caseDifference').hidden=!applicable;
  const same=$('sameIssueComparison');same.hidden=true;
  if(!applicable)return;
  const example=app.cases.find(q=>q.storm===c.storm&&q.showcase&&!q.replay),reference=app.cases.find(q=>q.storm===c.storm&&q.paperFigure);
@@ -1355,21 +1587,26 @@ uncertaintyReadout(c,h){
   if(directional)row('Angular Range',angularRange);
   row('Region Area',region?formatFanArea(region.area):'Unavailable');
   row('Maximum Uncertainty Radius',profile.radius+' km');
+  if(directional)row('Maximum Model Mass',mass(profile.maximumRegion().mass));
   if(!bands)row('Model Probability Mass',region?mass(region.mass):'Unavailable');
   const diagnostic=profile.cohort;
-  row('Calibration Support',diagnostic?diagnostic.finite+'/'+diagnostic.n+' · '+mass(diagnostic.support):'Insufficient earlier errors');
+  row('Calibration Support',diagnostic?diagnostic.finite+'/'+diagnostic.n+' · '+mass(diagnostic.support):
+   directional?profile.calibrationN+' earlier errors · minimum 32':'Insufficient earlier errors');
   if(directional&&diagnostic)row('Inside radius before fan bounds',diagnostic.diskN+'/'+diagnostic.n);
   row('Observed',!region?'Unavailable':region.covered==null?'Awaiting observation':
    bands?bands[fanBandAt(profile.fan,bands,profile.truth)].name:region.covered?'Inside':'Outside');
   const status=document.createElement('p');status.className=calibrated?'muted':'bad';
   status.textContent=calibrated?percent(level)+' nominal conformal coverage':
-   percent(level)+' conformal coverage unavailable'+(directional&&region?' · showing model probability fan.':'.');
+   percent(level)+' conformal coverage unavailable'+(directional&&region?
+    (profile.maximumRegion().mass<.5?' · model fan reaches the bounded mass limit.':' · showing model probability fan.'):'.');
   box.append(status);
   if(bands)this.probabilityBreakdown(box,bands,path.id);
   box.append(stats);
   if(directional){
    const details=document.createElement('p');details.className='fan-model-note';
-   details.textContent='Anchor +'+profile.fan.anchor.forecastLead+' h · motion weights, effective N ≈ '+Math.round(profile.fan.kde.effectiveN);
+   const weighting=p.probability.tuning?.motionMix===0?'uniform paired residuals':'motion-weighted residuals';
+   details.textContent='Anchor +'+profile.fan.anchor.forecastLead+' h · '+weighting+' · effective N ≈ '+Math.round(profile.fan.kde.effectiveN);
+   if(p.probability.rollingHistory)details.textContent+=' · historical KDE prior';
    box.append(details);
   }else if(!calibrated){
    const shown=Object.keys(profile.regions).filter(q=>+q<=100*level).at(-1);
@@ -1527,7 +1764,7 @@ hit(e,click){this.mouse.set(e.clientX/innerWidth*2-1,-e.clientY/innerHeight*2+1)
  }
  app.region.updateLabels(camera,occupied,{left,right,top,bottom},overlap);
  for(let {el,v} of this.labels){let front=v.dot(camera.position.clone().sub(v))>0,p=v.clone().project(camera);el.style.display=front&&p.z<1?'block':'none';el.style.left=((p.x+1)*innerWidth/2)+'px';el.style.top=((-p.y+1)*innerHeight/2)+'px'}}destroy(){this.labels.forEach(l=>l.el.remove())}}
-class Application{async init(){await stage(0,'Loading forecast archive');const [cases,coast,probability]=await Promise.all([loadArchiveAsset('forecasts.json'),loadArchiveAsset('coastline.json'),loadArchiveAsset('probability-field-bc4ebf8a50ff.json')]);this.probabilityLibrary=probability;this.cases=ForecastViews.rollingViews(DataAdapter.normalize(cases));attachProbabilityFields(this.cases,this.probabilityLibrary);await stage(1,'Building WebGL scene');this.manager=new SceneManager();await stage(2,'Generating ocean, land and atmosphere');this.earth=new EarthRenderer(this.manager.scene,coast);this.atmosphere=new AtmosphereRenderer(this.manager.scene);this.weather=new WeatherEffects(this.manager.scene);await stage(3,'Preparing storm and forecast geometry');this.storm=new TyphoonSystem(this.manager.scene);this.track=new TrackRenderer(this.manager.scene);this.region=new ConformalRegionRenderer(this.manager.scene);this.windRegion=new WindRadiusRenderer(this.manager.scene);this.camera=new CameraController(this.manager);this.timeline=new TimelineController();await stage(4,'Connecting scientific controls');this.ui=new UIController();this.ui.populate();await stage(5,'Compiling procedural materials');this.manager.renderer.compile(this.manager.scene,this.manager.camera);this.elapsed=0;this.intro=false;$('introSkip').style.display='none';this.frame();this.manager.start();await stage(6,'Ready');$('loading').style.display='none';window.typhoonLab={app:this,GeoProjection,DataAdapter};try{if(!sessionStorage.getItem('typhoonQuickStartSeen')){$('quickStart').showModal();sessionStorage.setItem('typhoonQuickStartSeen','1')}}catch{}}focus(){let pts=this.current.paths.filter(p=>['base','corrected'].includes(p.id)).flatMap(p=>p.points);let vec=pts.reduce((s,p)=>s.add(GeoProjection.v(p.lat,p.lon)),new THREE.Vector3()).normalize();return{lat:Math.asin(vec.y)*180/Math.PI,lon:Math.atan2(-vec.z,vec.x)*180/Math.PI}}load(i){
+class Application{async init(){await stage(0,'Loading forecast archive');const [cases,coast,probability]=await Promise.all([loadArchiveAsset('forecasts.json'),loadArchiveAsset('coastline.json'),loadArchiveAsset('probability-field-a7539dbed1bc.json')]);this.probabilityLibrary=probability;this.cases=ForecastViews.rollingViews(DataAdapter.normalize(cases));this.cases.push(...DataAdapter.normalize(this.probabilityLibrary.rollingCycles??[]));attachProbabilityFields(this.cases,this.probabilityLibrary);await stage(1,'Building WebGL scene');this.manager=new SceneManager();await stage(2,'Generating ocean, land and atmosphere');this.earth=new EarthRenderer(this.manager.scene,coast);this.atmosphere=new AtmosphereRenderer(this.manager.scene);this.weather=new WeatherEffects(this.manager.scene);await stage(3,'Preparing storm and forecast geometry');this.storm=new TyphoonSystem(this.manager.scene);this.track=new TrackRenderer(this.manager.scene);this.region=new ConformalRegionRenderer(this.manager.scene);this.windRegion=new WindRadiusRenderer(this.manager.scene);this.camera=new CameraController(this.manager);this.timeline=new TimelineController();await stage(4,'Connecting scientific controls');this.ui=new UIController();this.ui.populate();await stage(5,'Compiling procedural materials');this.manager.renderer.compile(this.manager.scene,this.manager.camera);this.elapsed=0;this.intro=false;$('introSkip').style.display='none';this.frame();this.manager.start();await stage(6,'Ready');$('loading').style.display='none';window.typhoonLab={app:this,GeoProjection,DataAdapter};try{if(!sessionStorage.getItem('typhoonQuickStartSeen')){$('quickStart').showModal();sessionStorage.setItem('typhoonQuickStartSeen','1')}}catch{}}focus(){let pts=this.current.paths.filter(p=>['base','corrected'].includes(p.id)).flatMap(p=>p.points);let vec=pts.reduce((s,p)=>s.add(GeoProjection.v(p.lat,p.lon)),new THREE.Vector3()).normalize();return{lat:Math.asin(vec.y)*180/Math.PI,lon:Math.atan2(-vec.z,vec.x)*180/Math.PI}}load(i){
  this.currentSource=this.cases[i];const raw=this.currentSource,picker=$('forecastWindow'),previous=picker.value||'all';
  picker.replaceChildren();
  const max=Math.max(...raw.paths.flatMap(path=>path.points.map(p=>p.forecastLead)));
@@ -1537,7 +1774,8 @@ class Application{async init(){await stage(0,'Loading forecast archive');const [
   if(!leads.includes(3)){const option=new Option('3 h · no archived predictions','unavailable');option.disabled=true;picker.add(option)}
  }
  picker.value=[...picker.options].some(o=>o.value===previous&&!o.disabled)?previous:'all';
- $('forecastWindowControls').hidden=!!raw.replay;
+ if(this.ui.view==='cycles'&&leads.includes(this.ui.cycleLead))picker.value=this.ui.cycleLead===max?'all':String(this.ui.cycleLead);
+ $('forecastWindowControls').hidden=!!raw.replay||this.ui.view==='cycles';
  $('forecastWindowNote').textContent='Choose a shorter window of the same issued forecast. Map, verifying track and metrics use that window. Across forecasts compares every lead across all available paper issues.';
  this.current=ForecastViews.window(raw,picker.value);$('issueSelect').value=i;this.regionKey=null;this.readoutKey=null;this.timeline.set(this.current);this.ui.load(this.current);this.track.load(this.current,this.ui.colors);this.changed();this.frame()}frame(){this.camera.fit(this.current,this.ui.visible)}changed(metrics=true){
  this.track.update(this.timeline.h,this.ui.visible);

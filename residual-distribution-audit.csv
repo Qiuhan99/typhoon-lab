@@ -1,0 +1,169 @@
+model,lead_h,policy,stage,n,validation_queries,p50_km,p80_km,p90_km,fit_storm_cv_log_score
+base,6,previous,raw paired OOS,72,61,48.59,94.05,104.887,11.037
+base,6,previous,weighted bootstrap,15616,61,47.906,92.422,105.271,11.037
+base,6,previous,KDE perturbation,15616,61,59.799,100.663,125.758,11.037
+base,6,selected,raw paired OOS,72,61,48.59,94.05,104.887,10.881
+base,6,selected,weighted bootstrap,15616,61,47.923,92.422,105.271,10.881
+base,6,selected,KDE perturbation,15616,61,71.067,114.205,141.741,10.881
+base,6,held-out,calibration OOS,61,61,54.197,82.644,109.123,
+base,12,previous,raw paired OOS,72,60,102.297,153.597,220.201,12.676
+base,12,previous,weighted bootstrap,15360,60,105.278,171.09,233.108,12.676
+base,12,previous,KDE perturbation,15360,60,121.892,196.162,254.118,12.676
+base,12,selected,raw paired OOS,72,60,102.297,153.597,220.201,12.34
+base,12,selected,weighted bootstrap,15360,60,102.46,167.934,228.81,12.34
+base,12,selected,KDE perturbation,15360,60,135.992,216.393,269.457,12.34
+base,12,held-out,calibration OOS,60,60,106.009,155.873,280.114,
+base,18,previous,raw paired OOS,72,58,152.134,241.988,292.895,13.705
+base,18,previous,weighted bootstrap,14848,58,164.79,256.45,333.676,13.705
+base,18,previous,KDE perturbation,14848,58,188.355,298.654,383.324,13.705
+base,18,selected,raw paired OOS,72,58,152.134,241.988,292.895,13.269
+base,18,selected,weighted bootstrap,14848,58,151.717,243.103,292.927,13.269
+base,18,selected,KDE perturbation,14848,58,209.497,325.257,401.081,13.269
+base,18,held-out,calibration OOS,58,58,176.204,265.683,449.175,
+base,24,previous,raw paired OOS,68,57,201.801,324.226,414.306,13.776
+base,24,previous,weighted bootstrap,14592,57,238.527,386.709,441.884,13.776
+base,24,previous,KDE perturbation,14592,57,260.664,418.893,517.742,13.776
+base,24,selected,raw paired OOS,68,57,201.801,324.226,414.306,13.633
+base,24,selected,weighted bootstrap,14592,57,211.068,377.655,437.313,13.633
+base,24,selected,KDE perturbation,14592,57,276.024,432.601,533.173,13.633
+base,24,held-out,calibration OOS,57,57,254.695,409.076,509.905,
+base,30,previous,raw paired OOS,68,55,272.912,464.802,554.07,14.394
+base,30,previous,weighted bootstrap,14080,55,304.884,561.779,679.005,14.394
+base,30,previous,KDE perturbation,14080,55,366.707,615.679,732.893,14.394
+base,30,selected,raw paired OOS,68,55,272.912,464.802,554.07,14.168
+base,30,selected,weighted bootstrap,14080,55,272.123,465.489,561.779,14.168
+base,30,selected,KDE perturbation,14080,55,352.178,557.594,697.938,14.168
+base,30,held-out,calibration OOS,55,55,368.948,535.17,776.079,
+base,36,previous,raw paired OOS,64,53,342.582,523.32,676.748,14.781
+base,36,previous,weighted bootstrap,13568,53,382.427,658.069,741.507,14.781
+base,36,previous,KDE perturbation,13568,53,408.634,653.259,787.492,14.781
+base,36,selected,raw paired OOS,64,53,342.582,523.32,676.748,14.553
+base,36,selected,weighted bootstrap,13568,53,344.895,531.494,683.811,14.553
+base,36,selected,KDE perturbation,13568,53,428.243,662.208,810.918,14.553
+base,36,held-out,calibration OOS,53,53,482.585,670.516,1036.025,
+base,42,previous,raw paired OOS,64,51,370.252,586.823,857.729,15.455
+base,42,previous,weighted bootstrap,13056,51,354.308,598.713,990.371,15.455
+base,42,previous,KDE perturbation,13056,51,455.56,744.356,974.314,15.455
+base,42,selected,raw paired OOS,64,51,370.252,586.823,857.729,15.042
+base,42,selected,weighted bootstrap,13056,51,363.129,598.713,888.592,15.042
+base,42,selected,KDE perturbation,13056,51,519.948,819.019,1016.818,15.042
+base,42,held-out,calibration OOS,51,51,567.848,899.757,1191.483,
+base,48,previous,raw paired OOS,60,49,458.802,794.887,966.774,16.34
+base,48,previous,weighted bootstrap,12544,49,538.478,828.636,1058.496,16.34
+base,48,previous,KDE perturbation,12544,49,588.291,914.079,1115.093,16.34
+base,48,selected,raw paired OOS,60,49,458.802,794.887,966.774,15.639
+base,48,selected,weighted bootstrap,12544,49,460.939,794.466,957.859,15.639
+base,48,selected,KDE perturbation,12544,49,609.067,950.987,1168.498,15.639
+base,48,held-out,calibration OOS,49,49,705.484,996.113,1346.837,
+base,54,previous,raw paired OOS,60,47,540.065,818.694,1075.018,15.998
+base,54,previous,weighted bootstrap,12032,47,579.868,895.813,1200.214,15.998
+base,54,previous,KDE perturbation,12032,47,657.275,1021.669,1288.885,15.998
+base,54,selected,raw paired OOS,60,47,540.065,818.694,1075.018,15.754
+base,54,selected,weighted bootstrap,12032,47,566.65,799.414,1164.733,15.754
+base,54,selected,KDE perturbation,12032,47,725.311,1120.261,1371.875,15.754
+base,54,held-out,calibration OOS,47,47,754.342,1227.677,1546.892,
+base,60,previous,raw paired OOS,56,45,573.367,893.742,1153.606,16.651
+base,60,previous,weighted bootstrap,11520,45,633.249,1015.839,1289.14,16.651
+base,60,previous,KDE perturbation,11520,45,733.485,1129.386,1394.887,16.651
+base,60,selected,raw paired OOS,56,45,573.367,893.742,1153.606,16.137
+base,60,selected,weighted bootstrap,11520,45,590.428,969.456,1210.851,16.137
+base,60,selected,KDE perturbation,11520,45,799.303,1240.893,1510.295,16.137
+base,60,held-out,calibration OOS,45,45,846.531,1361.746,1675.186,
+base,66,previous,raw paired OOS,56,43,677.973,1110.066,1254.839,16.73
+base,66,previous,weighted bootstrap,11008,43,693.962,1176.704,1277.392,16.73
+base,66,previous,KDE perturbation,11008,43,833.835,1276.326,1565.492,16.73
+base,66,selected,raw paired OOS,56,43,677.973,1110.066,1254.839,16.333
+base,66,selected,weighted bootstrap,11008,43,693.962,1145.684,1277.392,16.333
+base,66,selected,KDE perturbation,11008,43,909.134,1387.871,1691.536,16.333
+base,66,held-out,calibration OOS,43,43,888.261,1496.285,1932.593,
+base,72,previous,raw paired OOS,52,41,691.277,1178.526,1359.191,16.683
+base,72,previous,weighted bootstrap,10496,41,701.122,1317.409,1477.64,16.683
+base,72,previous,KDE perturbation,10496,41,820.684,1361.599,1705.832,16.683
+base,72,selected,raw paired OOS,52,41,691.277,1178.526,1359.191,16.364
+base,72,selected,weighted bootstrap,10496,41,701.122,1184.259,1359.856,16.364
+base,72,selected,KDE perturbation,10496,41,899.485,1441.54,1772.875,16.364
+base,72,held-out,calibration OOS,41,41,996.175,1481.091,1842.399,
+corrected,6,previous,raw paired OOS,72,61,46.257,83.911,110.782,11.198
+corrected,6,previous,weighted bootstrap,15616,61,46.058,83.983,112.222,11.198
+corrected,6,previous,KDE perturbation,15616,61,58.747,97.783,123.609,11.198
+corrected,6,selected,raw paired OOS,72,61,46.257,83.911,110.782,10.944
+corrected,6,selected,weighted bootstrap,15616,61,46.058,83.983,112.222,10.944
+corrected,6,selected,KDE perturbation,15616,61,70.157,112.936,139.825,10.944
+corrected,6,held-out,calibration OOS,61,61,49.353,86.148,106.488,
+corrected,12,previous,raw paired OOS,72,60,95.599,170.67,212.136,12.454
+corrected,12,previous,weighted bootstrap,15360,60,96.003,171.027,214.807,12.454
+corrected,12,previous,KDE perturbation,15360,60,115.246,188.594,233.969,12.454
+corrected,12,selected,raw paired OOS,72,60,95.599,170.67,212.136,12.22
+corrected,12,selected,weighted bootstrap,15360,60,95.195,171.027,214.807,12.22
+corrected,12,selected,KDE perturbation,15360,60,134.27,211.932,262.833,12.22
+corrected,12,held-out,calibration OOS,60,60,90.192,151.835,289.771,
+corrected,18,previous,raw paired OOS,72,58,142.686,245.557,292.68,13.003
+corrected,18,previous,weighted bootstrap,14848,58,143.146,257.654,302.601,13.003
+corrected,18,previous,KDE perturbation,14848,58,181.54,289.857,371.44,13.003
+corrected,18,selected,raw paired OOS,72,58,142.686,245.557,292.68,12.931
+corrected,18,selected,weighted bootstrap,14848,58,143.146,257.654,300.434,12.931
+corrected,18,selected,KDE perturbation,14848,58,190.542,300.234,370.814,12.931
+corrected,18,held-out,calibration OOS,58,58,155.757,255.279,365.605,
+corrected,24,previous,raw paired OOS,68,57,205.745,331.54,386.165,13.451
+corrected,24,previous,weighted bootstrap,14592,57,223.369,366.073,434.899,13.451
+corrected,24,previous,KDE perturbation,14592,57,253.96,398.909,485.306,13.451
+corrected,24,selected,raw paired OOS,68,57,205.745,331.54,386.165,13.399
+corrected,24,selected,weighted bootstrap,14592,57,217.634,337.903,412.137,13.399
+corrected,24,selected,KDE perturbation,14592,57,254.307,398.525,484.565,13.399
+corrected,24,held-out,calibration OOS,57,57,260.106,335.869,442.326,
+corrected,30,previous,raw paired OOS,68,55,269.045,417.329,515.899,13.96
+corrected,30,previous,weighted bootstrap,14080,55,304.305,514.148,698.115,13.96
+corrected,30,previous,KDE perturbation,14080,55,343.461,563.256,697.008,13.96
+corrected,30,selected,raw paired OOS,68,55,269.045,417.329,515.899,13.904
+corrected,30,selected,weighted bootstrap,14080,55,272.043,479.757,549.01,13.904
+corrected,30,selected,KDE perturbation,14080,55,331.256,527.19,666.961,13.904
+corrected,30,held-out,calibration OOS,55,55,336.598,461.213,664.329,
+corrected,36,previous,raw paired OOS,64,53,334.782,479.41,639.075,14.262
+corrected,36,previous,weighted bootstrap,13568,53,389.08,637.187,737.622,14.262
+corrected,36,previous,KDE perturbation,13568,53,398.878,635.973,769.978,14.262
+corrected,36,selected,raw paired OOS,64,53,334.782,479.41,639.075,14.2
+corrected,36,selected,weighted bootstrap,13568,53,339.685,520.638,737.622,14.2
+corrected,36,selected,KDE perturbation,13568,53,384.643,602.74,734.991,14.2
+corrected,36,held-out,calibration OOS,53,53,421.166,624.286,912.55,
+corrected,42,previous,raw paired OOS,64,51,386.305,602.217,801.913,15.048
+corrected,42,previous,weighted bootstrap,13056,51,386.237,624.804,943.371,15.048
+corrected,42,previous,KDE perturbation,13056,51,460.267,759.088,963.962,15.048
+corrected,42,selected,raw paired OOS,64,51,386.305,602.217,801.913,14.84
+corrected,42,selected,weighted bootstrap,13056,51,386.374,613.669,802.838,14.84
+corrected,42,selected,KDE perturbation,13056,51,509.064,793.735,976.862,14.84
+corrected,42,held-out,calibration OOS,51,51,565.608,745.257,1088.487,
+corrected,48,previous,raw paired OOS,60,49,461.452,732.293,915.766,15.326
+corrected,48,previous,weighted bootstrap,12544,49,492.036,798.788,1013.264,15.326
+corrected,48,previous,KDE perturbation,12544,49,564.293,889.128,1094.436,15.326
+corrected,48,selected,raw paired OOS,60,49,461.452,732.293,915.766,15.078
+corrected,48,selected,weighted bootstrap,12544,49,473.399,744.628,912.37,15.078
+corrected,48,selected,KDE perturbation,12544,49,549.085,865.418,1063.905,15.078
+corrected,48,held-out,calibration OOS,49,49,659.831,909.225,1080.018,
+corrected,54,previous,raw paired OOS,60,47,504.077,817.801,1044.238,15.656
+corrected,54,previous,weighted bootstrap,12032,47,516.492,919.304,1209.404,15.656
+corrected,54,previous,KDE perturbation,12032,47,639.0,996.573,1251.386,15.656
+corrected,54,selected,raw paired OOS,60,47,504.077,817.801,1044.238,15.444
+corrected,54,selected,weighted bootstrap,12032,47,507.4,833.045,1039.145,15.444
+corrected,54,selected,KDE perturbation,12032,47,682.235,1054.986,1304.595,15.444
+corrected,54,held-out,calibration OOS,47,47,718.894,1093.763,1240.349,
+corrected,60,previous,raw paired OOS,56,45,548.754,928.79,1083.38,16.203
+corrected,60,previous,weighted bootstrap,11520,45,600.857,1063.026,1145.46,16.203
+corrected,60,previous,KDE perturbation,11520,45,712.173,1129.486,1371.174,16.203
+corrected,60,selected,raw paired OOS,56,45,548.754,928.79,1083.38,15.833
+corrected,60,selected,weighted bootstrap,11520,45,545.071,928.79,1102.358,15.833
+corrected,60,selected,KDE perturbation,11520,45,756.297,1177.603,1432.545,15.833
+corrected,60,held-out,calibration OOS,45,45,824.394,1185.096,1450.698,
+corrected,66,previous,raw paired OOS,56,43,602.78,1043.605,1304.961,16.174
+corrected,66,previous,weighted bootstrap,11008,43,688.108,1129.033,1403.008,16.174
+corrected,66,previous,KDE perturbation,11008,43,801.635,1257.125,1585.989,16.174
+corrected,66,selected,raw paired OOS,56,43,602.78,1043.605,1304.961,15.927
+corrected,66,selected,weighted bootstrap,11008,43,688.108,1196.663,1403.008,15.927
+corrected,66,selected,KDE perturbation,11008,43,908.542,1421.783,1773.235,15.927
+corrected,66,held-out,calibration OOS,43,43,849.475,1386.157,1671.847,
+corrected,72,previous,raw paired OOS,52,41,711.695,1131.556,1435.444,16.239
+corrected,72,previous,weighted bootstrap,10496,41,752.297,1456.434,1652.187,16.239
+corrected,72,previous,KDE perturbation,10496,41,867.374,1483.055,1872.709,16.239
+corrected,72,selected,raw paired OOS,52,41,711.695,1131.556,1435.444,15.912
+corrected,72,selected,weighted bootstrap,10496,41,708.146,1158.337,1440.353,15.912
+corrected,72,selected,KDE perturbation,10496,41,880.471,1392.735,1716.746,15.912
+corrected,72,held-out,calibration OOS,41,41,972.669,1407.439,1670.522,

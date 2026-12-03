@@ -4,6 +4,8 @@ An interactive research archive for CHAMPI, SHANSHAN, YAGI, and KONG-REY. It dis
 
 ## Quick Start
 
+**Forecast mode** switches between a fixed-origin path and one rolling cycle at a time. CHAMPI includes 18 six-hour TabPFN refits using archived observations and mature earlier Base residuals. The replay uses observation valid times as availability proxies. The other storms can replay their stored issues.
+
 1. Open [Typhoon Lab](https://qiuhan99.github.io/typhoon-lab/) and choose **Open forecast explorer**. Select a cyclone and use the timeline to compare Base, R-ICL and the observed track at the same valid time.
 2. **Uncertainty Explorer** opens on the Adaptive Directional Fan. Switch to the probability field or conformal contours, or enable the sample layer. Choose a radius profile and forecast lead, then point at the map to read the local model probability mass.
 3. Open **Model comparison** and choose an archived experiment. The **Other forecasts** list includes agency guidance, Chronos and Moirai where those tracks are available.
@@ -25,7 +27,7 @@ For CHAMPI, all 107 paired paper predictions have mean error 178.89 → 168.59 k
 
 The directional fan starts from an earlier node in the same forecast. Its asymmetric annular sectors use 2,000 paired AT/CT residual draws weighted by forecast speed, heading and turn. Calibration applies the same sector and target-centered radius to each earlier case. At unsupported coverage levels the map labels the model probability fan. Model probability mass is the KDE integral over the displayed region. Historical valid times serve as the archive availability proxy.
 
-The reference radius is the default and reaches 500 km at +72 h. The optional adaptive cap uses the 60th percentile of the earlier density-fit storms, limited to 1–1.5 times the reference cap for each lead.
+The directional fan tries 50%, 70% and 90% of the full KDE mass within the radius budget. When the budget limits those targets, the outer edge can show the maximum admissible mass. The reference budget is 500 km at +72 h. Lead-by-lead results in **Across forecasts** are grouped by evaluation cohort and pair Base with R-ICL at the same issue, valid time and lead. [Residual distribution audit](residual-distribution-audit.csv).
 
 ## Source and preview
 
