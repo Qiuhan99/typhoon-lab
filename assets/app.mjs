@@ -1138,12 +1138,16 @@ focusUncertainty(){
  if(!p)return;
  const points=c.paths.filter(path=>this.visible.has(path.id)&&path.id in modelNames).flatMap(path=>path.points.filter(q=>q.h===p.h));
  if(!points.length)return;
- const radius=Math.max(...points.map(q=>selectedProfile(q)?.radius||0),60);
- const center=points.reduce((sum,q)=>sum.add(GeoProjection.v(q.lat,q.lon)),new THREE.Vector3()).normalize();
- const separation=Math.max(...points.map(q=>GeoProjection.v(q.lat,q.lon).distanceTo(center)));
+ const targets=points.map(q=>({vector:GeoProjection.v(q.lat,q.lon),extent:(selectedProfile(q)?.radius??60)/R}));
+ if($('regionShape').value==='fan')for(const q of points){
+  const anchor=selectedDirectional(q)?.fan.anchor;
+  if(anchor)targets.push({vector:GeoProjection.v(anchor.lat,anchor.lon),extent:0});
+ }
+ const center=targets.reduce((sum,q)=>sum.add(q.vector),new THREE.Vector3()).normalize();
+ const extent=Math.max(...targets.map(q=>q.vector.distanceTo(center)+q.extent));
  const north=new THREE.Vector3(0,1,0).addScaledVector(center,-center.y).normalize();
  const camera=app.camera.camera,controls=app.camera.controls;
- const distance=THREE.MathUtils.clamp((radius/R+separation)/Math.tan(camera.fov*Math.PI/360)/.60,.14,1.6);
+ const distance=THREE.MathUtils.clamp(extent/Math.tan(camera.fov*Math.PI/360)/.59,.19,1.6);
  const target=center.clone().multiplyScalar(.997);
  camera.up.copy(north);
  app.camera.tween={from:camera.position.clone(),to:center.clone().multiplyScalar(1+distance),old:controls.target.clone(),target,t:0};
