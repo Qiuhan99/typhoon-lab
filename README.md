@@ -1,11 +1,11 @@
 # TYPHOON LAB
 
-An interactive research archive for CHAMPI, SHANSHAN, YAGI, and KONG-REY. It displays archived storm tracks, matched TabPFN Base and residual-feedback forecasts, and calibrated joint prediction regions.
+An interactive research archive for CHAMPI, SHANSHAN, YAGI, and KONG-REY. It displays archived storm tracks, matched TabPFN Base and R-ICL forecasts, and calibrated joint prediction regions.
 
 ## Quick Start
 
 1. Open [Typhoon Lab](https://qiuhan99.github.io/typhoon-lab/) and choose **Open forecast explorer**. Select a cyclone and use the timeline to compare Base, R-ICL and the observed track at the same valid time.
-2. In **Conformal Regions**, select **Adaptive forecast-point fan** to see regions whose opening and radius are calibrated using earlier matched errors. The bright white dot is the verifying observation for the selected time. Open **Common-sample model table** for coverage, mean region area and matched errors.
+2. **Uncertainty Explorer** overlays an AT/CT residual KDE. Switch between the probability field, conformal contours, directional fan and samples. Choose a radius profile and forecast lead, then point at the map to read the local model probability mass. The field uses 2,000 paired-residual draws per model and lead.
 3. Open **Model comparison** and choose an archived experiment. The **Other forecasts** list includes agency guidance, Chronos and Moirai where those tracks are available.
 4. For a new cyclone, open **New storm data**, follow the [official HKO list](https://www.weather.gov.hk/wxinfo/currwx/tc_list.xml), and import the saved `hko_tctrack_####.xml` or an observation JSON file. Preview the analysed fixes and save the forecast input JSON. Open the local runtime and import the saved data there to run TabPFN when the latest three UTC six-hour fixes are consecutive. Open completed forecast packages with **Import JSON**.
 
@@ -15,13 +15,15 @@ The paper, model comparison, and later archive views use their own experiments a
 
 The three main views are **Path forecast**, **Model comparison**, and **Across forecasts**. Path forecast keeps a single issued trajectory in focus. Its case menu offers the chronological CHAMPI paper figure (21 Oct 2026, 12 UTC) and a labelled selected improvement example (23 Oct, 00 UTC). Both the mean error over the shown forecast and the current-node error remain visible, with +24/+48/+72 h shortcuts. The selected example's selection rule is disclosed.
 
-Model comparison inherits the selected paper issue, forecast window, and timeline position when a matching archive exists. The CHAMPI raw-coordinate comparison uses identical Base and Feedback coordinates at matched issue, valid time and lead. An inline notice explains when the comparison uses a separate CV experiment or when no same-issue archive exists. Other models are scored on their common verified sample. Later CHAMPI tracks are under **Additional archives**.
+Model comparison inherits the selected paper issue, forecast window, and timeline position when a matching archive exists. The CHAMPI raw-coordinate comparison uses identical Base and R-ICL coordinates at matched issue, valid time and lead. An inline notice explains when the comparison uses a separate CV experiment or when no same-issue archive exists. Other models are scored on their common verified sample. Later CHAMPI tracks are under **Additional archives**.
 
 Across forecasts replaces the former standalone rolling-scatter entry. It shows all paired paper predictions as an error-versus-lead curve, a signed percentage error-reduction chart, and a table with sample sizes for all 6–72 h leads. Select a lead and choose **Inspect on map** to open its fixed-lead endpoint diagnostic; return to the charts or the saved path case at any time. Positive reductions mean lower error; negative reductions remain visible. The overview includes all four storms. Counts vary by lead, and predictions from different issues may verify against overlapping targets; the results are descriptive archived evidence.
 
 For CHAMPI, all 107 paired paper predictions have mean error 178.89 → 168.59 km (5.76% reduction). At +60 h, the nine-issue mean is 273.37 → 238.11 km (12.90%). The +6 h archive has nine positions, with mean error 27.86 → 27.31 km, valid 19 Oct 06 UTC through 23 Oct 12 UTC; +12 h is 64.23 → 65.93 km. Shorter leads are different evaluation tasks. Archived issue gaps are 6, 12 or 24 h; each diagnostic point retains its own actual issue and valid time.
 
 **Forecast window from issue time** limits the map, timeline, verifying track and statistics to selected archived leads. The full forecast remains the default and can be restored; exports retain the complete original case. The paper summary has an independent scope. There are no archived 3 h predictions, so that option is disabled. Timeline interaction uses actual stored nodes.
+
+The radius is part of the calibration. Calibration errors beyond it count as failures at every finite rank. The adaptive cap uses the 60th percentile of the earlier density-fit storms, limited to 1–1.5 times the reference cap for each lead. A coverage level is available only when its finite-sample rank fits inside the radius. Lower supported contours can remain visible when the selected level is unavailable. Model probability mass is the KDE integral over the region, while observed inclusion checks the common verifying position. Published fields use historical validity times as an archive availability proxy.
 
 ## Source and preview
 
