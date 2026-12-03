@@ -5,7 +5,7 @@ An interactive research archive for CHAMPI, SHANSHAN, YAGI, and KONG-REY. It dis
 ## Quick Start
 
 1. Open [Typhoon Lab](https://qiuhan99.github.io/typhoon-lab/) and choose **Open forecast explorer**. Select a cyclone and use the timeline to compare Base, R-ICL and the observed track at the same valid time.
-2. **Uncertainty Explorer** overlays an AT/CT residual KDE. Switch between the probability field, conformal contours, directional fan and samples. Choose a radius profile and forecast lead, then point at the map to read the local model probability mass. The field uses 2,000 paired-residual draws per model and lead.
+2. **Uncertainty Explorer** opens on the Adaptive Directional Fan. Switch to the probability field or conformal contours, or enable the sample layer. Choose a radius profile and forecast lead, then point at the map to read the local model probability mass.
 3. Open **Model comparison** and choose an archived experiment. The **Other forecasts** list includes agency guidance, Chronos and Moirai where those tracks are available.
 4. For a new cyclone, open **New storm data**, follow the [official HKO list](https://www.weather.gov.hk/wxinfo/currwx/tc_list.xml), and import the saved `hko_tctrack_####.xml` or an observation JSON file. Preview the analysed fixes and save the forecast input JSON. Open the local runtime and import the saved data there to run TabPFN when the latest three UTC six-hour fixes are consecutive. Open completed forecast packages with **Import JSON**.
 
@@ -23,7 +23,9 @@ For CHAMPI, all 107 paired paper predictions have mean error 178.89 → 168.59 k
 
 **Forecast window from issue time** limits the map, timeline, verifying track and statistics to selected archived leads. The full forecast remains the default and can be restored; exports retain the complete original case. The paper summary has an independent scope. There are no archived 3 h predictions, so that option is disabled. Timeline interaction uses actual stored nodes.
 
-The radius is part of the calibration. Calibration errors beyond it count as failures at every finite rank. The adaptive cap uses the 60th percentile of the earlier density-fit storms, limited to 1–1.5 times the reference cap for each lead. A coverage level is available only when its finite-sample rank fits inside the radius. Lower supported contours can remain visible when the selected level is unavailable. Model probability mass is the KDE integral over the region, while observed inclusion checks the common verifying position. Published fields use historical validity times as an archive availability proxy.
+The directional fan starts from an earlier node in the same forecast. Its asymmetric annular sectors use 2,000 paired AT/CT residual draws weighted by forecast speed, heading and turn. Calibration applies the same sector and target-centered radius to each earlier case. At unsupported coverage levels the map labels the model probability fan. Model probability mass is the KDE integral over the displayed region. Historical valid times serve as the archive availability proxy.
+
+The reference radius is the default and reaches 500 km at +72 h. The optional adaptive cap uses the 60th percentile of the earlier density-fit storms, limited to 1–1.5 times the reference cap for each lead.
 
 ## Source and preview
 
