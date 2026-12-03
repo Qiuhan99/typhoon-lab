@@ -420,9 +420,8 @@ function boundedRay(fan,polar,theta){
  const low=Math.max(polar.near,(center-angle)*R),high=Math.min(polar.far,(center+angle)*R);
  return high>low?[low,high]:null;
 }
-function directionalRegion(fan,rank,level,kind,truth){
- const polar=polarBounds(fan,rank);
- const slices=[],steps=128,da=(polar.right-polar.left)/steps;
+function directionalRegion(fan,rank,level,kind,truth,polar=polarBounds(fan,rank)){
+ const slices=[],steps=kind==='grid'?48:128,da=(polar.right-polar.left)/steps;
  let area=0,mass=0;
  for(let i=0;i<=steps;i++){
   const theta=polar.left+da*i;
@@ -444,6 +443,65 @@ function directionalRegion(fan,rank,level,kind,truth){
  const angularRange=visible.length?[visible[0].theta,visible.at(-1).theta]:null;
  return {rank,level,kind,method:'Bounded directional fan',angularRange,slices,area,mass:Math.min(1,mass),
   covered:truth?directionalScore(fan,truth)<=rank+1e-10:null};
+}
+const formatProbabilityMass=mass=>(mass*100).toFixed(1)+'%';
+const formatFanArea=area=>Math.round(area).toLocaleString('en-US')+' km²';
+function fanProbabilityBands(regions){
+ let previous=null,mass=0,area=0;
+ const bands=regions.map((region,index)=>{
+  const cumulativeMass=Math.max(mass,region.mass),cumulativeArea=Math.max(area,region.area);
+  const name=index===0?'Core':index===regions.length-1?'Outer band':'Middle band';
+  const band={name,region,previous,mass:cumulativeMass-mass,area:cumulativeArea-area,cumulativeMass};
+  previous=region;
+  mass=cumulativeMass;
+  area=cumulativeArea;
+  return band;
+ });
+ return [...bands,{name:'Outside fan',region:null,mass:1-mass,area:4*Math.PI*R*R-area}];
+}
+function fanBandAt(fan,bands,point){
+ const rank=directionalScore(fan,point);
+ return bands.findIndex(band=>!band.region||rank<=band.region.rank+1e-10);
+}
+function fanLabelPoints(fan,band){
+ const inner=band.previous&&polarBounds(fan,band.previous.rank),points=[];
+ const bounds=band.region.angularRange;
+ if(!bounds)return points;
+ for(const {theta,radii} of band.region.slices.slice(1,-1)){
+  if(!radii)continue;
+  const [near,far]=radii;
+  const excluded=inner&&theta>=inner.left&&theta<=inner.right&&boundedRay(fan,inner,theta);
+  const intervals=excluded?[[near,excluded[0]],[excluded[1],far]]:[radii];
+  for(const [lo,hi] of intervals)if(hi>lo){
+   const r=(lo+hi)/2;
+   const angularMargin=r*Math.min(theta-bounds[0],bounds[1]-theta);
+   const clearance=Math.min((hi-lo)/2,angularMargin);
+   points.push({point:forward(fan.anchor,fan.track+theta,r,1.007),clearance});
+  }
+ }
+ return points.sort((a,b)=>b.clearance-a.clearance).map(q=>q.point);
+}
+const fanGrids=new WeakMap();
+function fanPolarGrid(fan,region){
+ if(fanGrids.has(region))return fanGrids.get(region);
+ const bounds=polarBounds(fan,region.rank),cells=[];
+ const dr=(bounds.far-bounds.near)/3,da=(bounds.right-bounds.left)/3;
+ const ranges=['Near','Mid-range','Far'],angles=['Left','Center','Right'];
+ for(const [row,range] of ranges.entries())for(const [column,angle] of angles.entries()){
+  const polar={near:bounds.near+row*dr,far:bounds.near+(row+1)*dr,
+   left:bounds.left+column*da,right:bounds.left+(column+1)*da};
+  const cell=directionalRegion(fan,region.rank,region.level,'grid',null,polar);
+  cells.push({name:range+' · '+angle,region:cell,mass:cell.mass,area:cell.area});
+ }
+ const grid={bounds,cells};
+ fanGrids.set(region,grid);
+ return grid;
+}
+function fanGridCellAt(fan,grid,point){
+ const [r,az]=geographicOffset(fan.anchor,point),angle=wrapAngle(az-fan.track);
+ const {near,far,left,right}=grid.bounds;
+ const bin=(value,min,max)=>Math.max(0,Math.min(2,Math.floor(3*(value-min)/(max-min))));
+ return 3*bin(r,near,far)+bin(angle,left,right);
 }
 function fanTexture(fan){
  const side=65,extent=fan.radius,values=new Float64Array(side*side);
@@ -560,7 +618,8 @@ function visibleFanLayers(profile,level){
  const requested=profile?.getCalibrated(level);
  if(!requested)return profile?.modelRegions()??[];
  const available=probabilityLevels.filter(q=>q<level).map(q=>profile.getCalibrated(q)).filter(Boolean);
- return [...(available.length>2?[available[0],available[Math.floor(available.length/2)]]:available),requested];
+ const layers=[...(available.length>2?[available[0],available[Math.floor(available.length/2)]]:available),requested];
+ return layers.filter((region,index)=>region.rank!==layers[index+1]?.rank);
 }
 function activePlaybackPoint(c,h){
  const primary=c.paths.find(p=>p.id==='corrected')||c.paths[0];
@@ -568,12 +627,12 @@ function activePlaybackPoint(c,h){
 }
 class ConformalRegionRenderer{
  constructor(scene){
-  this.group=new THREE.Group();scene.add(this.group);this.fields=[];this.labels=[];
+  this.group=new THREE.Group();scene.add(this.group);this.fields=[];this.labels=[];this.hovered=null;
  }
  clear(){
   for(const mesh of this.group.children){mesh.material?.uniforms?.grid?.value.dispose()}
   disposeGroup(this.group);
-  $('fieldLabels').replaceChildren();this.fields=[];this.labels=[];
+  $('fieldLabels').replaceChildren();this.fields=[];this.labels=[];this.hovered=null;this.outsideLabel=null;
  }
  position(point,bearing,along,cross,radius=1.005){
   const sin=Math.sin(bearing),cos=Math.cos(bearing);
@@ -581,6 +640,7 @@ class ConformalRegionRenderer{
  }
  load(c,level,h,model,opacity){
   this.clear();
+  $('tooltip').style.display='none';
   const mode=$('regionShape').value;
   if(!$('regions').checked)return;
   if(mode==='fan'){this.loadDirectional(c,level,h,model,opacity);return}
@@ -601,7 +661,7 @@ class ConformalRegionRenderer{
    if($('showSamples').checked)this.samples(footprint,color,false);
   }
  }
- surface({point,bearing,field,profile,id},color,opacity,sharedPeak,geometry=null){
+ surface({point,bearing,field,profile,id,bands,polarGrid},color,opacity,sharedPeak,geometry=null){
   const {side,extent}=field;
   const directional=Boolean(geometry);
   const pixels=field.bytes??new Uint8Array(side*side*4);
@@ -619,14 +679,53 @@ class ConformalRegionRenderer{
     pos.setXYZ(i,v.x,v.y,v.z);
    }
   }
+  const fanUniforms={};
+  if(bands){
+   const fan=profile.fan;
+   const anchor=GeoProjection.v(fan.anchor.lat,fan.anchor.lon);
+   const axis=forward(fan.anchor,fan.track,100).addScaledVector(anchor,-Math.cos(100/R)).normalize();
+   Object.assign(fanUniforms,{
+    fanAnchor:{value:anchor},fanAxis:{value:axis},fanRight:{value:axis.clone().cross(anchor)},
+    fanCenter:{value:new THREE.Vector2(fan.center,fan.axis)},
+    fanSpreads:{value:new THREE.Vector4(fan.inward,fan.outward,fan.left,fan.right)},
+    fanCuts:{value:new THREE.Vector2(bands.length>2?bands[0].region.rank:1e6,bands.length>3?bands[1].region.rank:1e6)},
+    activeBand:{value:-1}
+   });
+   if(polarGrid){
+    const {near,far,left,right}=polarGrid.bounds;
+    fanUniforms.polarBounds={value:new THREE.Vector4(near,far,left,right)};
+   }
+  }
   const material=new THREE.ShaderMaterial({
    transparent:true,depthWrite:false,side:THREE.DoubleSide,
+   defines:polarGrid?{DIRECTIONAL_BANDS:1,POLAR_GRID:1}:bands?{DIRECTIONAL_BANDS:1}:{},
    uniforms:{grid:{value:grid},tint:{value:new THREE.Color(color)},opacity:{value:opacity*(id==='base'?.38:1)},
     ratio:{value:profile.radius/extent},scale:{value:field.peak/sharedPeak},gridSide:{value:side},
-    contrast:{value:directional?3.2:2.15}},
-   vertexShader:`varying vec2 coord;void main(){coord=uv*2.-1.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+    contrast:{value:directional?3.2:2.15},...fanUniforms},
+   vertexShader:`
+    varying vec2 coord;
+    #ifdef DIRECTIONAL_BANDS
+     varying vec3 direction;
+    #endif
+    void main(){
+     coord=uv*2.-1.;
+     #ifdef DIRECTIONAL_BANDS
+      direction=position;
+     #endif
+     gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
+    }`,
    fragmentShader:`
     uniform sampler2D grid;uniform vec3 tint;uniform float opacity,ratio,scale,gridSide,contrast;varying vec2 coord;
+    #ifdef DIRECTIONAL_BANDS
+     varying vec3 direction;
+     uniform vec3 fanAnchor,fanAxis,fanRight;
+     uniform vec2 fanCenter,fanCuts;
+     uniform vec4 fanSpreads;
+     uniform float activeBand;
+    #endif
+    #ifdef POLAR_GRID
+     uniform vec4 polarBounds;
+    #endif
     void main(){
      float r=length(coord);if(r>1.)discard;
      vec2 uv=(coord*ratio*.5+.5)*(gridSide-1.)/gridSide+.5/gridSide;
@@ -634,11 +733,30 @@ class ConformalRegionRenderer{
      float intensity=clamp(d*scale,0.,1.);
      float boundary=1.-smoothstep(1.-max(fwidth(r),.006),1.,r);
      vec3 glow=mix(tint,vec3(.92,1.,1.),pow(intensity,3.)*.55);
-     gl_FragColor=vec4(glow,opacity*pow(intensity,contrast)*boundary);
+     float alpha=opacity*pow(intensity,contrast);
+     #ifdef DIRECTIONAL_BANDS
+      vec3 unit=normalize(direction);
+      float rKm=${R.toFixed(4)}*atan(length(cross(fanAnchor,unit)),dot(fanAnchor,unit));
+      float angle=atan(dot(unit,fanRight),dot(unit,fanAxis));
+      float dr=rKm-fanCenter.x,da=angle-fanCenter.y;
+      float rank=max(dr<0.?-dr/fanSpreads.x:dr/fanSpreads.y,da<0.?-da/fanSpreads.z:da/fanSpreads.w);
+      float band=(rank>fanCuts.x?1.:0.)+(rank>fanCuts.y?1.:0.);
+      alpha=opacity*(pow(intensity,contrast)*(.98-.17*band)+(.10-.033*band));
+      float segmentIndex=band;
+      #ifdef POLAR_GRID
+       float row=clamp(floor(3.*(rKm-polarBounds.x)/(polarBounds.y-polarBounds.x)),0.,2.);
+       float column=clamp(floor(3.*(angle-polarBounds.z)/(polarBounds.w-polarBounds.z)),0.,2.);
+       segmentIndex=3.*row+column;
+       alpha=opacity*(pow(intensity,contrast)*.87+.06+.027*mod(row+column,2.));
+      #endif
+      if(abs(segmentIndex-activeBand)<.1){alpha=min(.95,alpha+.24);glow=mix(glow,vec3(.91,1.,1.),.24);}
+     #endif
+     gl_FragColor=vec4(glow,alpha*boundary);
      #include <colorspace_fragment>
     }`
   });
   const mesh=new THREE.Mesh(geometry,material);mesh.renderOrder=id==='base'?3:4;this.group.add(mesh);
+  return material;
  }
  contour({point,bearing,id,profile},region,color,outer){
   let anchor=null;
@@ -665,17 +783,23 @@ class ConformalRegionRenderer{
    if(!region||region.area<=0)continue;
    const {fan}=profile;
    profile.texture??=fanTexture(fan);
-   entries.push({point,bearing:fan.bearing,field:profile.texture,profile,id:path.id,region,chosen});
+   entries.push({point,bearing:fan.bearing,field:profile.texture,profile,id:path.id,region,chosen,bands:fanProbabilityBands(chosen)});
   }
   const sharedPeak=Math.max(...entries.map(e=>e.field.peak));
   for(const entry of entries){
-   const {point,profile,id,region,chosen}=entry,fan=profile.fan;
-   const color=app.ui.colors[id],secondary=id==='base'&&model==='both';
+   const {profile,id,region,chosen,bands}=entry,fan=profile.fan;
+   const color=app.ui.colors[id],secondary=id==='base'&&entries.some(e=>e.id==='corrected');
    this.fields.push(entry);
+   if(!secondary&&$('probabilityLabels').value==='grid')entry.polarGrid=fanPolarGrid(fan,region);
    const surface=this.fanMesh(entry);
-   if(surface)this.surface(entry,color,opacity*1.22,sharedPeak,surface);
-   if(!secondary)this.fanAnchor(fan,region,color);
-   (secondary?chosen.slice(-1):chosen.toReversed()).forEach((q,i)=>this.fanOutline(entry,q,color,i===0,!secondary));
+   if(surface)entry.material=this.surface(entry,color,secondary?0:opacity*1.22,sharedPeak,surface);
+   if(!secondary){
+    this.fanAnchor(fan,region,color);
+    this.fanMassLabels(entry);
+   }
+   const contours=entry.polarGrid?[region,...entry.polarGrid.cells.map(cell=>cell.region)]:
+    secondary?chosen.slice(-1):chosen.toReversed();
+   contours.forEach((q,i)=>this.fanOutline(entry,q,color,i===0));
    if($('showSamples').checked&&!secondary)this.samples(entry,color,false);
   }
  }
@@ -703,7 +827,7 @@ class ConformalRegionRenderer{
   geometry.setAttribute('uv',new THREE.Float32BufferAttribute(uvs,2));
   return geometry;
  }
- fanOutline({profile,id},region,color,outer,labels){
+ fanOutline({profile,id},region,color,outer){
   const fan=profile.fan,near=[],far=[];
   const rankColor=outer?color:id==='base'?'#ffd0a2':'#a6eefe';
   const dashed=id==='base';
@@ -717,14 +841,6 @@ class ConformalRegionRenderer{
    const outline=[...far,...near.toReversed(),far[0]];
    add(outline,dashed?new THREE.LineDashedMaterial({color:rankColor,transparent:true,opacity:outer?.9:.75,depthWrite:false,
     dashSize:.0018,gapSize:.0011}):new THREE.LineBasicMaterial({color:rankColor,transparent:true,opacity:outer?1:.84,depthWrite:false}));
-   if(labels){
-    const node=document.createElement('div');node.className='field-label';
-    node.textContent=region.kind==='conformal'?percent(region.level):region.level<.3?'Model core':region.level<.6?'Model middle':'Model outer';
-    $('fieldLabels').append(node);
-    // Stagger labels along the outer arc, while the anchor is labelled separately.
-    const fraction=region.level<.3?.8:region.level<.6?.66:.51;
-    this.labels.push({node,points:[far[Math.min(far.length-1,Math.round(fraction*(far.length-1)))],...far],level:region.level,preferred:true});
-   }
    near.length=0;far.length=0;
   };
   for(const slice of region.slices){
@@ -734,6 +850,25 @@ class ConformalRegionRenderer{
    far.push(forward(fan.anchor,az,slice.radii[1],1.0065));
   }
   drawSegment();
+ }
+ fanMassLabels({profile,id,bands,polarGrid}){
+  const cumulative=$('probabilityLabels').value==='cumulative';
+  const color=app.ui.colors[id];
+  const partitions=polarGrid?.cells??bands.slice(0,-1);
+  for(const [index,band] of partitions.entries()){
+   if(band.area===0)continue;
+   const node=document.createElement('div');
+   node.className=polarGrid?'fan-mass-label polar-cell-label':'fan-mass-label';
+   node.style.color=index===0?'#ecfcff':color;
+   node.textContent=formatProbabilityMass(cumulative?band.cumulativeMass:band.mass);
+   $('fieldLabels').append(node);
+   this.labels.push({node,points:fanLabelPoints(profile.fan,band),level:band.region.level,inside:true});
+  }
+  const band=bands.at(-1),node=document.createElement('div');
+  node.className='fan-outside';
+  node.textContent='Outside fan · '+formatProbabilityMass(band.mass);
+  node.title=this.fanTooltip(id,band);
+  $('fieldLabels').append(node);this.outsideLabel=node;
  }
  fanAnchor(fan,region,color){
   const at=GeoProjection.v(fan.anchor.lat,fan.anchor.lon,1.01);
@@ -773,11 +908,30 @@ class ConformalRegionRenderer{
  }
  hover(ray){
   const position=ray.intersectSphere(new THREE.Sphere(new THREE.Vector3(),1.005),new THREE.Vector3());
-  if(!position||!this.fields.length)return '';
-  const unit=position.normalize(),target={lat:Math.asin(unit.y)*180/Math.PI,lon:Math.atan2(-unit.z,unit.x)*180/Math.PI};
-  return this.fields.flatMap(({point,bearing,field,profile,id,region})=>{
+  if(!position||!this.fields.length){this.clearHover();return ''}
+  const target=fromVector(position.normalize());
+  if(this.fields[0].bands){
+   for(const entry of this.fields.toReversed()){
+    const fan=entry.profile.fan;
+    let index=fanBandAt(fan,entry.bands,target),band=entry.bands[index];
+    if(!band.region)continue;
+    if(entry.polarGrid){
+     index=fanGridCellAt(fan,entry.polarGrid,target);
+     band=entry.polarGrid.cells[index];
+    }
+    if(this.hovered?.entry!==entry||this.hovered.index!==index){
+     this.clearHover();
+     if(entry.material)entry.material.uniforms.activeBand.value=index;
+     this.hovered={entry,index};
+    }
+    return this.fanTooltip(entry.id,band);
+   }
+   this.clearHover();
+   return '';
+  }
+  return this.fields.flatMap(({point,bearing,field,profile,id})=>{
    const [a,b,r]=fieldCoordinates(point,bearing,target);
-   if(r>profile.radius||(region&&directionalScore(profile.fan,target)>region.rank))return [];
+   if(r>profile.radius)return [];
    const cell=2*field.extent/(field.side-1);
    // Numerical integral of f over the hovered cell intersected with the active disk.
    const x=Math.round(a/cell)*cell,y=Math.round(b/cell)*cell;
@@ -785,24 +939,38 @@ class ConformalRegionRenderer{
    for(const dx of [-1/3,0,1/3])for(const dy of [-1/3,0,1/3]){
     const at=x+dx*cell,ct=y+dy*cell;
     if(Math.hypot(at,ct)>profile.radius)continue;
-    if(region&&directionalScore(profile.fan,fromVector(tangentPosition(point,bearing,at,ct)))>region.rank)continue;
     mass+=fieldDensity(field,at,ct)*cell**2/9;
    }
    return [modelNames[id]+' · '+(100*mass).toFixed(3)+'% in ≈'+Math.round(cell)+' km cell'];
   }).join('\n');
  }
+ fanTooltip(id,band){
+  return modelNames[id]+' · '+band.name+'\nProbability Mass '+formatProbabilityMass(band.mass)+'\nArea '+formatFanArea(band.area);
+ }
+ clearHover(){
+  const material=this.hovered?.entry.material;
+  if(material)material.uniforms.activeBand.value=-1;
+  this.hovered=null;
+ }
  updateLabels(camera,occupied,bounds,overlap){
-  for(const {node,points,level,preferred} of this.labels){
+  if(this.outsideLabel){
+   const node=this.outsideLabel,x=bounds.left+10,y=bounds.bottom-34;
+   node.hidden=x+node.offsetWidth>bounds.right||y<bounds.top;
+   node.style.left=x+'px';node.style.top=y+'px';
+   if(!node.hidden)occupied.push({x,y,w:node.offsetWidth,h:node.offsetHeight});
+  }
+  for(const {node,points,level,preferred,inside} of this.labels){
    // Pick a boundary location in a distinct screen direction for each level.
    const side=level<=.1?-.95:level<=.2?-.38:level<=.3?.22:level<=.5?.70:1.02;
    let best=null;
    const w=node.offsetWidth||node.textContent.length*7+16,h=node.offsetHeight||24;
    for(const [index,vector] of points.entries()){
     if(vector.dot(camera.position.clone().sub(vector))<=0)continue;
-    const p=vector.clone().project(camera),score=p.x+p.y*side+(preferred&&index===0?5:0);
+    const p=vector.clone().project(camera),score=inside?p.x+p.y*.20-index*.018:p.x+p.y*side+(preferred&&index===0?5:0);
     const x=(p.x+1)*innerWidth/2,y=(1-p.y)*innerHeight/2;
     if(p.z>=1||best&&score<=best.score)continue;
-    const candidate=[[x+7,y-10],[x-w-7,y-10],[x+7,y-h-5],[x+7,y+8]].map(([x,y])=>({x,y,w,h,score}))
+    const placements=inside?[[x-w/2,y-h/2]]:[[x+7,y-10],[x-w-7,y-10],[x+7,y-h-5],[x+7,y+8]];
+    const candidate=placements.map(([x,y])=>({x,y,w,h,score}))
      .find(r=>r.x>=bounds.left&&r.x+w<=bounds.right&&r.y>=bounds.top&&r.y+h<=bounds.bottom&&!occupied.some(o=>overlap(r,o)));
     if(candidate)best=candidate;
    }
@@ -895,7 +1063,7 @@ class UIController{constructor(){
  };
  $('regionShape').onchange=()=>{$('regions').checked=true;app.changed()};
  for(const id of ['maximumRadius','level'])$(id).oninput=()=>app.changed();
- for(const id of ['regions','regionModel','showSamples','errorLinks'])$(id).oninput=()=>app.changed(false);
+ for(const id of ['regions','regionModel','probabilityLabels','showSamples','errorLinks'])$(id).oninput=()=>app.changed(false);
  $('focusField').onclick=()=>this.focusUncertainty();
  this.view='reference';this.visible=new Set(['observed','base','corrected']);this.colors={...COL};this.labels=[];for(let [name,lat,lon] of [['TAIWAN',23.7,121],['PHILIPPINES',13,122],['JAPAN',36,137],['CHINA',29,112],['HONG KONG',22.3,114.2],['PHILIPPINE SEA',20,134]]){let el=document.createElement('div');el.className='geo-label';el.textContent=name;document.body.append(el);this.labels.push({el,v:GeoProjection.v(lat,lon,1.005)})}for(let b of document.querySelectorAll('[data-view]'))b.onclick=()=>{this.setView(b.dataset.view)};$('resetView').onclick=()=>this.setView('regional');$('analysis').onclick=()=>this.showPerformance();$('explore').onclick=()=>this.navigate('path');$('compare').onclick=()=>{for(let p of app.current.paths)this.visible.add(p.id);app.changed();$('metrics').classList.add('show')};$('closeMetrics').onclick=()=>$('metrics').classList.remove('show');$('windRadii').onchange=()=>app.changed();$('observed').onchange=e=>{e.target.checked?this.visible.add('observed'):this.visible.delete('observed');app.changed()};$('stormSelect').onchange=()=>this.navigate(this.defaultView($('stormSelect').value));$('experimentMode').onchange=()=>this.navigate($('experimentMode').value==='paper'?'rolling':'models');for(const button of document.querySelectorAll('[data-case-view]'))button.onclick=()=>this.navigate(button.dataset.caseView);$('hideEvidence').onclick=()=>{$('evidencePlot').hidden=!$('evidencePlot').hidden;$('evidenceNote').hidden=$('evidencePlot').hidden;$('hideEvidence').textContent=$('evidencePlot').hidden?'Show chart':'Hide chart'};for(const id of ['smoothPaths','connectRolling','fullContext'])$(id).onchange=()=>{app.track.load(app.current,this.colors);app.changed();app.frame()};$('experimentSelect').onchange=()=>this.issues('experiment');$('rollingLead').onchange=()=>{this.performanceLead=+$('rollingLead').value;this.issues('lead')};$('prevCycle').onclick=()=>this.cycle(-1);$('nextCycle').onclick=()=>this.cycle(1);$('tour').onclick=()=>{app.touring=!app.touring;app.tourElapsed=0;$('tour').textContent=app.touring?'Pause cycles':'Play all cycles'};$('introSkip').onclick=()=>{app.intro=false;$('introSkip').style.display='none';this.setView('regional')};$('singleIssue').onchange=()=>this.issues('inspect');$('issueSelect').onchange=()=>app.load(+$('issueSelect').value);$('file').onchange=()=>this.importFile($('file'));
  const localToken=document.querySelector('meta[name="local-forecast-token"]')?.content;
@@ -908,7 +1076,11 @@ class UIController{constructor(){
   a.href=url;a.download='champi-observations-example.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
  };
  this.observationIntake=new ObservationIntake(this,localToken);
- $('import').onclick=()=>$('file').click();$('export').onclick=()=>{let a=document.createElement('a'),url=URL.createObjectURL(new Blob([JSON.stringify(app.currentSource,null,2)],{type:'application/json'}));a.href=url;a.download='typhoon-lab-case.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};this.ray=new THREE.Raycaster();this.mouse=new THREE.Vector2();app.manager.renderer.domElement.addEventListener('pointermove',e=>this.hit(e,false));app.manager.renderer.domElement.addEventListener('click',e=>this.hit(e,true))}setView(mode){document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===mode));app.camera.go(mode,mode==='close'&&app.currentPosition?app.currentPosition:app.focus())}analysis(v){if(v)this.showPerformance();else this.navigate('path')}populate(storm){
+ $('import').onclick=()=>$('file').click();$('export').onclick=()=>{let a=document.createElement('a'),url=URL.createObjectURL(new Blob([JSON.stringify(app.currentSource,null,2)],{type:'application/json'}));a.href=url;a.download='typhoon-lab-case.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};this.ray=new THREE.Raycaster();this.mouse=new THREE.Vector2();app.manager.renderer.domElement.addEventListener('pointermove',e=>this.hit(e,false));
+ app.manager.renderer.domElement.addEventListener('pointerleave',()=>{
+  app.region.clearHover();
+  $('tooltip').style.display='none';
+ });app.manager.renderer.domElement.addEventListener('click',e=>this.hit(e,true))}setView(mode){document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===mode));app.camera.go(mode,mode==='close'&&app.currentPosition?app.currentPosition:app.focus())}analysis(v){if(v)this.showPerformance();else this.navigate('path')}populate(storm){
  let select=$('stormSelect');select.replaceChildren();
  for(const name of new Set(app.cases.map(c=>c.storm)))select.add(new Option(name,name));
  if(storm)select.value=storm;
@@ -1130,8 +1302,8 @@ loadUncertainty(c){
  $('level').replaceChildren();
  for(const level of probabilityLevels)$('level').add(new Option(percent(level),level));
  $('level').value=selected;
- for(const id of ['regions','regionShape','regionModel','level','maximumRadius','showSamples','focusField'])$(id).disabled=!available;
- $('regionNote').textContent=available?'Fans use a preceding point on the issued track and 2,000 paired residual draws weighted by speed, bearing and turn. Their asymmetric angles, inner edge and outer edge are fitted from samples. The target-centered radius applies to each region. Model rings show KDE mass. Conformal rings use a separate historical calibration.':'Compatible probability fields are available for the paper forecasts and the local F0 model.';
+ for(const id of ['regions','regionShape','regionModel','level','maximumRadius','probabilityLabels','showSamples','focusField'])$(id).disabled=!available;
+ $('regionNote').textContent=available?'Map percentages are model probability masses integrated over the KDE. Probability Bands shows each ring separately. Cumulative Mass includes all inner rings. Polar Grid divides the fan by bearing and radial distance. Nominal conformal coverage comes from historical calibration.':'Compatible probability fields are available for the paper forecasts and the local F0 model.';
 }
 focusUncertainty(){
  const c=app.current,p=activePlaybackPoint(c,app.timeline.h);
@@ -1156,9 +1328,12 @@ uncertaintyReadout(c,h){
  const target=$('regionReadout');target.replaceChildren();
  const level=+$('level').value;
  const mode=$('regionShape').value;
+ $('probabilityLabelsControl').hidden=mode!=='fan';
  if(!$('regions').checked||$('regions').disabled){target.textContent=$('regions').disabled?'Probability field unavailable for this archive.':'Field hidden.';return}
  const selected=$('regionModel').value;
- for(const path of c.paths.filter(path=>selected==='both'?path.id in modelNames:path.id===selected)){
+ const paths=c.paths.filter(path=>selected==='both'?path.id in modelNames:path.id===selected);
+ paths.sort((a,b)=>Number(b.id==='corrected')-Number(a.id==='corrected'));
+ for(const path of paths){
   if(!this.visible.has(path.id))continue;
   const p=path.points.find(p=>p.h===h),directional=mode==='fan';
   const profile=directional?selectedDirectional(p):selectedProfile(p);
@@ -1167,8 +1342,10 @@ uncertaintyReadout(c,h){
   const title=document.createElement('strong');title.textContent=modelNames[path.id]+' · +'+p.forecastLead+' h';
   title.style.color=COL[path.id];box.append(title);
   const calibrated=directional?profile.getCalibrated(level):profile.regions[Math.round(level*100)];
-  const region=calibrated||(directional?profile.modelRegions().at(-1):null);
-  const stats=document.createElement('dl'),mass=v=>(100*v).toFixed(1)+'%';
+  const layers=directional?visibleFanLayers(profile,level):[];
+  const region=directional?layers.at(-1):calibrated;
+  const bands=directional&&region?fanProbabilityBands(layers):null;
+  const stats=document.createElement('dl'),mass=formatProbabilityMass;
   const angle=x=>Math.round(x*180/Math.PI);
   const angularRange=region?.angularRange?Math.max(0,angle(profile.fan.axis-region.angularRange[0]))+'° left · '+
     Math.max(0,angle(region.angularRange[1]-profile.fan.axis))+'° right':'—';
@@ -1176,18 +1353,20 @@ uncertaintyReadout(c,h){
    const dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=name;dd.textContent=value;stats.append(dt,dd);
   };
   if(directional)row('Angular Range',angularRange);
-  row('Region Area',region?Math.round(region.area).toLocaleString('en-US')+' km²':'Unavailable');
+  row('Region Area',region?formatFanArea(region.area):'Unavailable');
   row('Maximum Uncertainty Radius',profile.radius+' km');
-  row('Model Probability Mass',region?mass(region.mass):'Unavailable');
+  if(!bands)row('Model Probability Mass',region?mass(region.mass):'Unavailable');
   const diagnostic=profile.cohort;
   row('Calibration Support',diagnostic?diagnostic.finite+'/'+diagnostic.n+' · '+mass(diagnostic.support):'Insufficient earlier errors');
   if(directional&&diagnostic)row('Inside radius before fan bounds',diagnostic.diskN+'/'+diagnostic.n);
   row('Observed',!region?'Unavailable':region.covered==null?'Awaiting observation':
-   (region.covered?'Inside':'Outside')+(directional?(calibrated?' conformal fan':' model fan'):''));
+   bands?bands[fanBandAt(profile.fan,bands,profile.truth)].name:region.covered?'Inside':'Outside');
   const status=document.createElement('p');status.className=calibrated?'muted':'bad';
   status.textContent=calibrated?percent(level)+' nominal conformal coverage':
    percent(level)+' conformal coverage unavailable'+(directional&&region?' · showing model probability fan.':'.');
-  box.append(status,stats);
+  box.append(status);
+  if(bands)this.probabilityBreakdown(box,bands,path.id);
+  box.append(stats);
   if(directional){
    const details=document.createElement('p');details.className='fan-model-note';
    details.textContent='Anchor +'+profile.fan.anchor.forecastLead+' h · motion weights, effective N ≈ '+Math.round(profile.fan.kde.effectiveN);
@@ -1199,6 +1378,27 @@ uncertaintyReadout(c,h){
   target.append(box);
  }
  if(!target.children.length)target.textContent=h==null?'Select an issued forecast lead.':'Field unavailable for the selected model and lead.';
+}
+probabilityBreakdown(box,bands,model){
+ const breakdown=document.createElement('section');breakdown.className='probability-breakdown';
+ const heading=document.createElement('strong');heading.textContent='Probability Breakdown';
+ const bar=document.createElement('div');bar.className='probability-stacked';bar.setAttribute('aria-hidden','true');
+ const colors=model==='base'?['#ffe1aa','#f5ab67','#bf773d']:['#cbf7ff','#57d7ed','#2398b1'];
+ for(const [i,band] of bands.entries()){
+  const segment=document.createElement('span');
+  segment.style.flexBasis=band.mass*100+'%';segment.style.background=band.region?colors[i]:'#436170';
+  bar.append(segment);
+ }
+ const stats=document.createElement('dl');
+ const rows=['Core','Middle band','Outer band','Outside fan'].map(name=>[name,bands.find(band=>band.name===name)?.mass]);
+ rows.push(['Total inside fan',bands.at(-2).cumulativeMass]);
+ for(const [i,[label,mass]] of rows.entries()){
+  const name=document.createElement('dt'),value=document.createElement('dd');
+  name.textContent=label;value.textContent=mass==null?'—':formatProbabilityMass(mass);
+  if(i===rows.length-1)name.className=value.className='fan-total';
+  stats.append(name,value);
+ }
+ breakdown.append(heading,bar,stats);box.append(breakdown);
 }
 label(path){
  if(modelNames[path.id]&&!/CV-F2|Direct-F2/i.test(path.label))return modelNames[path.id];
@@ -1282,15 +1482,19 @@ evidence(){
 hit(e,click){this.mouse.set(e.clientX/innerWidth*2-1,-e.clientY/innerHeight*2+1);this.ray.setFromCamera(this.mouse,app.manager.camera);let hit=this.ray.intersectObjects(app.track.nodes.filter(n=>n.visible)).find(h=>h.point.clone().normalize().dot(app.manager.camera.position.clone().sub(h.point))>0);if(!hit){
  const text=app.region.hover(this.ray.ray),tip=$('tooltip');tip.textContent=text;tip.style.display=text?'block':'none';
  tip.style.whiteSpace='pre-line';tip.style.left=Math.min(innerWidth-280,e.clientX+14)+'px';tip.style.top=Math.min(innerHeight-115,e.clientY+14)+'px';return
-}let {p,id}=hit.object.userData,text=`${id==='corrected'?'TabPFN · R-ICL':id==='base'?'TabPFN Base':id} · +${p.forecastLead??p.h??0} h\n${p.issuedAt?'Issued '+p.issuedAt+'\n':''}${p.lat.toFixed(3)}° N, ${p.lon.toFixed(3)}° E\n${p.time||p.valid_at_utc||''}`;let tip=$('tooltip');tip.textContent=text;tip.style.whiteSpace='pre-line';tip.style.display='block';tip.style.left=Math.min(innerWidth-270,e.clientX+14)+'px';tip.style.top=Math.min(innerHeight-110,e.clientY+14)+'px';if(click){$('detail').textContent=text;$('detail').style.whiteSpace='pre-line'}}update(){let camera=app.manager.camera;const c=app.current,point=app.currentPosition,base=c.paths.find(p=>p.id==='base')?.points.find(p=>p.time===point?.time),truth=c.observations.find(o=>o.time===point?.time),origin=c.replay?null:c.forecastOrigin;
+}app.region.clearHover();let {p,id}=hit.object.userData,text=`${id==='corrected'?'TabPFN · R-ICL':id==='base'?'TabPFN Base':id} · +${p.forecastLead??p.h??0} h\n${p.issuedAt?'Issued '+p.issuedAt+'\n':''}${p.lat.toFixed(3)}° N, ${p.lon.toFixed(3)}° E\n${p.time||p.valid_at_utc||''}`;let tip=$('tooltip');tip.textContent=text;tip.style.whiteSpace='pre-line';tip.style.display='block';tip.style.left=Math.min(innerWidth-270,e.clientX+14)+'px';tip.style.top=Math.min(innerHeight-110,e.clientY+14)+'px';if(click){$('detail').textContent=text;$('detail').style.whiteSpace='pre-line'}}update(){let camera=app.manager.camera;const c=app.current,point=app.currentPosition,base=c.paths.find(p=>p.id==='base')?.points.find(p=>p.time===point?.time),truth=c.observations.find(o=>o.time===point?.time),origin=c.replay?null:c.forecastOrigin;
  const regionModel=$('regionModel').value,arm=regionModel==='base'?'Base':'R-ICL';
  const activeId=regionModel==='base'?'base':'corrected';
- const entry=app.region.fields.find(f=>f.id===activeId);
+ const entry=app.region.fields.find(f=>f.id===activeId)||(regionModel==='both'?app.region.fields[0]:null);
  const mapped=$('regionShape').value==='fan'?entry?.region:
   activeRegion(regionModel==='base'?base:app.currentForecast,+$('level').value);
- const membership=$('regions').checked&&truth&&this.visible.has(activeId)?mapped?.covered:null;
+ const membership=$('regions').checked&&truth&&this.visible.has(entry?.id??activeId)?mapped?.covered:null;
  const regionName=mapped?.kind==='model'?'model fan':mapped?.kind==='conformal'?'conformal fan':arm+' region';
- const observedLabel=membership==null?'Observed · same valid time':membership?'Observed · inside '+regionName:'Observed · outside '+regionName;
+ const observedLabel=membership==null?'Observed · same valid time':entry?.bands?
+  'Observed · '+(membership&&entry.polarGrid?
+   entry.polarGrid.cells[fanGridCellAt(entry.profile.fan,entry.polarGrid,truth)].name:
+   entry.bands[fanBandAt(entry.profile.fan,entry.bands,truth)].name):
+  membership?'Observed · inside '+regionName:'Observed · outside '+regionName;
  const values=[['observed',truth,observedLabel,COL.observed],['corrected',app.currentForecast,'R-ICL'+(truth?' · '+GeoProjection.distance(point,truth).toFixed(0)+' km':''),COL.corrected],['base',base,'Base'+(truth?' · '+GeoProjection.distance(base,truth).toFixed(0)+' km':''),COL.base],['origin',origin,'Known origin · '+c.issue.slice(5,16).replace('T',' '),'#c3d1db']];
  const container=$('mapLabels'),nextKey=values.map(([id,p,t])=>`${id}|${p?.lat}|${p?.lon}|${t}|${this.visible.has(id)}`).join(';');
  if(this.markerKey!==nextKey){
@@ -1339,7 +1543,7 @@ class Application{async init(){await stage(0,'Loading forecast archive');const [
  this.track.update(this.timeline.h,this.ui.visible);
  const active=activePlaybackPoint(this.current,this.timeline.h),h=active?.h;
  const key=[this.current.issue,this.current.branch,h,$('level').value,$('maximumRadius').value,$('regionModel').value,
-  $('regionShape').value,$('regions').checked,$('showSamples').checked,...this.ui.visible].join('|');
+  $('regionShape').value,$('regions').checked,$('probabilityLabels').value,$('showSamples').checked,...this.ui.visible].join('|');
  if(key!==this.regionKey){
   this.region.load(this.current,+$('level').value,h,$('regionModel').value,.62);
   this.regionKey=key;this.ui.uncertaintyReadout(this.current,h);
