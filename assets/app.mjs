@@ -748,7 +748,7 @@ class ConformalRegionRenderer{
  clear(){
   for(const mesh of this.group.children){mesh.material?.uniforms?.grid?.value.dispose()}
   disposeGroup(this.group);
-  $('fieldLabels').replaceChildren();this.fields=[];this.labels=[];this.hovered=null;this.summaryLabel=null;
+  $('fieldLabels').replaceChildren();this.fields=[];this.labels=[];this.hovered=null;this.outsideLabel=null;
  }
  position(point,bearing,along,cross,radius=1.005){
   const sin=Math.sin(bearing),cos=Math.cos(bearing);
@@ -890,30 +890,28 @@ class ConformalRegionRenderer{
   }
  }
  loadDirectional(c,level,h,model,opacity){
-  const entries=[],detail=$('probabilityLabels').value||'summary',summary=detail==='summary';
+  const entries=[];
   for(const path of c.paths){
    if(!(model==='both'?path.id in modelNames:path.id===model)||!app.ui.visible.has(path.id))continue;
    const point=path.points.find(p=>p.h===h),profile=selectedDirectional(point);
    if(!profile)continue;
-   const layers=visibleFanLayers(profile,level),region=layers.at(-1);
+   const chosen=visibleFanLayers(profile,level),region=chosen.at(-1);
    if(!region||region.area<=0)continue;
-   const chosen=summary?[region]:layers;
    const {fan}=profile;
    profile.texture??=fanTexture(fan);
-   entries.push({point,bearing:fan.bearing,field:profile.texture,profile,id:path.id,region,chosen,summary,bands:fanProbabilityBands(chosen)});
+   entries.push({point,bearing:fan.bearing,field:profile.texture,profile,id:path.id,region,chosen,bands:fanProbabilityBands(chosen)});
   }
   const sharedPeak=Math.max(...entries.map(e=>e.field.peak));
   for(const entry of entries){
    const {profile,id,region,chosen,bands}=entry,fan=profile.fan;
    const color=app.ui.colors[id],secondary=id==='base'&&entries.some(e=>e.id==='corrected');
    this.fields.push(entry);
-   if(!secondary&&detail==='grid')entry.polarGrid=fanPolarGrid(fan,region);
+   if(!secondary&&$('probabilityLabels').value==='grid')entry.polarGrid=fanPolarGrid(fan,region);
    const surface=this.fanMesh(entry);
    if(surface)entry.material=this.surface(entry,color,secondary?0:opacity*1.22,sharedPeak,surface);
    if(!secondary){
     this.fanAnchor(fan,region,color);
-    this.fanSummary(entry,level);
-    if(!summary)this.fanMassLabels(entry);
+    this.fanMassLabels(entry);
    }
    const contours=entry.polarGrid?[region,...entry.polarGrid.cells.map(cell=>cell.region)]:
     secondary?chosen.slice(-1):chosen.toReversed();
@@ -982,17 +980,11 @@ class ConformalRegionRenderer{
    $('fieldLabels').append(node);
    this.labels.push({node,points:fanLabelPoints(profile.fan,band),level:band.region.level??.95,inside:true});
   }
- }
- fanSummary({point,id,region},level){
-  const node=document.createElement('div');
-  node.className='fan-summary';
-  const title=document.createElement('strong'),detail=document.createElement('span');
-  const model=id==='base'?'Base':'R-ICL';
-  title.textContent=model+' · +'+point.forecastLead+' h · '+(region.kind==='conformal'?'Conformal fan':'Model probability fan');
-  detail.textContent=formatProbabilityMass(region.mass)+' model mass · '+(region.kind==='conformal'?
-   percent(region.level)+' nominal coverage':percent(level)+' conformal target unavailable');
-  node.append(title,detail);
-  $('fieldLabels').append(node);this.summaryLabel=node;
+  const band=bands.at(-1),node=document.createElement('div');
+  node.className='fan-outside';
+  node.textContent='Outside fan · '+formatProbabilityMass(band.mass);
+  node.title=this.fanTooltip(id,band);
+  $('fieldLabels').append(node);this.outsideLabel=node;
  }
  fanAnchor(fan,region,color){
   const at=GeoProjection.v(fan.anchor.lat,fan.anchor.lon,1.01);
@@ -1048,7 +1040,7 @@ class ConformalRegionRenderer{
      if(entry.material)entry.material.uniforms.activeBand.value=index;
      this.hovered={entry,index};
     }
-    return this.fanTooltip(entry.id,entry.summary?{...band,name:'Whole fan'}:band);
+    return this.fanTooltip(entry.id,band);
    }
    this.clearHover();
    return '';
@@ -1077,12 +1069,9 @@ class ConformalRegionRenderer{
   this.hovered=null;
  }
  updateLabels(camera,occupied,bounds,overlap){
-  if(this.summaryLabel){
-   const node=this.summaryLabel,width=bounds.right-bounds.left-20;
-   node.style.maxWidth=Math.max(0,width)+'px';
-   node.hidden=width<155;
-   const x=bounds.left+10,y=bounds.bottom-node.offsetHeight-8;
-   if(y<bounds.top)node.hidden=true;
+  if(this.outsideLabel){
+   const node=this.outsideLabel,x=bounds.left+10,y=bounds.bottom-34;
+   node.hidden=x+node.offsetWidth>bounds.right||y<bounds.top;
    node.style.left=x+'px';node.style.top=y+'px';
    if(!node.hidden)occupied.push({x,y,w:node.offsetWidth,h:node.offsetHeight});
   }
@@ -1546,7 +1535,7 @@ loadUncertainty(c){
  for(const level of probabilityLevels)$('level').add(new Option(percent(level),level));
  $('level').value=selected;
  for(const id of ['regions','regionShape','regionModel','level','maximumRadius','probabilityLabels','showSamples','focusField'])$(id).disabled=!available;
- $('regionNote').textContent=available?'Model probability mass is the share of the modeled outcomes inside the displayed region. The conformal target uses historical forecast errors and may be unavailable under the radius limit. The observed marker checks one position at the selected valid time. Across Forecasts reports observed coverage across matched cases.':'Compatible probability fields are available for the paper forecasts and the local F0 model.';
+ $('regionNote').textContent=available?'Map percentages are model probability masses integrated over the KDE. Probability Bands shows each ring separately. Cumulative Mass includes all inner rings. Polar Grid divides the fan by bearing and radial distance. Nominal conformal coverage comes from historical calibration.':'Compatible probability fields are available for the paper forecasts and the local F0 model.';
 }
 focusUncertainty(){
  const c=app.current,p=activePlaybackPoint(c,app.timeline.h);
@@ -1601,17 +1590,18 @@ uncertaintyReadout(c,h){
   if(directional)row('Maximum Model Mass',mass(profile.maximumRegion().mass));
   if(!bands)row('Model Probability Mass',region?mass(region.mass):'Unavailable');
   const diagnostic=profile.cohort;
-  row(directional?'Calibration errors inside admissible fan':'Calibration errors within radius',
-   diagnostic?diagnostic.finite+' of '+diagnostic.n:
+  row('Calibration Support',diagnostic?diagnostic.finite+'/'+diagnostic.n+' · '+mass(diagnostic.support):
    directional?profile.calibrationN+' earlier errors · minimum 32':'Insufficient earlier errors');
-  if(diagnostic)row('Maximum nominal coverage supported',mass(diagnostic.support));
+  if(directional&&diagnostic)row('Inside radius before fan bounds',diagnostic.diskN+'/'+diagnostic.n);
   row('Observed',!region?'Unavailable':region.covered==null?'Awaiting observation':
-   region.covered?'Inside at this valid time':'Outside at this valid time');
+   bands?bands[fanBandAt(profile.fan,bands,profile.truth)].name:region.covered?'Inside':'Outside');
   const status=document.createElement('p');status.className=calibrated?'muted':'bad';
   status.textContent=calibrated?percent(level)+' nominal conformal coverage':
-   percent(level)+' conformal target unavailable'+(directional&&region?' · showing model probability fan.':'.');
-  box.append(status,stats);
+   percent(level)+' conformal coverage unavailable'+(directional&&region?
+    (profile.maximumRegion().mass<.5?' · model fan reaches the bounded mass limit.':' · showing model probability fan.'):'.');
+  box.append(status);
   if(bands)this.probabilityBreakdown(box,bands,path.id);
+  box.append(stats);
   if(directional){
    const details=document.createElement('p');details.className='fan-model-note';
    const weighting=p.probability.tuning?.motionMix===0?'uniform paired residuals':'motion-weighted residuals';
@@ -1627,8 +1617,8 @@ uncertaintyReadout(c,h){
  if(!target.children.length)target.textContent=h==null?'Select an issued forecast lead.':'Field unavailable for the selected model and lead.';
 }
 probabilityBreakdown(box,bands,model){
- const breakdown=document.createElement('details');breakdown.className='probability-breakdown';
- const heading=document.createElement('summary');heading.textContent='Model probability breakdown';
+ const breakdown=document.createElement('section');breakdown.className='probability-breakdown';
+ const heading=document.createElement('strong');heading.textContent='Probability Breakdown';
  const bar=document.createElement('div');bar.className='probability-stacked';bar.setAttribute('aria-hidden','true');
  const colors=model==='base'?['#ffe1aa','#f5ab67','#bf773d']:['#cbf7ff','#57d7ed','#2398b1'];
  for(const [i,band] of bands.entries()){
@@ -1737,7 +1727,7 @@ hit(e,click){this.mouse.set(e.clientX/innerWidth*2-1,-e.clientY/innerHeight*2+1)
   activeRegion(regionModel==='base'?base:app.currentForecast,+$('level').value);
  const membership=$('regions').checked&&truth&&this.visible.has(entry?.id??activeId)?mapped?.covered:null;
  const regionName=mapped?.kind==='model'?'model fan':mapped?.kind==='conformal'?'conformal fan':arm+' region';
- const observedLabel=membership==null?'Observed · same valid time':entry?.bands&&!entry.summary?
+ const observedLabel=membership==null?'Observed · same valid time':entry?.bands?
   'Observed · '+(membership&&entry.polarGrid?
    entry.polarGrid.cells[fanGridCellAt(entry.profile.fan,entry.polarGrid,truth)].name:
    entry.bands[fanBandAt(entry.profile.fan,entry.bands,truth)].name):
