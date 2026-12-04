@@ -94,10 +94,11 @@ body.performanceMode .left,body.performanceMode .right,body.performanceMode #vie
 .field-result dt{color:#a9c6d7}.field-result dd{margin:0;text-align:right}.field-result p{margin:3px 0}
 #fieldLabels{position:absolute;inset:0;pointer-events:none;z-index:1}
 .field-label{position:absolute;color:#a7f5ff;background:#071925dd;border:1px solid #55cad04d;border-radius:5px;padding:1px 5px;font-size:13px;font-weight:600}
-.fan-mass-label{position:absolute;font-size:clamp(14px,1.5vw,21px);font-variant-numeric:tabular-nums;font-weight:750;white-space:nowrap;text-shadow:0 1px 5px #04111a,0 0 12px #04111a}
+.fan-mass-label{position:absolute;font-size:14px;font-variant-numeric:tabular-nums;font-weight:650;white-space:nowrap;text-shadow:0 1px 5px #04111a,0 0 12px #04111a}
 .fan-mass-label.polar-cell-label{font-size:14px}
-.fan-outside{position:absolute;padding:4px 8px;border:1px solid #527889;border-radius:6px;background:#0a202ded;color:#cde2ed;font-size:12px;pointer-events:auto;white-space:nowrap}
-.fan-outside:is(:hover,:focus-visible){border-color:#99e2f0;background:#173d4b}
+.fan-summary{position:absolute;padding:6px 10px;border:1px solid #527889;border-radius:6px;background:#0a202df5;color:#d8ecf4;font-size:12px}
+.fan-summary strong,.fan-summary span{display:block}
+.fan-summary span{color:#abc6d5;font-size:11px}
 .probability-breakdown{margin:7px 0 0;padding:5px 0;border-bottom:1px solid #80aab633}
 .probability-stacked{display:flex;height:7px;overflow:hidden;border-radius:5px;background:#284653;margin:6px 0}
 .probability-stacked span+span{border-left:1px solid #102e3c}
@@ -115,10 +116,10 @@ body.performanceMode #fieldLabels{display:none}
  <div class="uncertainty-heading"><h3 id="uncertaintyTitle">Uncertainty Explorer</h3><label><input id="regions" type="checkbox" checked> Show</label></div>
  <div class="uncertainty-controls">
   <label class="field-mode">Mode<select id="regionShape"><option value="fan">Adaptive Directional Fan</option><option value="field">Probability Field</option><option value="contours">Conformal Contours</option></select></label>
-  <label>Coverage<select id="level"></select></label>
+  <label>Conformal target<select id="level"></select></label>
   <label>Maximum Radius<select id="maximumRadius"><option value="reference">Reference</option><option value="tight">Tight</option><option value="adaptive">Adaptive</option></select></label>
   <label class="field-model">Model<select id="regionModel"><option value="both">Both models</option><option value="base">TabPFN Base</option><option value="corrected">TabPFN · R-ICL</option></select></label>
-  <label class="field-mode" id="probabilityLabelsControl">Probability Labels<select id="probabilityLabels"><option value="bands">Probability Bands</option><option value="cumulative">Cumulative Mass</option><option value="grid">Polar Grid</option></select></label>
+  <label class="field-mode" id="probabilityLabelsControl">Map detail<select id="probabilityLabels"><option value="summary">Whole fan only</option><option value="bands">Ring probability mass</option><option value="cumulative">Cumulative probability mass</option><option value="grid">Polar grid probability mass</option></select></label>
  </div>
  <div class="uncertainty-actions"><label><input id="showSamples" type="checkbox"> Show Samples</label><button id="focusField" type="button">Focus field</button></div>
  <div id="regionReadout" aria-label="Current prediction field" aria-live="polite"></div>
@@ -197,4 +198,4 @@ body.performanceMode #fieldLabels{display:none}
 </div>
 <div class="help">Drag to orbit · Scroll to zoom · Right-drag to pan · Select a forecast point</div><div id="fps"></div><div id="regionBadge"></div><button id="introSkip">Skip introduction</button><div id="tooltip"></div><div class="panel timeline"><div class="top"><button id="play" aria-label="Play timeline">▶</button><button id="resetTime">↤</button><select id="speed"><option value="3">3 h/s</option><option value="6" selected>6 h/s</option><option value="12">12 h/s</option></select><span id="clock"></span><span class="badge" id="leadBadge"></span><span id="forecastClockScope" class="muted mini" style="margin-left:auto">ARCHIVED FORECAST · UTC</span></div><input id="time" aria-label="Forecast lead time" type="range" min="0" max="72" step="0.1" value="72"><div class="ticks" id="ticks"></div></div>
 
-<script type="module" src="./assets/app.mjs?v=e46c43ce4348"></script></body></html>
+<script type="module" src="./assets/app.mjs?v=a49579fa32bb"></script></body></html>
