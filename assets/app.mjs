@@ -2713,6 +2713,7 @@ uncertaintyReadout(c,h){
  $('sampleToggle').hidden=overview;
  $('localEllipseControl').hidden=mode!=='ellipse';
  $('returnToCone').hidden=overview;
+ $('coneLevelLabel').textContent=overview&&$('coneSource').value==='raw'?'Fitted quantile':'Coverage';
  for(const id of ['coneStrategyControl','coneOverlayControl','coneSourceControl','coneStudy'])$(id).hidden=!overview;
  $('coneStrategyControl').hidden=!overview||!c.paperFigure||!['base','corrected','both'].includes($('regionModel').value);
  $('focusField').textContent=overview?'Focus cone':'Focus field';
@@ -2773,8 +2774,8 @@ uncertaintyReadout(c,h){
  if(!target.children.length)target.textContent=h==null?'Select an issued forecast lead.':'Field unavailable for the selected model and lead.';
 }
 coneReadout(c,target,level,h){
- const corridor=$('regionShape').value==='corridorCone';
- $('regionNote').textContent=corridor?
+ const corridor=$('regionShape').value==='corridorCone',raw=$('coneSource').value==='raw';
+ $('regionNote').textContent=raw?'Raw regions use quantiles of fitting residual scores. Empirical verification is shown separately.':corridor?
   'The corridor uses calibrated cross-track intervals at each valid time. It shows lateral displacement from the issued track. Along-track position and speed errors are outside this coverage definition.':
   'Each six-hour region uses earlier errors. Ellipse scales adapt to forecast motion and available recent errors when supported by training. The cone covers the cyclone center at individual valid times. Wind and rain hazards may extend beyond it.';
  if(c.replay){target.textContent='A cone needs one forecast issue. Open Path forecast or a single rolling cycle.';return}
@@ -2783,7 +2784,7 @@ coneReadout(c,target,level,h){
  if(!models.length){target.textContent='Select a visible forecast model.';return}
  const paired=coneComparison(models.map(entry=>entry.data));
  const context=document.createElement('p');context.className='mini muted';
- context.textContent=c.issue.slice(5,16).replace('T',' ')+' UTC · '+percent(level)+(corridor?' cross-track target. ':' pointwise target. ')+(models.length>1?
+ context.textContent=c.issue.slice(5,16).replace('T',' ')+' UTC · '+percent(level)+(raw?' fitted score quantile. ':corridor?' cross-track target. ':' pointwise target. ')+(models.length>1?
   'Comparison uses shared leads and verifying positions.':'Select a forecast dot for local uncertainty.');
  target.append(context);
  const km=x=>x==null?'—':Math.round(x).toLocaleString('en-US')+' km';
@@ -2798,7 +2799,7 @@ coneReadout(c,target,level,h){
   if(data.reason){const note=document.createElement('p');note.className='bad';note.textContent=data.reason;box.append(note)}
   const stats=document.createElement('dl');
   for(const [name,value] of [
-   [$('coneSource').value==='raw'?'Predictive mass level':'Nominal pointwise target',percent(level)],
+   [raw?'Fitted score quantile':'Nominal pointwise target',percent(level)],
   ['Calibration N · selected lead',forecast?.raw?'—':forecast?.n??'—'],
    ['Mature same-storm N · selected lead',forecast?.localN??'—'],
    ['Selected lead AT / CT axes',forecast?.at!=null?km(forecast.at)+' / '+km(forecast.ct):'—'],
