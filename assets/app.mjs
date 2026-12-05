@@ -47,9 +47,12 @@ class ObservationIntake {
    for(const section of [...report.children].filter(node=>node.localName===group)){
     for(const timeNode of section.getElementsByTagName('Time')){
      const time=this.instant(timeNode.textContent.trim());
-     const lat=this.coordinate(this.field(timeNode.parentElement,'Latitude'),'N','S',90);
-     const lon=this.coordinate(this.field(timeNode.parentElement,'Longitude'),'E','W',180);
-     records.set(time,{time,availableAt:bulletinTime,lat,lon});
+     const node=timeNode.parentElement;
+     const lat=this.coordinate(this.field(node,'Latitude'),'N','S',90),lon=this.coordinate(this.field(node,'Longitude'),'E','W',180);
+     const classification=this.field(node,'Intensity');
+     const wind=this.field(node,'MaximumWind').match(/^(\d+(?:\.\d+)?)\s*km\/h$/i);
+     records.set(time,{...records.get(time),time,availableAt:bulletinTime,lat,lon,
+      ...(classification?{classification}:{}),...(wind?{windKt:Math.round(+wind[1]/1.852*10)/10}:{})});
     }
    }
   }
@@ -71,7 +74,11 @@ class ObservationIntake {
     throw Error('Each position needs valid decimal latitude and longitude.');
    if(seen.has(time))throw Error('Duplicate position time in the input file.');
    seen.add(time);
-   return {time,availableAt,lat:row.lat,lon:row.lon};
+   const output={time,availableAt,lat:row.lat,lon:row.lon};
+   if(Number.isFinite(row.windKt)&&row.windKt>=0&&row.windKt<=300)output.windKt=row.windKt;
+   if(Number.isFinite(row.pressureHpa)&&row.pressureHpa>=600&&row.pressureHpa<=1150)output.pressureHpa=row.pressureHpa;
+   if(typeof row.classification==='string'&&/^[a-z][a-z -]{0,49}$/i.test(row.classification))output.classification=row.classification;
+   return output;
   }).sort((a,b)=>a.time.localeCompare(b.time));
   return {...payload,observations};
  }
@@ -142,7 +149,9 @@ class ObservationIntake {
   const last=payload.observations.at(-1),onGrid=this.input.payload.observations;
   $('observationsSummary').textContent=payload.storm+' · '+payload.stormId+' · '+payload.observations.length+
    ' observed positions · latest '+last.time.replace('T',' ').replace('.000Z',' UTC')+
-   (payload.source==='Hong Kong Observatory'&&payload.bulletinTime?' · HKO bulletin '+payload.bulletinTime.replace('T',' ').replace('.000Z',' UTC'):'');
+   (payload.source==='Hong Kong Observatory'&&payload.bulletinTime?' · HKO bulletin '+payload.bulletinTime.replace('T',' ').replace('.000Z',' UTC'):'')+
+   (last.classification?' · '+last.classification:'')+(last.windKt!=null?' · '+last.windKt+' kt':'')+
+   (last.pressureHpa!=null?' · '+last.pressureHpa+' hPa':'');
   $('saveObservations').disabled=onGrid.length===0;
   const table=$('observationRows');table.replaceChildren();
   for(const point of payload.observations.slice(-12).reverse()){
@@ -249,8 +258,8 @@ class ForecastCurve extends THREE.Curve{
  getPointAt(t,target){return this.getPoint(t,target)}
 }
 class TrackRenderer{
- constructor(scene){this.group=new THREE.Group();this.currentGroup=new THREE.Group();scene.add(this.group,this.currentGroup);this.nodes=[];this.lines=[];this.currentKey=''}
- load(c,colors){disposeGroup(this.group);disposeGroup(this.currentGroup);this.nodes=[];this.lines=[];this.currentKey='';
+ constructor(scene){this.group=new THREE.Group();this.currentGroup=new THREE.Group();this.guides=new THREE.Group();scene.add(this.group,this.currentGroup,this.guides);this.nodes=[];this.lines=[];this.currentKey=''}
+ load(c,colors){disposeGroup(this.group);disposeGroup(this.currentGroup);disposeGroup(this.guides);this.nodes=[];this.lines=[];this.currentKey='';this.guideKey='';
  const size=c.windowLead?Math.max(.2,Math.min(1,c.windowLead/36)):1;
  const add=(points,id,color,context=false)=>{
   if(!points.length)return;const observed=id==='observed',extra=!['base','corrected','observed'].includes(id),radius=observed?1.012:1.009;
@@ -264,7 +273,13 @@ class TrackRenderer{
   if(c.replay&&!observed&&!$('connectRolling').checked)return;
   for(const ps of chunks){if(ps.length<2)continue;const smooth=$('smoothPaths').checked&&!c.replay&&!context,curve=new ForecastCurve(ps,smooth,radius),segments=(ps.length-1)*24,times=[];
    for(let j=0;j<=segments;j++){const x=j/24,i=Math.min(Math.floor(x),ps.length-2);times.push(ps[i].h+(ps[i+1].h-ps[i].h)*(x-i))}
-   const geo=new THREE.TubeGeometry(curve,segments,size*(context?.00022:observed?.0008:extra?.0003:id==='corrected'?.00076:.00046),5,false),line=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({color,transparent:true,opacity:context?.18:extra?.58:observed?1:id==='base'?.78:.97,depthWrite:false}));line.renderOrder=context?3:observed?9:7;line.userData={id,times,context};this.lines.push(line);this.group.add(line);
+   if(id==='base'){
+    const geometry=new THREE.BufferGeometry().setFromPoints(curve.getPoints(segments));
+    const line=new THREE.Line(geometry,new THREE.LineDashedMaterial({color,dashSize:.0034,gapSize:.0021,transparent:true,opacity:.95,depthWrite:false}));
+    line.computeLineDistances();line.renderOrder=7;line.userData={id,times,context};this.lines.push(line);this.group.add(line);
+    continue;
+   }
+   const geo=new THREE.TubeGeometry(curve,segments,size*(context?.00022:observed?.0008:extra?.0003:.00076),5,false),line=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({color,transparent:true,opacity:context?.18:extra?.58:observed?1:.97,depthWrite:false}));line.renderOrder=context?3:observed?9:7;line.userData={id,times,context};this.lines.push(line);this.group.add(line);
    if(!observed){const ghost=new THREE.Mesh(geo.clone(),new THREE.MeshBasicMaterial({color,transparent:true,opacity:c.landCheck?.length?(extra?.43:.65):.14,depthWrite:false}));ghost.userData={id,ghost:true};ghost.renderOrder=5;this.lines.push(ghost);this.group.add(ghost)}
   }
  };
@@ -277,14 +292,37 @@ class TrackRenderer{
  }
  if(!c.replay&&c.forecastOrigin){const v=GeoProjection.v(c.forecastOrigin.lat,c.forecastOrigin.lon,1.015),ring=new THREE.Mesh(new THREE.RingGeometry(.0025*size,.0033*size,40),new THREE.MeshBasicMaterial({color:'#e9f6ff',side:THREE.DoubleSide}));ring.position.copy(v);ring.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,1),v.clone().normalize());this.group.add(ring)}
  }
- update(h,visible){for(const line of this.lines){const {id,times,ghost,origin,context}=line.userData;line.visible=visible.has(id);if(!ghost&&!origin)line.geometry.setDrawRange(0,id==='observed'||context?Infinity:Math.max(0,times.filter(t=>t<=h).length-1)*30)}for(const node of this.nodes){node.visible=visible.has(node.userData.id);node.material.opacity=node.userData.id==='observed'||node.userData.p.h<=h?1:.28}}
+ update(h,visible){for(const line of this.lines){const {id,times,ghost,origin,context}=line.userData;line.visible=visible.has(id);if(!ghost&&!origin){const count=times.filter(t=>t<=h).length;line.geometry.setDrawRange(0,id==='observed'||context?Infinity:line.isLine?count:Math.max(0,count-1)*30)}}for(const node of this.nodes){node.visible=visible.has(node.userData.id);node.material.opacity=node.userData.id==='observed'||node.userData.p.h<=h?1:.28}}
  current(c,h,visible,links){const key=[c.stormId,c.experiment,c.issue,h,[...visible].join(),links].join('|');if(key===this.currentKey)return;this.currentKey=key;disposeGroup(this.currentGroup);
   const a=c.paths.find(p=>p.id==='base')?.points.find(p=>p.h===h),b=c.paths.find(p=>p.id==='corrected')?.points.find(p=>p.h===h),o=c.observations.find(o=>Date.parse(o.time)===Date.parse((b||a)?.time));
   for(const [id,p] of [['base',a],['corrected',b],['observed',o]]){if(!p||!visible.has(id))continue;const node=new THREE.Mesh(new THREE.SphereGeometry((c.windowLead?Math.max(.2,Math.min(1,c.windowLead/36)):1)*(id==='observed'?.0032:.0027),14,10),new THREE.MeshBasicMaterial({color:COL[id]}));node.position.copy(GeoProjection.v(p.lat,p.lon,1.016));node.renderOrder=12;this.currentGroup.add(node);
    if(links&&o&&id!=='observed'){const points=Array.from({length:25},(_,i)=>{const q=GeoProjection.interpolate(p,o,i/24);return GeoProjection.v(q.lat,q.lon,1.015)}),line=new THREE.Line(new THREE.BufferGeometry().setFromPoints(points),new THREE.LineDashedMaterial({color:COL[id],dashSize:.002,gapSize:.0013,transparent:true,opacity:.8,depthWrite:false}));line.computeLineDistances();line.renderOrder=11;this.currentGroup.add(line)}
   }
  }
- destroy(){disposeGroup(this.group);disposeGroup(this.currentGroup)}
+ guide(c,h,visible,showCorrection){
+  const key=[c.issue,c.windowLead??'all',h,visible.has('corrected'),visible.has('base'),showCorrection].join('|');
+  if(key===this.guideKey)return;
+  this.guideKey=key;disposeGroup(this.guides);
+  const arrow=(from,to,color,limit)=>{
+   const [r]=geographicOffset(from,to);
+   if(r<1)return;
+   const size=Math.min(limit,r*.40),bearing=geographicOffset(to,from)[1],tip=GeoProjection.v(to.lat,to.lon,1.017);
+   const shaft=Array.from({length:13},(_,i)=>{
+    const p=GeoProjection.interpolate(from,to,i/12);return GeoProjection.v(p.lat,p.lon,1.017);
+   });
+   const stem=new THREE.Line(new THREE.BufferGeometry().setFromPoints(shaft),
+    new THREE.LineBasicMaterial({color,transparent:true,opacity:.92,depthWrite:false}));
+   const fins=[forward(to,bearing-.55,size,1.017),tip,forward(to,bearing+.55,size,1.017)];
+   const head=new THREE.Mesh(new THREE.BufferGeometry().setFromPoints(fins),
+    new THREE.MeshBasicMaterial({color,side:THREE.DoubleSide,depthWrite:false}));
+   stem.renderOrder=head.renderOrder=13;this.guides.add(stem,head);
+  };
+  const a=issuedOrigin(c),b=issuedTrack(c,'corrected')[0];
+  if(a&&b&&visible.has('corrected'))arrow(GeoProjection.interpolate(a,b,.34),GeoProjection.interpolate(a,b,.90),COL.corrected,27);
+  const correction=showCorrection&&visible.has('base')&&visible.has('corrected')?correctionAt(c,h):null;
+  if(correction)arrow(correction.base,correction.point,'#b9f3e7',42);
+ }
+ destroy(){disposeGroup(this.group);disposeGroup(this.currentGroup);disposeGroup(this.guides)}
 }
 const regionShapes=['apex','apex60','adaptive','narrow30','narrow','corridor'];
 const isApex=shape=>shape==='apex'||shape==='apex60';
@@ -1005,6 +1043,248 @@ function coneComparison(entries){
  }));
 }
 
+const archivedStormConditions={"CHAMPI_2026":{"source":"UCAR ATCF B-deck","records":[{"time":"2026-10-14T12:00:00+00:00","lat":9.6,"lon":161.2,"windKt":30.0,"pressureHpa":1003.0,"classification":null},{"time":"2026-10-14T18:00:00+00:00","lat":10.4,"lon":160.5,"windKt":30.0,"pressureHpa":1004.0,"classification":null},{"time":"2026-10-15T00:00:00+00:00","lat":10.7,"lon":159.4,"windKt":30.0,"pressureHpa":1004.0,"classification":null},{"time":"2026-10-15T06:00:00+00:00","lat":10.9,"lon":158.4,"windKt":30.0,"pressureHpa":1002.0,"classification":null},{"time":"2026-10-15T12:00:00+00:00","lat":11.0,"lon":157.4,"windKt":35.0,"pressureHpa":1001.0,"classification":null},{"time":"2026-10-15T18:00:00+00:00","lat":11.5,"lon":156.5,"windKt":40.0,"pressureHpa":999.0,"classification":null},{"time":"2026-10-16T18:00:00+00:00","lat":11.9,"lon":150.2,"windKt":75.0,"pressureHpa":984.0,"classification":null},{"time":"2026-10-17T00:00:00+00:00","lat":12.4,"lon":148.6,"windKt":85.0,"pressureHpa":981.0,"classification":null},{"time":"2026-10-17T06:00:00+00:00","lat":12.5,"lon":147.3,"windKt":115.0,"pressureHpa":948.0,"classification":null},{"time":"2026-10-17T12:00:00+00:00","lat":12.6,"lon":146.1,"windKt":120.0,"pressureHpa":945.0,"classification":null},{"time":"2026-10-17T18:00:00+00:00","lat":13.1,"lon":144.8,"windKt":130.0,"pressureHpa":934.0,"classification":null},{"time":"2026-10-18T00:00:00+00:00","lat":13.1,"lon":143.4,"windKt":130.0,"pressureHpa":934.0,"classification":null},{"time":"2026-10-18T06:00:00+00:00","lat":13.1,"lon":142.3,"windKt":130.0,"pressureHpa":931.0,"classification":null},{"time":"2026-10-18T12:00:00+00:00","lat":13.5,"lon":141.4,"windKt":120.0,"pressureHpa":943.0,"classification":null},{"time":"2026-10-18T18:00:00+00:00","lat":13.8,"lon":140.2,"windKt":120.0,"pressureHpa":942.0,"classification":null},{"time":"2026-10-19T00:00:00+00:00","lat":14.0,"lon":139.2,"windKt":135.0,"pressureHpa":926.0,"classification":null},{"time":"2026-10-19T06:00:00+00:00","lat":14.3,"lon":138.4,"windKt":140.0,"pressureHpa":917.0,"classification":null},{"time":"2026-10-19T12:00:00+00:00","lat":14.8,"lon":137.6,"windKt":140.0,"pressureHpa":919.0,"classification":null},{"time":"2026-10-19T18:00:00+00:00","lat":15.4,"lon":136.7,"windKt":135.0,"pressureHpa":919.0,"classification":null},{"time":"2026-10-20T00:00:00+00:00","lat":15.9,"lon":135.6,"windKt":130.0,"pressureHpa":929.0,"classification":null},{"time":"2026-10-20T06:00:00+00:00","lat":16.5,"lon":134.4,"windKt":135.0,"pressureHpa":922.0,"classification":null},{"time":"2026-10-20T12:00:00+00:00","lat":17.0,"lon":133.0,"windKt":155.0,"pressureHpa":902.0,"classification":null},{"time":"2026-10-20T18:00:00+00:00","lat":17.4,"lon":131.5,"windKt":160.0,"pressureHpa":895.0,"classification":null},{"time":"2026-10-21T00:00:00+00:00","lat":18.1,"lon":130.1,"windKt":155.0,"pressureHpa":902.0,"classification":null},{"time":"2026-10-21T06:00:00+00:00","lat":18.7,"lon":128.9,"windKt":150.0,"pressureHpa":904.0,"classification":null},{"time":"2026-10-21T12:00:00+00:00","lat":19.3,"lon":127.9,"windKt":145.0,"pressureHpa":911.0,"classification":null},{"time":"2026-10-21T18:00:00+00:00","lat":19.9,"lon":126.9,"windKt":135.0,"pressureHpa":920.0,"classification":null},{"time":"2026-10-22T00:00:00+00:00","lat":20.3,"lon":126.0,"windKt":115.0,"pressureHpa":940.0,"classification":null},{"time":"2026-10-22T06:00:00+00:00","lat":20.9,"lon":125.4,"windKt":105.0,"pressureHpa":946.0,"classification":null},{"time":"2026-10-22T12:00:00+00:00","lat":21.2,"lon":124.9,"windKt":100.0,"pressureHpa":952.0,"classification":null},{"time":"2026-10-22T18:00:00+00:00","lat":21.9,"lon":124.3,"windKt":95.0,"pressureHpa":953.0,"classification":null},{"time":"2026-10-23T00:00:00+00:00","lat":22.7,"lon":123.8,"windKt":90.0,"pressureHpa":956.0,"classification":null},{"time":"2026-10-23T06:00:00+00:00","lat":23.7,"lon":123.4,"windKt":105.0,"pressureHpa":949.0,"classification":null},{"time":"2026-10-23T12:00:00+00:00","lat":25.0,"lon":122.7,"windKt":100.0,"pressureHpa":949.0,"classification":null},{"time":"2026-10-23T18:00:00+00:00","lat":24.6,"lon":122.3,"windKt":95.0,"pressureHpa":951.0,"classification":null},{"time":"2026-10-24T00:00:00+00:00","lat":24.8,"lon":123.3,"windKt":70.0,"pressureHpa":968.0,"classification":null},{"time":"2026-10-24T06:00:00+00:00","lat":26.8,"lon":123.3,"windKt":55.0,"pressureHpa":977.0,"classification":null},{"time":"2026-10-24T12:00:00+00:00","lat":27.8,"lon":123.3,"windKt":50.0,"pressureHpa":987.0,"classification":null},{"time":"2026-10-24T18:00:00+00:00","lat":28.3,"lon":123.8,"windKt":50.0,"pressureHpa":987.0,"classification":null},{"time":"2026-10-25T00:00:00+00:00","lat":29.0,"lon":124.7,"windKt":50.0,"pressureHpa":987.0,"classification":null},{"time":"2026-10-25T06:00:00+00:00","lat":30.1,"lon":125.5,"windKt":45.0,"pressureHpa":995.0,"classification":null},{"time":"2026-10-25T12:00:00+00:00","lat":30.7,"lon":126.3,"windKt":40.0,"pressureHpa":999.0,"classification":null},{"time":"2026-10-25T18:00:00+00:00","lat":31.2,"lon":127.4,"windKt":35.0,"pressureHpa":1002.0,"classification":null},{"time":"2026-10-26T00:00:00+00:00","lat":31.4,"lon":129.0,"windKt":35.0,"pressureHpa":1002.0,"classification":null}]},"2024233N15148":{"source":"NOAA IBTrACS \u00b7 WMO observations","records":[{"time":"2024-08-20T06:00:00+00:00","lat":14.8,"lon":147.7,"windKt":null,"pressureHpa":1008.0,"classification":"Tropical cyclone"},{"time":"2024-08-20T12:00:00+00:00","lat":15.2,"lon":146.3,"windKt":null,"pressureHpa":1010.0,"classification":"Tropical cyclone"},{"time":"2024-08-20T18:00:00+00:00","lat":15.5,"lon":145.2,"windKt":null,"pressureHpa":1008.0,"classification":null},{"time":"2024-08-21T00:00:00+00:00","lat":15.8,"lon":144.10000000000002,"windKt":null,"pressureHpa":1008.0,"classification":null},{"time":"2024-08-21T06:00:00+00:00","lat":16.4,"lon":143.39999999999998,"windKt":null,"pressureHpa":1008.0,"classification":"Tropical cyclone"},{"time":"2024-08-21T12:00:00+00:00","lat":16.7,"lon":142.7,"windKt":null,"pressureHpa":1006.0,"classification":"Tropical cyclone"},{"time":"2024-08-21T18:00:00+00:00","lat":16.7,"lon":142.10000000000002,"windKt":35.0,"pressureHpa":1002.0,"classification":"Tropical cyclone"},{"time":"2024-08-22T00:00:00+00:00","lat":16.8,"lon":141.5,"windKt":40.0,"pressureHpa":1000.0,"classification":"Tropical cyclone"},{"time":"2024-08-22T06:00:00+00:00","lat":16.8,"lon":141.3,"windKt":45.0,"pressureHpa":998.0,"classification":"Tropical cyclone"},{"time":"2024-08-22T12:00:00+00:00","lat":16.9,"lon":141.3,"windKt":55.0,"pressureHpa":990.0,"classification":"Tropical cyclone"},{"time":"2024-08-22T18:00:00+00:00","lat":17.1,"lon":141.2,"windKt":60.0,"pressureHpa":985.0,"classification":"Tropical cyclone"},{"time":"2024-08-23T00:00:00+00:00","lat":17.5,"lon":141.3,"windKt":60.0,"pressureHpa":985.0,"classification":"Tropical cyclone"},{"time":"2024-08-23T06:00:00+00:00","lat":17.9,"lon":141.3,"windKt":60.0,"pressureHpa":985.0,"classification":"Tropical cyclone"},{"time":"2024-08-23T12:00:00+00:00","lat":18.2,"lon":141.2,"windKt":60.0,"pressureHpa":985.0,"classification":"Tropical cyclone"},{"time":"2024-08-23T18:00:00+00:00","lat":18.8,"lon":141.3,"windKt":60.0,"pressureHpa":985.0,"classification":"Tropical cyclone"},{"time":"2024-08-24T00:00:00+00:00","lat":20.0,"lon":141.3,"windKt":65.0,"pressureHpa":980.0,"classification":"Tropical cyclone"},{"time":"2024-08-24T06:00:00+00:00","lat":21.4,"lon":141.0,"windKt":65.0,"pressureHpa":980.0,"classification":"Tropical cyclone"},{"time":"2024-08-24T12:00:00+00:00","lat":22.5,"lon":140.7,"windKt":65.0,"pressureHpa":980.0,"classification":"Tropical cyclone"},{"time":"2024-08-24T18:00:00+00:00","lat":23.7,"lon":140.0,"windKt":65.0,"pressureHpa":980.0,"classification":"Tropical cyclone"},{"time":"2024-08-25T00:00:00+00:00","lat":24.7,"lon":139.0,"windKt":65.0,"pressureHpa":980.0,"classification":"Tropical cyclone"},{"time":"2024-08-25T06:00:00+00:00","lat":25.8,"lon":137.8,"windKt":65.0,"pressureHpa":980.0,"classification":"Tropical cyclone"},{"time":"2024-08-25T12:00:00+00:00","lat":26.4,"lon":136.5,"windKt":65.0,"pressureHpa":980.0,"classification":"Tropical cyclone"},{"time":"2024-08-25T18:00:00+00:00","lat":26.9,"lon":135.0,"windKt":65.0,"pressureHpa":980.0,"classification":"Tropical cyclone"},{"time":"2024-08-26T00:00:00+00:00","lat":27.2,"lon":133.8,"windKt":65.0,"pressureHpa":980.0,"classification":"Tropical cyclone"},{"time":"2024-08-26T06:00:00+00:00","lat":27.5,"lon":132.8,"windKt":65.0,"pressureHpa":980.0,"classification":"Tropical cyclone"},{"time":"2024-08-26T12:00:00+00:00","lat":27.7,"lon":131.89999999999998,"windKt":65.0,"pressureHpa":980.0,"classification":"Tropical cyclone"},{"time":"2024-08-26T18:00:00+00:00","lat":28.0,"lon":131.2,"windKt":75.0,"pressureHpa":970.0,"classification":"Tropical cyclone"},{"time":"2024-08-27T00:00:00+00:00","lat":28.2,"lon":130.8,"windKt":85.0,"pressureHpa":950.0,"classification":"Tropical cyclone"},{"time":"2024-08-27T06:00:00+00:00","lat":28.5,"lon":130.39999999999998,"windKt":85.0,"pressureHpa":950.0,"classification":"Tropical cyclone"},{"time":"2024-08-27T12:00:00+00:00","lat":28.7,"lon":130.3,"windKt":90.0,"pressureHpa":940.0,"classification":"Tropical cyclone"},{"time":"2024-08-27T18:00:00+00:00","lat":29.0,"lon":130.10000000000002,"windKt":95.0,"pressureHpa":935.0,"classification":"Tropical cyclone"},{"time":"2024-08-28T00:00:00+00:00","lat":29.3,"lon":130.10000000000002,"windKt":95.0,"pressureHpa":935.0,"classification":"Tropical cyclone"},{"time":"2024-08-28T06:00:00+00:00","lat":30.0,"lon":130.0,"windKt":95.0,"pressureHpa":935.0,"classification":"Tropical cyclone"},{"time":"2024-08-28T12:00:00+00:00","lat":30.6,"lon":130.10000000000002,"windKt":90.0,"pressureHpa":935.0,"classification":"Tropical cyclone"},{"time":"2024-08-28T18:00:00+00:00","lat":31.3,"lon":130.0,"windKt":85.0,"pressureHpa":945.0,"classification":"Tropical cyclone"},{"time":"2024-08-29T00:00:00+00:00","lat":32.1,"lon":130.2,"windKt":75.0,"pressureHpa":960.0,"classification":"Tropical cyclone"},{"time":"2024-08-29T06:00:00+00:00","lat":32.8,"lon":130.3,"windKt":55.0,"pressureHpa":980.0,"classification":"Tropical cyclone"},{"time":"2024-08-29T12:00:00+00:00","lat":33.0,"lon":130.60000000000002,"windKt":45.0,"pressureHpa":990.0,"classification":"Tropical cyclone"},{"time":"2024-08-29T18:00:00+00:00","lat":33.2,"lon":130.89999999999998,"windKt":40.0,"pressureHpa":992.0,"classification":"Tropical cyclone"},{"time":"2024-08-30T00:00:00+00:00","lat":33.5,"lon":131.60000000000002,"windKt":35.0,"pressureHpa":994.0,"classification":"Tropical cyclone"},{"time":"2024-08-30T06:00:00+00:00","lat":33.8,"lon":132.39999999999998,"windKt":35.0,"pressureHpa":994.0,"classification":"Tropical cyclone"},{"time":"2024-08-30T12:00:00+00:00","lat":34.0,"lon":133.39999999999998,"windKt":null,"pressureHpa":996.0,"classification":"Tropical cyclone"},{"time":"2024-08-30T18:00:00+00:00","lat":33.8,"lon":134.2,"windKt":null,"pressureHpa":996.0,"classification":"Tropical cyclone"},{"time":"2024-08-31T00:00:00+00:00","lat":33.4,"lon":135.3,"windKt":null,"pressureHpa":996.0,"classification":"Tropical cyclone"},{"time":"2024-08-31T06:00:00+00:00","lat":33.3,"lon":136.3,"windKt":null,"pressureHpa":996.0,"classification":"Tropical cyclone"},{"time":"2024-08-31T12:00:00+00:00","lat":33.0,"lon":137.10000000000002,"windKt":null,"pressureHpa":996.0,"classification":"Tropical cyclone"},{"time":"2024-08-31T18:00:00+00:00","lat":33.1,"lon":137.10000000000002,"windKt":null,"pressureHpa":998.0,"classification":"Tropical cyclone"},{"time":"2024-09-01T00:00:00+00:00","lat":33.2,"lon":136.89999999999998,"windKt":null,"pressureHpa":1002.0,"classification":"Tropical cyclone"},{"time":"2024-09-01T06:00:00+00:00","lat":33.9,"lon":136.8,"windKt":null,"pressureHpa":1002.0,"classification":"Tropical cyclone"},{"time":"2024-09-01T12:00:00+00:00","lat":34.9,"lon":136.39999999999998,"windKt":null,"pressureHpa":1006.0,"classification":null},{"time":"2024-09-01T18:00:00+00:00","lat":35.7,"lon":136.5,"windKt":null,"pressureHpa":null,"classification":"Disturbance"}]},"2024244N09137":{"source":"NOAA IBTrACS \u00b7 WMO observations","records":[{"time":"2024-08-30T12:00:00+00:00","lat":8.8,"lon":136.8,"windKt":null,"pressureHpa":null,"classification":"Disturbance"},{"time":"2024-08-30T18:00:00+00:00","lat":9.4,"lon":134.8,"windKt":null,"pressureHpa":null,"classification":"Disturbance"},{"time":"2024-08-31T00:00:00+00:00","lat":9.9,"lon":132.8,"windKt":null,"pressureHpa":null,"classification":"Disturbance"},{"time":"2024-08-31T06:00:00+00:00","lat":10.6,"lon":130.89999999999998,"windKt":null,"pressureHpa":null,"classification":"Disturbance"},{"time":"2024-08-31T12:00:00+00:00","lat":11.2,"lon":129.2,"windKt":null,"pressureHpa":1004.0,"classification":null},{"time":"2024-08-31T18:00:00+00:00","lat":11.8,"lon":127.69999999999999,"windKt":null,"pressureHpa":1004.0,"classification":"Tropical cyclone"},{"time":"2024-09-01T00:00:00+00:00","lat":12.1,"lon":126.39999999999998,"windKt":null,"pressureHpa":1002.0,"classification":"Tropical cyclone"},{"time":"2024-09-01T06:00:00+00:00","lat":13.0,"lon":125.30000000000001,"windKt":35.0,"pressureHpa":1000.0,"classification":"Tropical cyclone"},{"time":"2024-09-01T12:00:00+00:00","lat":13.8,"lon":124.39999999999998,"windKt":35.0,"pressureHpa":1000.0,"classification":"Tropical cyclone"},{"time":"2024-09-01T18:00:00+00:00","lat":14.5,"lon":123.19999999999999,"windKt":40.0,"pressureHpa":996.0,"classification":"Tropical cyclone"},{"time":"2024-09-02T00:00:00+00:00","lat":15.2,"lon":122.80000000000001,"windKt":45.0,"pressureHpa":994.0,"classification":"Tropical cyclone"},{"time":"2024-09-02T06:00:00+00:00","lat":16.2,"lon":122.19999999999999,"windKt":45.0,"pressureHpa":994.0,"classification":"Tropical cyclone"},{"time":"2024-09-02T12:00:00+00:00","lat":17.3,"lon":121.69999999999999,"windKt":40.0,"pressureHpa":996.0,"classification":"Tropical cyclone"},{"time":"2024-09-02T18:00:00+00:00","lat":18.0,"lon":120.89999999999998,"windKt":35.0,"pressureHpa":1000.0,"classification":"Tropical cyclone"},{"time":"2024-09-03T00:00:00+00:00","lat":18.3,"lon":119.69999999999999,"windKt":40.0,"pressureHpa":996.0,"classification":"Tropical cyclone"},{"time":"2024-09-03T06:00:00+00:00","lat":18.5,"lon":119.10000000000002,"windKt":45.0,"pressureHpa":992.0,"classification":"Tropical cyclone"},{"time":"2024-09-03T12:00:00+00:00","lat":18.7,"lon":118.69999999999999,"windKt":50.0,"pressureHpa":990.0,"classification":"Tropical cyclone"},{"time":"2024-09-03T18:00:00+00:00","lat":18.9,"lon":118.30000000000001,"windKt":60.0,"pressureHpa":980.0,"classification":"Tropical cyclone"},{"time":"2024-09-04T00:00:00+00:00","lat":19.0,"lon":117.69999999999999,"windKt":70.0,"pressureHpa":970.0,"classification":"Tropical cyclone"},{"time":"2024-09-04T06:00:00+00:00","lat":19.1,"lon":117.39999999999998,"windKt":80.0,"pressureHpa":955.0,"classification":"Tropical cyclone"},{"time":"2024-09-04T12:00:00+00:00","lat":19.2,"lon":117.0,"windKt":90.0,"pressureHpa":940.0,"classification":"Tropical cyclone"},{"time":"2024-09-04T18:00:00+00:00","lat":19.1,"lon":116.30000000000001,"windKt":100.0,"pressureHpa":925.0,"classification":"Tropical cyclone"},{"time":"2024-09-05T00:00:00+00:00","lat":19.0,"lon":115.80000000000001,"windKt":105.0,"pressureHpa":915.0,"classification":"Tropical cyclone"},{"time":"2024-09-05T06:00:00+00:00","lat":19.3,"lon":115.10000000000002,"windKt":105.0,"pressureHpa":915.0,"classification":"Tropical cyclone"},{"time":"2024-09-05T12:00:00+00:00","lat":19.3,"lon":114.19999999999999,"windKt":105.0,"pressureHpa":915.0,"classification":"Tropical cyclone"},{"time":"2024-09-05T18:00:00+00:00","lat":19.2,"lon":113.0,"windKt":105.0,"pressureHpa":915.0,"classification":"Tropical cyclone"},{"time":"2024-09-06T00:00:00+00:00","lat":19.2,"lon":112.19999999999999,"windKt":105.0,"pressureHpa":915.0,"classification":"Tropical cyclone"},{"time":"2024-09-06T06:00:00+00:00","lat":19.7,"lon":111.30000000000001,"windKt":105.0,"pressureHpa":915.0,"classification":"Tropical cyclone"},{"time":"2024-09-06T12:00:00+00:00","lat":20.0,"lon":110.19999999999999,"windKt":95.0,"pressureHpa":930.0,"classification":"Tropical cyclone"},{"time":"2024-09-06T18:00:00+00:00","lat":20.3,"lon":109.0,"windKt":85.0,"pressureHpa":945.0,"classification":"Tropical cyclone"},{"time":"2024-09-07T00:00:00+00:00","lat":20.5,"lon":108.10000000000002,"windKt":85.0,"pressureHpa":940.0,"classification":"Tropical cyclone"},{"time":"2024-09-07T06:00:00+00:00","lat":20.9,"lon":107.10000000000002,"windKt":90.0,"pressureHpa":935.0,"classification":"Tropical cyclone"},{"time":"2024-09-07T12:00:00+00:00","lat":21.0,"lon":106.0,"windKt":55.0,"pressureHpa":980.0,"classification":"Tropical cyclone"},{"time":"2024-09-07T18:00:00+00:00","lat":21.0,"lon":105.39999999999998,"windKt":40.0,"pressureHpa":992.0,"classification":"Tropical cyclone"},{"time":"2024-09-08T00:00:00+00:00","lat":21.1,"lon":104.80000000000001,"windKt":35.0,"pressureHpa":996.0,"classification":"Tropical cyclone"},{"time":"2024-09-08T06:00:00+00:00","lat":21.4,"lon":104.39999999999998,"windKt":35.0,"pressureHpa":996.0,"classification":"Tropical cyclone"},{"time":"2024-09-08T12:00:00+00:00","lat":21.6,"lon":104.0,"windKt":null,"pressureHpa":998.0,"classification":null},{"time":"2024-09-08T18:00:00+00:00","lat":22.1,"lon":103.5,"windKt":null,"pressureHpa":1000.0,"classification":"Tropical cyclone"},{"time":"2024-09-09T00:00:00+00:00","lat":22.4,"lon":103.0,"windKt":null,"pressureHpa":1000.0,"classification":"Tropical cyclone"},{"time":"2024-09-09T06:00:00+00:00","lat":22.0,"lon":101.39999999999998,"windKt":null,"pressureHpa":1000.0,"classification":"Tropical cyclone"},{"time":"2024-09-09T12:00:00+00:00","lat":21.7,"lon":100.69999999999999,"windKt":null,"pressureHpa":1000.0,"classification":"Tropical cyclone"}]},"2024298N13150":{"source":"NOAA IBTrACS \u00b7 WMO observations","records":[{"time":"2024-10-24T00:00:00+00:00","lat":12.7,"lon":149.8,"windKt":null,"pressureHpa":1002.0,"classification":"Tropical cyclone"},{"time":"2024-10-24T06:00:00+00:00","lat":13.1,"lon":148.3,"windKt":null,"pressureHpa":1000.0,"classification":null},{"time":"2024-10-24T12:00:00+00:00","lat":13.3,"lon":146.89999999999998,"windKt":null,"pressureHpa":1000.0,"classification":null},{"time":"2024-10-24T18:00:00+00:00","lat":13.5,"lon":145.89999999999998,"windKt":35.0,"pressureHpa":998.0,"classification":null},{"time":"2024-10-25T00:00:00+00:00","lat":14.0,"lon":145.0,"windKt":35.0,"pressureHpa":998.0,"classification":"Tropical cyclone"},{"time":"2024-10-25T06:00:00+00:00","lat":14.8,"lon":143.10000000000002,"windKt":35.0,"pressureHpa":998.0,"classification":"Tropical cyclone"},{"time":"2024-10-25T12:00:00+00:00","lat":15.3,"lon":141.2,"windKt":35.0,"pressureHpa":998.0,"classification":"Tropical cyclone"},{"time":"2024-10-25T18:00:00+00:00","lat":16.3,"lon":139.60000000000002,"windKt":35.0,"pressureHpa":996.0,"classification":"Tropical cyclone"},{"time":"2024-10-26T00:00:00+00:00","lat":16.4,"lon":137.5,"windKt":35.0,"pressureHpa":996.0,"classification":"Tropical cyclone"},{"time":"2024-10-26T06:00:00+00:00","lat":16.5,"lon":136.2,"windKt":35.0,"pressureHpa":994.0,"classification":"Tropical cyclone"},{"time":"2024-10-26T12:00:00+00:00","lat":16.5,"lon":135.0,"windKt":35.0,"pressureHpa":994.0,"classification":"Tropical cyclone"},{"time":"2024-10-26T18:00:00+00:00","lat":16.5,"lon":133.60000000000002,"windKt":40.0,"pressureHpa":994.0,"classification":"Tropical cyclone"},{"time":"2024-10-27T00:00:00+00:00","lat":16.5,"lon":132.8,"windKt":40.0,"pressureHpa":994.0,"classification":"Tropical cyclone"},{"time":"2024-10-27T06:00:00+00:00","lat":16.5,"lon":132.10000000000002,"windKt":45.0,"pressureHpa":990.0,"classification":"Tropical cyclone"},{"time":"2024-10-27T12:00:00+00:00","lat":16.4,"lon":131.3,"windKt":50.0,"pressureHpa":985.0,"classification":"Tropical cyclone"},{"time":"2024-10-27T18:00:00+00:00","lat":16.6,"lon":130.39999999999998,"windKt":50.0,"pressureHpa":985.0,"classification":"Tropical cyclone"},{"time":"2024-10-28T00:00:00+00:00","lat":16.6,"lon":129.5,"windKt":55.0,"pressureHpa":980.0,"classification":"Tropical cyclone"},{"time":"2024-10-28T06:00:00+00:00","lat":16.5,"lon":128.89999999999998,"windKt":60.0,"pressureHpa":975.0,"classification":"Tropical cyclone"},{"time":"2024-10-28T12:00:00+00:00","lat":16.7,"lon":128.39999999999998,"windKt":60.0,"pressureHpa":975.0,"classification":"Tropical cyclone"},{"time":"2024-10-28T18:00:00+00:00","lat":17.1,"lon":128.0,"windKt":65.0,"pressureHpa":970.0,"classification":"Tropical cyclone"},{"time":"2024-10-29T00:00:00+00:00","lat":17.5,"lon":127.30000000000001,"windKt":75.0,"pressureHpa":960.0,"classification":"Tropical cyclone"},{"time":"2024-10-29T06:00:00+00:00","lat":17.9,"lon":126.60000000000002,"windKt":80.0,"pressureHpa":950.0,"classification":"Tropical cyclone"},{"time":"2024-10-29T12:00:00+00:00","lat":18.5,"lon":126.0,"windKt":85.0,"pressureHpa":945.0,"classification":"Tropical cyclone"},{"time":"2024-10-29T18:00:00+00:00","lat":18.8,"lon":125.39999999999998,"windKt":90.0,"pressureHpa":935.0,"classification":"Tropical cyclone"},{"time":"2024-10-30T00:00:00+00:00","lat":19.1,"lon":124.89999999999998,"windKt":100.0,"pressureHpa":925.0,"classification":"Tropical cyclone"},{"time":"2024-10-30T06:00:00+00:00","lat":19.8,"lon":124.30000000000001,"windKt":95.0,"pressureHpa":935.0,"classification":"Tropical cyclone"},{"time":"2024-10-30T12:00:00+00:00","lat":20.4,"lon":123.60000000000002,"windKt":90.0,"pressureHpa":940.0,"classification":"Tropical cyclone"},{"time":"2024-10-30T18:00:00+00:00","lat":21.0,"lon":122.80000000000001,"windKt":90.0,"pressureHpa":940.0,"classification":"Tropical cyclone"},{"time":"2024-10-31T00:00:00+00:00","lat":21.9,"lon":122.19999999999999,"windKt":85.0,"pressureHpa":950.0,"classification":"Tropical cyclone"},{"time":"2024-10-31T06:00:00+00:00","lat":23.1,"lon":121.30000000000001,"windKt":75.0,"pressureHpa":960.0,"classification":"Tropical cyclone"},{"time":"2024-10-31T12:00:00+00:00","lat":24.1,"lon":120.10000000000002,"windKt":55.0,"pressureHpa":980.0,"classification":"Tropical cyclone"},{"time":"2024-10-31T18:00:00+00:00","lat":25.0,"lon":120.0,"windKt":45.0,"pressureHpa":990.0,"classification":"Tropical cyclone"},{"time":"2024-11-01T00:00:00+00:00","lat":26.6,"lon":120.60000000000002,"windKt":40.0,"pressureHpa":994.0,"classification":"Tropical cyclone"},{"time":"2024-11-01T06:00:00+00:00","lat":28.3,"lon":121.60000000000002,"windKt":40.0,"pressureHpa":996.0,"classification":"Tropical cyclone"},{"time":"2024-11-01T12:00:00+00:00","lat":30.3,"lon":123.19999999999999,"windKt":null,"pressureHpa":998.0,"classification":null},{"time":"2024-11-01T18:00:00+00:00","lat":31.8,"lon":126.30000000000001,"windKt":null,"pressureHpa":1000.0,"classification":null},{"time":"2024-11-02T00:00:00+00:00","lat":32.7,"lon":130.39999999999998,"windKt":null,"pressureHpa":1004.0,"classification":"Extratropical"},{"time":"2024-11-02T06:00:00+00:00","lat":34.7,"lon":136.8,"windKt":null,"pressureHpa":null,"classification":"Extratropical"},{"time":"2024-11-02T12:00:00+00:00","lat":34.7,"lon":140.5,"windKt":null,"pressureHpa":null,"classification":"Extratropical"}]}};
+const compass=['N','NE','E','SE','S','SW','W','NW'];
+const fullCompass=['north','northeast','east','southeast','south','southwest','west','northwest'];
+const intelligenceSamples=new WeakMap();
+const utcLabel=value=>Number.isFinite(Date.parse(value))?
+ new Date(value).toISOString().slice(0,16).replace('T',' ')+' UTC':'Unavailable';
+const deg=bearing=>(Math.round(bearing*180/Math.PI)+360)%360;
+const directionIndex=bearing=>Math.floor((bearing*180/Math.PI+382.5)/45)%8;
+const coordinateText=p=>p?Math.abs(p.lat).toFixed(2)+'°'+(p.lat<0?'S':'N')+' · '+Math.abs(p.lon).toFixed(2)+'°'+(p.lon<0?'W':'E'):'Unavailable';
+const oneDecimal=n=>n.toFixed(1);
+const safeText=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function issuedObservations(c){
+ const issue=Date.parse(c.cutoff??c.issue);
+ return c.observations.filter(o=>{
+  const valid=Date.parse(o.time),available=Date.parse(o.availableAt??o.time);
+  return valid<=issue&&valid<=available&&available<=issue;
+ }).sort((a,b)=>Date.parse(a.time)-Date.parse(b.time));
+}
+
+function trackMotion(from,to,hours){
+ if(!from||!to||!(hours>0))return null;
+ const [distance,bearing]=geographicOffset(from,to);
+ return {distance,bearing:distance<.05?null:bearing,speed:distance/hours,hours};
+}
+
+function currentStormStatus(c){
+ if(c.replay)return null;
+ const fixes=issuedObservations(c);
+ const fix=fixes.at(-1),previous=fixes.at(-2);
+ const archive=c.mode==='imported'?null:archivedStormConditions[c.stormId];
+ const matched=fix&&archive?.records.find(record=>Date.parse(record.time)===Date.parse(fix.time)&&
+  Math.abs(record.lat-fix.lat)<1e-5&&Math.abs(record.lon-fix.lon)<1e-5);
+ const motion=previous?trackMotion(previous,fix,(Date.parse(fix.time)-Date.parse(previous.time))/3600000):null;
+ return {fix,motion,wind:fix?.windKt??matched?.windKt,
+  pressure:fix?.pressureHpa??matched?.pressureHpa,classification:fix?.classification??matched?.classification,
+  source:matched?archive.source:c.observationSource?.agency??(typeof c.observationSource==='string'?c.observationSource:null),
+  retrospective:Boolean(fix&&!fix.availableAt)||Boolean(c.retrospectiveReplay)};
+}
+
+function issuedTrack(c,id){
+ return c.replay?[]:(c.paths.find(path=>path.id===id)?.points??[]).filter(point=>
+  Date.parse(point.issuedAt)===Date.parse(c.issue)&&point.forecastLead>0&&
+  Date.parse(point.time)===Date.parse(c.issue)+point.forecastLead*3600000);
+}
+
+function issuedOrigin(c,statusFix){
+ const issue=Date.parse(c.issue),cutoff=Date.parse(c.cutoff??c.issue);
+ return [c.forecastOrigin,statusFix].find(fix=>!c.replay&&fix&&Date.parse(fix.time)===issue&&
+  Date.parse(fix.availableAt??fix.time)>=issue&&Date.parse(fix.availableAt??fix.time)<=cutoff);
+}
+
+function distributionSamples(point){
+ const info=point?.probability;
+ if(!info)return null;
+ if(!intelligenceSamples.has(info)){
+  const samples=info.geometry?.motion&&info.motion?.fit.length?
+   weightedFanKDE(info.field,info.motion.fit,info.geometry.motion,info.tuning).samples:info.field.samples;
+  intelligenceSamples.set(info,samples);
+ }
+ return intelligenceSamples.get(info);
+}
+
+function directionalOutlook(origin,point){
+ const samples=distributionSamples(point),counts=Array(8).fill(0);
+ if(!origin||!samples?.length)return null;
+ let stationary=0;
+ for(const [along,cross] of samples){
+  const position=fromVector(tangentPosition(point,point.probability.bearing,along,cross));
+  const [distance,bearing]=geographicOffset(origin,position);
+  if(distance<.05)stationary++;else counts[directionIndex(bearing)]++;
+ }
+ return {counts,n:samples.length,stationary};
+}
+
+function correctionAt(c,h){
+ const base=c.paths.find(path=>path.id==='base')?.points.find(p=>p.h===h);
+ const pair=c.paths.find(path=>path.id==='corrected')?.points.find(p=>p.h===h&&
+  Date.parse(p.issuedAt)===Date.parse(base?.issuedAt)&&Date.parse(p.time)===Date.parse(base?.time)&&p.forecastLead===base?.forecastLead);
+ if(!pair)return null;
+ const [distance,bearing]=geographicOffset(base,pair);
+ return {base,point:pair,distance,bearing:distance<.05?null:bearing,lead:pair.forecastLead};
+}
+
+function correctionVerification(c,correction){
+ if(!correction)return null;
+ const {base,point}=correction;
+ const fix=c.observations.find(o=>Date.parse(o.time)===Date.parse(point.time));
+ if(!fix)return null;
+ return {base:geographicOffset(base,fix)[0],corrected:geographicOffset(point,fix)[0]};
+}
+
+function motionText(motion){
+ if(!motion)return 'Unavailable';
+ return motion.bearing==null?'Little displacement':compass[directionIndex(motion.bearing)]+' · '+deg(motion.bearing)+'° · '+oneDecimal(motion.speed)+' km/h';
+}
+
+function refinementText(correction){
+ if(!correction)return 'A paired Base and R-ICL forecast is unavailable at the selected lead.';
+ if(correction.bearing==null)return 'Base and R-ICL coincide at this lead.';
+ return 'At +'+correction.lead+' h, R-ICL shifts Base '+Math.round(correction.distance)+' km '+
+  fullCompass[directionIndex(correction.bearing)]+' ('+deg(correction.bearing)+'°).';
+}
+
+function forecastNarrative(c,point,chartLead){
+ const status=currentStormStatus(c);
+ const origin=issuedOrigin(c,status?.fix);
+ const track=issuedTrack(c,'corrected');
+ const lead=h=>track.find(p=>p.forecastLead===h);
+ const first=trackMotion(origin,lead(6),6),next=trackMotion(lead(6),lead(12),6);
+ const outer=trackMotion(lead(12),lead(24),12);
+ const displacement=h=>trackMotion(origin,lead(h),h);
+ const short=first?first.bearing==null?'R-ICL projects little center displacement over the first six hours.':
+  'Over the next six hours, R-ICL moves the centre '+fullCompass[directionIndex(first.bearing)]+' at '+oneDecimal(first.speed)+' km/h ('+deg(first.bearing)+'°).':
+  'A six-hour R-ICL track forecast is unavailable for this view.';
+ const outlook=[12,24].flatMap(h=>{
+  const step=displacement(h);
+  return step?[Math.round(step.distance)+' km '+(step.bearing==null?'from the origin':fullCompass[directionIndex(step.bearing)]+' of the origin')+' by +'+h+' h']:[];
+ });
+ const turn=first?.bearing!=null&&(outer??next)?.bearing!=null?wrapAngle((outer??next).bearing-first.bearing)*180/Math.PI:null;
+ const later=outer??next,acceleration=first&&later?later.speed-first.speed:null;
+ const tendency=turn==null?'Successive forecast segments are unavailable for a turn estimate.':
+  (Math.abs(turn)<12?'The issued trajectory broadly maintains its initial heading.':
+   'The heading turns '+Math.round(Math.abs(turn))+'° '+(turn>0?'clockwise':'counterclockwise')+' relative to the first six hours.')+
+  (Math.abs(acceleration)<1.5?' Segment-average speed stays broadly steady.':
+   ' Segment-average speed '+(acceleration>0?'rises':'falls')+' from '+oneDecimal(first.speed)+' to '+oneDecimal(later.speed)+' km/h.');
+ const spread=[6,12,24].flatMap(h=>{
+  const samples=distributionSamples(lead(h));
+  return samples?.length?[[h,quantileSorted(samples.map(([a,b])=>Math.hypot(a,b)).sort((a,b)=>a-b),.5)]]:[];
+ });
+ const uncertainty=spread.length?'Median modelled displacement from the R-ICL forecast centre is '+spread.map(([h,r])=>
+  Math.round(r)+' km at +'+h+' h').join(', ')+'.':'A compatible joint residual distribution is unavailable for this issue.';
+ const correction=correctionAt(c,point?.h);
+ return {status,short,outlook:outlook.length?'The projected centre is '+outlook.join(' and ')+'.':'A 12- or 24-hour outlook is unavailable in this window.',
+  tendency,uncertainty,refinement:refinementText(correction),correction,chart:directionalOutlook(origin,lead(chartLead)),origin};
+}
+
+function forecastHighlights(c){
+ const report=c.paperSummary;
+ if(!report?.base?.n||report.base.n!==report.corrected.n)return null;
+ const {base,corrected}=report;
+ return {scope:report.scope,n:base.n,metric:report.method,error:100*(1-corrected.error/base.error),
+  area:100*(1-corrected.area/base.area),baseCoverage:base.coverage,coverage:corrected.coverage};
+}
+
+function directionalChart(distribution){
+ if(!distribution)return '<p class="muted">A joint direction distribution is unavailable at this lead.</p>';
+ const {counts,n,stationary}=distribution,max=Math.max(...counts),top=counts.indexOf(max);
+ const scale=80,point=(angle,r)=>[108+Math.sin(angle)*r,103-Math.cos(angle)*r].map(x=>x.toFixed(2)).join(' ');
+ const wedges=counts.map((count,i)=>{
+  if(!count)return '';
+  const a=i*Math.PI/4,w=Math.PI/8-.045,r=scale*Math.sqrt(count/n);
+  return '<path d="M 108 103 L '+point(a-w,r)+' A '+r+' '+r+' 0 0 1 '+point(a+w,r)+' Z" fill="'+(i===top?'#64e5ed':'#2297ae')+'" opacity="'+(i===top?'.92':'.65')+'"><title>'+compass[i]+' '+(100*count/n).toFixed(1)+'%</title></path>';
+ }).join('');
+ const text=counts.map((count,i)=>compass[i]+' '+(100*count/n).toFixed(1)+'%').join(', ');
+ return '<svg viewBox="0 0 216 206" role="img" aria-label="'+text+'"><circle cx="108" cy="103" r="80" fill="#071c29" stroke="#31596c"/>'+
+  '<circle cx="108" cy="103" r="56.57" fill="none" stroke="#31596c"/><circle cx="108" cy="103" r="40" fill="none" stroke="#31596c"/>'+
+  '<path d="M108 23v160M28 103h160" stroke="#31596c"/>'+wedges+
+  '<g fill="#bcdbeb" font-size="11" text-anchor="middle"><text x="108" y="15">N</text><text x="108" y="200">S</text>'+
+  '<text x="15" y="107">W</text><text x="201" y="107">E</text></g><circle cx="108" cy="103" r="3" fill="#d5f9ff"/></svg>'+
+  '<div><p class="direction-caption"><strong>'+compass[top]+' '+(100*max/n).toFixed(1)+'%</strong><br><span>'+n.toLocaleString('en-US')+' model draws</span></p>'+
+  '<p class="mini muted">From the issue-time centre · rings at 25%, 50%, 100%.'+(stationary?' '+stationary+' draws have no bearing.':'')+'</p></div>';
+}
+
+class ScientificDashboard{
+ constructor(ui){
+  this.ui=ui;
+  this.chartLead=24;
+  $('directionLead').onchange=()=>{this.chartLead=+$('directionLead').value;this.update(app.current,app.currentForecast,true)};
+  $('bulletinOpen').onclick=()=>{this.bulletin();$('bulletinDialog').showModal()};
+  $('correctionLens').onchange=()=>app.changed(false);
+  $('showFeatured').onclick=()=>this.ui.navigate('showcase');
+  $('insightsLink').onclick=()=>this.ui.showPerformance();
+ }
+ update(c,point,force=false){
+  const leadOptions=[6,12,24].filter(h=>issuedTrack(c,'corrected').some(p=>p.forecastLead===h));
+  const select=$('directionLead'),lead=leadOptions.includes(this.chartLead)?this.chartLead:leadOptions.at(-1);
+  const key=[c.stormId,c.experiment,c.issue,c.windowLead,point?.h,lead,$('correctionLens').checked].join('|');
+  if(key===this.key&&!force)return;
+  this.key=key;
+  if(!this.last||this.lastCase!==c||this.lastLead!==lead){
+   select.replaceChildren();leadOptions.forEach(h=>select.add(new Option('+'+h+' h',h)));
+   select.value=lead??'';select.disabled=!lead;
+   this.last=forecastNarrative(c,point,lead);
+   $('directionChart').innerHTML=directionalChart(this.last.chart);
+  }else{
+   const pair=correctionAt(c,point?.h);
+   this.last={...this.last,correction:pair,refinement:refinementText(pair)};
+  }
+  this.lastCase=c;this.lastLead=lead;
+  const f=this.last,s=f.status;
+  $('statusName').textContent=c.storm;
+  $('caseKind').textContent=c.showcase?'Featured archive case':c.replay?'Across-issue diagnostic':'Archived forecast';
+  $('statusCategory').textContent=s?.classification??'Classification unavailable';
+  $('statusIssue').textContent=c.replay&&point?'Selected issue · '+utcLabel(point.issuedAt):c.replay?'Multiple forecast issues':'Issued '+utcLabel(c.issue);
+  $('statusValid').textContent='Valid '+utcLabel(point?.time??f.origin?.time);
+  $('statusFields').innerHTML=[
+   ['Latest centre',coordinateText(s?.fix)],['Observed motion',motionText(s?.motion)],
+   ['Max sustained wind',s?.wind!=null?s.wind+' kt':'Unavailable'],
+   ['Min central pressure',s?.pressure!=null?s.pressure+' hPa':'Unavailable']
+  ].map(([label,value])=>'<div><dt>'+label+'</dt><dd>'+safeText(value)+'</dd></div>').join('');
+  $('statusSource').textContent=s?.fix?'Fix '+utcLabel(s.fix.time)+(s.source?' · '+s.source:'')+
+   (s.retrospective?' · best-track replay':''):'Issue-time observations unavailable.';
+  $('primaryDiscussion').textContent=f.short;
+  $('outlookDiscussion').textContent=f.outlook;
+  $('turnDiscussion').textContent=f.tendency;
+  $('correctionSummary').textContent=f.refinement;
+  $('correctionLens').disabled=!f.correction;
+  const verification=correctionVerification(c,f.correction);
+  const gain=verification?verification.base-verification.corrected:null;
+  $('correctionResult').textContent=gain==null?'Verification unavailable at this valid time.':Math.abs(gain)<.05?
+   'Verified at this valid time · no material change in error.':'Verified at this valid time · '+oneDecimal(Math.abs(gain))+' km '+(gain>0?'closer':'farther')+'.';
+  $('correctionDetail').hidden=!$('correctionLens').checked||!f.correction;
+  $('showFeatured').hidden=c.showcase||!app.cases.some(item=>item.storm===c.storm&&item.showcase);
+  $('featuredNote').textContent=c.showcase?'Selected retrospectively for lower error and smaller regions. Full Benchmark includes all issues.':'';
+  const report=forecastHighlights(c);
+  $('researchFigures').innerHTML=report?[
+   [oneDecimal(Math.abs(report.error))+'%',report.error>=0?'lower mean error':'higher mean error'],
+   [oneDecimal(Math.abs(report.area))+'%',report.area>=0?'smaller region area':'larger region area'],
+   [(100*report.coverage).toFixed(1)+'%','R-ICL empirical coverage'],[report.n,'paired forecast positions']
+  ].map(([value,label])=>'<div><strong>'+value+'</strong><span>'+label+'</span></div>').join(''):'<p class="muted">No published paired summary for this case.</p>';
+  $('researchScope').textContent=report?report.scope+' · '+report.metric+' · Base coverage '+(100*report.baseCoverage).toFixed(1)+'%.':'';
+ }
+ bulletin(){
+  const {status:s,short,outlook,tendency,refinement,uncertainty}=this.last;
+  const c=app.current,track=issuedTrack(c,'corrected'),last=track.at(-1);
+  const f=s?.fix,source=s?.source?' Source: '+s.source+'.':'';
+  const conditions=f?['The issue-time centre record is '+coordinateText(f)+' at '+utcLabel(f.time)+'.',
+   'Observed motion: '+motionText(s.motion)+'.','Maximum sustained wind: '+(s.wind!=null?s.wind+' kt':'unavailable')+'.',
+   'Minimum central pressure: '+(s.pressure!=null?s.pressure+' hPa':'unavailable')+'.'].join(' ')+source+
+   (s.retrospective?' Observation times serve as an availability proxy in this retrospective replay.':''):'Issue-time observation data are unavailable for this view.';
+  const assessment=last?'This window contains '+track.length+' R-ICL centre positions through +'+last.forecastLead+' h.':
+   'This view has no single-issue R-ICL track window.';
+  const items=[['Current Conditions',conditions],['Track Outlook',short+' '+outlook],['Directional Tendency',tendency],
+   ['Model Refinement',refinement],['Predictive Uncertainty',uncertainty+' Cone coverage applies at individual forecast times.'],
+   ['Scientific Assessment',assessment+(c.showcase?' The issue was selected retrospectively.':'')+
+    ' Research guidance for the cyclone centre.']];
+  $('bulletinIssue').textContent=app.current.storm+' · '+(app.current.replay?'Across-issue diagnostic':'Issued '+utcLabel(app.current.issue));
+  $('bulletinSections').innerHTML=items.map(([title,body])=>'<section><h3>'+title+'</h3><p>'+safeText(body)+'</p></section>').join('');
+ }
+}
+
 function attachProbabilityFields(cases,library){
  const paperBearings=new Map(),key=(p,id)=>[p.stormId,id,p.issuedAt,p.forecastLead].join('|');
  for(const c of cases.filter(c=>c.mode==='paper'&&!c.replay))for(const path of c.paths){
@@ -1534,7 +1814,7 @@ class CameraController{constructor(manager){this.camera=manager.camera;this.cont
  const center=vectors.reduce((v,p)=>v.add(p),new THREE.Vector3()).normalize(),radius=Math.max(.04,...vectors.map(v=>v.distanceTo(center))),width=Math.max(.27,(innerWidth-680)/innerWidth),height=Math.max(.4,(innerHeight-410)/innerHeight),fov=this.camera.fov*Math.PI/180;
  const overlayRadius=$('regions').checked&&!isCone($('regionShape').value)?Math.max(0,...c.paths.filter(path=>visible.has(path.id)).map(path=>selectedProfile(path.points.at(-1))?.radius||0))/R:0;
  const distance=THREE.MathUtils.clamp((radius+overlayRadius*.23)/Math.tan(fov/2)/Math.min(width*this.camera.aspect,height)*1.1,.23,2.3),target=center.clone().multiplyScalar(.997),north=new THREE.Vector3(0,1,0).addScaledVector(center,-center.y).normalize();
- this.camera.up.copy(north);const position=center.clone().multiplyScalar(1+distance).addScaledVector(north,.045);
+ this.camera.up.copy(north);const position=center.clone().multiplyScalar(1+distance);
  this.tween={from:this.camera.position.clone(),to:position,old:this.controls.target.clone(),target,t:0};this.mode='fitted';
 }
 go(mode,p){let target=GeoProjection.v(p.lat,p.lon),north=GeoProjection.v(Math.min(85,p.lat+15),p.lon).sub(target).normalize();let config={overview:[3.9,0],regional:[2.05,.8],close:[1.22,.99],top:[1.58,.97]}[mode]||[1.8,.8];let pos=target.clone().multiplyScalar(config[0]);if(mode==='close')pos.addScaledVector(north,-.13);this.camera.up.copy(north);this.tween={from:this.camera.position.clone(),to:pos,old:this.controls.target.clone(),target:target.multiplyScalar(config[1]),t:0};this.mode=mode}update(dt){if(this.tween){let q=this.tween;q.t=Math.min(1,q.t+dt*.8);let f=q.t*q.t*(3-2*q.t);this.camera.position.lerpVectors(q.from,q.to,f);this.controls.target.lerpVectors(q.old,q.target,f);if(q.t===1)this.tween=null}if(this.camera.position.length()<1.035)this.camera.position.setLength(1.035);this.controls.update()}destroy(){this.controls.dispose()}}
@@ -1644,13 +1924,27 @@ class PerformanceCharts {
 }
 
 class UIController{constructor(){
+ this.desk='forecast';
+ this.dashboard=new ScientificDashboard(this);
+ $('uncertaintyPage').onclick=()=>{
+  this.closeDeskPanels();this.setDesk('uncertainty');app.changed(false);app.frame();
+ };
+ $('methodologyOpen').onclick=()=>{
+  this.closeDeskPanels();app.timeline.play=false;app.timeline.render();app.touring=false;this.setDesk('methodology');
+ };
+ for(const [id,panel] of [['mobileStatus','status'],['mobileDiscussion','discussion']])$(id).onclick=()=>{
+  const active=document.body.dataset.mobilePanel===panel?'':panel;
+  document.body.dataset.mobilePanel=active;
+  $('mobileStatus').setAttribute('aria-pressed',String(active==='status'));
+  $('mobileDiscussion').setAttribute('aria-pressed',String(active==='discussion'));
+ };
  $('forecastWindow').onchange=()=>app.load(+$('issueSelect').value);
  $('forecastStrategy').onchange=()=>this.navigate($('forecastStrategy').value==='cycles'?'cycles':'path');
  $('cycleLead').onchange=()=>{this.cycleLead=+$('cycleLead').value;app.load(+$('issueSelect').value)};
  $('sameIssueComparison').onclick=()=>this.navigate(this.view==='models'?'path':'models',app.currentSource.issue);
  $('modelMode').onclick=()=>this.navigate('models');
  $('casePreset').onchange=()=>this.navigate($('casePreset').value);
- $('performanceBack').onclick=() =>this.showPerformance();$('performancePath').onclick=()=>this.navigate('path');
+ $('performanceBack').onclick=() =>this.showPerformance();$('performancePath').onclick=()=>{this.setDesk('forecast');this.navigate('path')};
  $('performanceStorm').onchange=()=>{$('stormSelect').value=$('performanceStorm').value;this.renderPerformance()};
  $('performanceStrategy').onchange=()=>this.renderPerformance();
  const performanceAction=e=>{const target=e.target.closest('[data-inspect-lead],[data-performance-lead]');if(!target)return;if(target.dataset.inspectLead)this.inspectPerformanceLead(+target.dataset.inspectLead);else{this.performanceLead=+target.dataset.performanceLead;this.renderPerformance()}};
@@ -1673,7 +1967,7 @@ class UIController{constructor(){
  };
  for(const id of ['regions','probabilityLabels','showSamples','localEllipses','errorLinks'])$(id).oninput=()=>app.changed(false);
  $('focusField').onclick=()=>this.focusUncertainty();
- this.view='reference';this.visible=new Set(['observed','base','corrected']);this.colors={...COL};this.labels=[];for(let [name,lat,lon] of [['TAIWAN',23.7,121],['PHILIPPINES',13,122],['JAPAN',36,137],['CHINA',29,112],['HONG KONG',22.3,114.2],['PHILIPPINE SEA',20,134]]){let el=document.createElement('div');el.className='geo-label';el.textContent=name;document.body.append(el);this.labels.push({el,v:GeoProjection.v(lat,lon,1.005)})}for(let b of document.querySelectorAll('[data-view]'))b.onclick=()=>{this.setView(b.dataset.view)};$('resetView').onclick=()=>this.setView('regional');$('analysis').onclick=()=>this.showPerformance();$('explore').onclick=()=>this.navigate('path');$('compare').onclick=()=>{for(let p of app.current.paths)this.visible.add(p.id);app.changed();$('metrics').classList.add('show')};$('closeMetrics').onclick=()=>$('metrics').classList.remove('show');$('windRadii').onchange=()=>app.changed();$('observed').onchange=e=>{e.target.checked?this.visible.add('observed'):this.visible.delete('observed');app.changed()};$('stormSelect').onchange=()=>this.navigate(this.view==='cycles'?'cycles':this.defaultView($('stormSelect').value));$('experimentMode').onchange=()=>this.navigate($('experimentMode').value==='paper'?'rolling':'models');for(const button of document.querySelectorAll('[data-case-view]'))button.onclick=()=>this.navigate(button.dataset.caseView);$('hideEvidence').onclick=()=>{$('evidencePlot').hidden=!$('evidencePlot').hidden;$('evidenceNote').hidden=$('evidencePlot').hidden;$('hideEvidence').textContent=$('evidencePlot').hidden?'Show chart':'Hide chart'};for(const id of ['smoothPaths','connectRolling','fullContext'])$(id).onchange=()=>{app.track.load(app.current,this.colors);app.changed();app.frame()};$('experimentSelect').onchange=()=>this.issues('experiment');$('rollingLead').onchange=()=>{this.performanceLead=+$('rollingLead').value;this.issues('lead')};$('prevCycle').onclick=()=>this.cycle(-1);$('nextCycle').onclick=()=>this.cycle(1);$('tour').onclick=()=>{
+ this.view='showcase';this.visible=new Set(['observed','base','corrected']);this.colors={...COL};this.labels=[];for(let [name,lat,lon] of [['TAIWAN',23.7,121],['PHILIPPINES',13,122],['JAPAN',36,137],['CHINA',29,112],['HONG KONG',22.3,114.2],['PHILIPPINE SEA',20,134]]){let el=document.createElement('div');el.className='geo-label';el.textContent=name;document.body.append(el);this.labels.push({el,v:GeoProjection.v(lat,lon,1.005)})}for(let b of document.querySelectorAll('[data-view]'))b.onclick=()=>{this.setView(b.dataset.view)};$('resetView').onclick=()=>app.frame();$('analysis').onclick=()=>this.showPerformance();$('explore').onclick=()=>{this.setDesk('forecast');this.navigate('path')};$('compare').onclick=()=>{for(let p of app.current.paths)this.visible.add(p.id);app.changed();$('metrics').classList.add('show')};$('closeMetrics').onclick=()=>$('metrics').classList.remove('show');$('windRadii').onchange=()=>app.changed();$('observed').onchange=e=>{e.target.checked?this.visible.add('observed'):this.visible.delete('observed');app.changed()};$('stormSelect').onchange=()=>this.navigate(this.view==='cycles'?'cycles':this.defaultView($('stormSelect').value));$('experimentMode').onchange=()=>this.navigate($('experimentMode').value==='paper'?'rolling':'models');for(const button of document.querySelectorAll('[data-case-view]'))button.onclick=()=>this.navigate(button.dataset.caseView);$('hideEvidence').onclick=()=>{$('evidencePlot').hidden=!$('evidencePlot').hidden;$('evidenceNote').hidden=$('evidencePlot').hidden;$('hideEvidence').textContent=$('evidencePlot').hidden?'Show chart':'Hide chart'};for(const id of ['smoothPaths','connectRolling','fullContext'])$(id).onchange=()=>{app.track.load(app.current,this.colors);app.changed();app.frame()};$('experimentSelect').onchange=()=>this.issues('experiment');$('rollingLead').onchange=()=>{this.performanceLead=+$('rollingLead').value;this.issues('lead')};$('prevCycle').onclick=()=>this.cycle(-1);$('nextCycle').onclick=()=>this.cycle(1);$('tour').onclick=()=>{
   const issues=$('issueSelect');
   if(!app.touring&&issues.selectedIndex===issues.options.length-1){
    issues.selectedIndex=0;app.load(+issues.value);
@@ -1703,7 +1997,7 @@ class UIController{constructor(){
 }
 defaultView(storm){
  if(app.cases.some(c=>c.storm===storm&&c.mode==='imported'))return 'imported';
- return storm==='CHAMPI'?'reference':'showcase';
+ return 'showcase';
 }
 async importFile(input){
  const file=input.files[0];if(!file)return;
@@ -1736,10 +2030,28 @@ loadForecastPackage(cases){
   this.populate(imported.at(-1).storm);this.navigate(imported.at(-1).experiment===rollingExperiment?'cycles':'imported');
   $('notice').textContent='Forecast package loaded in this browser.';
 }
+setDesk(desk){
+ if(this.desk!==desk){
+  document.querySelector('.right').scrollTop=0;
+  if(desk==='forecast')$('advancedSettings').open=false;
+ }
+ this.desk=desk;document.body.dataset.page=desk;
+ $('methodologyPanel').hidden=desk!=='methodology';
+ $('deskTitle').textContent=desk==='uncertainty'?'Uncertainty':desk==='models'?'Model comparison':'Forecast';
+ const primary={forecast:'path',performance:'performance',models:'performance',uncertainty:'uncertainty',methodology:'methodology'}[desk];
+ for(const button of document.querySelectorAll('[data-primary-view]')){
+  const active=button.dataset.primaryView===primary||desk==='models'&&button.dataset.primaryView==='models';
+  button.classList.toggle('active',active);button.setAttribute('aria-pressed',String(active));
+ }
+}
+closeDeskPanels(){
+ this.performanceOpen=false;
+ document.body.classList.remove('performanceMode');$('performancePanel').hidden=true;
+}
 syncNavigation(c){
- const primary=this.performanceOpen||c.replay?'performance':this.view==='models'?'models':'path';
- for(const button of document.querySelectorAll('[data-primary-view]')){const active=button.dataset.primaryView===primary;button.classList.toggle('active',active);button.setAttribute('aria-pressed',String(active))}
+ this.setDesk(this.desk||'forecast');
  const cycles=this.view==='cycles';
+ if(cycles||c.replay||this.view==='models'||this.view==='imported')$('advancedSettings').open=true;
  $('forecastStrategy').value=cycles?'cycles':'fixed';
  $('forecastStrategyControl').hidden=c.mode==='comparison'||c.replay;
  $('cycleLeadControl').hidden=!cycles;
@@ -1764,6 +2076,7 @@ syncNavigation(c){
 }
 showPerformance(){
  if(app.currentSource?.mode==='paper'&&!app.currentSource.replay)this.pathState={storm:app.currentSource.storm,issue:app.currentSource.issue,view:this.view,window:$('forecastWindow').value,h:app.timeline.h};
+ this.setDesk('performance');
  this.performanceOpen=true;app.timeline.play=false;app.timeline.render();app.touring=false;
  document.body.classList.add('performanceMode');$('performancePanel').hidden=false;$('metrics').classList.remove('show');
  const select=$('performanceStorm'),storm=$('stormSelect').value;select.replaceChildren();
@@ -1830,7 +2143,8 @@ navigate(view,issue){
  if(view==='models'&&!issue&&previous&&!previous.replay&&previous.storm===storm&&previous.mode==='paper')issue=previous.issue;
  if(view==='models'){this.comparisonRequest=issue||null;if(issue&&previous?.issue===issue)preserveH=app.timeline.h}
  this.pendingIssue=issue;if(!issue)$('forecastWindow').value='all';
- this.performanceOpen=false;document.body.classList.remove('performanceMode');$('performancePanel').hidden=true;
+ this.closeDeskPanels();
+ if(['models','rolling','short','later'].includes(view))this.setDesk('models');
  this.view=view;if(view==='reference')$('smoothPaths').checked=false;
  app.touring=false;$('singleIssue').checked=false;this.visible=new Set(['observed','base','corrected']);$('metrics').classList.remove('show');
  this.issues('view');
@@ -1980,6 +2294,8 @@ changeUncertainty(mode=$('regionShape').value){
 }
 inspectForecastNode(point,id){
  app.timeline.h=point.h;app.timeline.play=false;app.timeline.render();
+ if(this.desk==='forecast'&&$('correctionLens').checked){app.changed(false);return}
+ this.setDesk('uncertainty');
  if(id&&$('regionModel').value!=='both'){
   if(isCone($('regionShape').value))this.overviewModel=$('regionModel').value;
   $('regionModel').value=id;
@@ -2274,9 +2590,9 @@ hit(e,click){this.mouse.set(e.clientX/innerWidth*2-1,-e.clientY/innerHeight*2+1)
  }
  app.region.updateLabels(camera,occupied,{left,right,top,bottom},overlap);
  for(let {el,v} of this.labels){let front=v.dot(camera.position.clone().sub(v))>0,p=v.clone().project(camera);el.style.display=front&&p.z<1?'block':'none';el.style.left=((p.x+1)*innerWidth/2)+'px';el.style.top=((-p.y+1)*innerHeight/2)+'px'}}destroy(){this.labels.forEach(l=>l.el.remove())}}
-class Application{async init(){await stage(0,'Loading forecast archive');const [cases,coast,probability]=await Promise.all([loadArchiveAsset('forecasts.json'),loadArchiveAsset('coastline.json'),loadArchiveAsset('probability-field-924bb7f11a80.json')]);this.probabilityLibrary=probability;this.cases=ForecastViews.rollingViews(DataAdapter.normalize(cases));this.cases.push(...DataAdapter.normalize(this.probabilityLibrary.rollingCycles??[]));attachProbabilityFields(this.cases,this.probabilityLibrary);await stage(1,'Building WebGL scene');this.manager=new SceneManager();await stage(2,'Generating ocean, land and atmosphere');this.earth=new EarthRenderer(this.manager.scene,coast);this.atmosphere=new AtmosphereRenderer(this.manager.scene);this.weather=new WeatherEffects(this.manager.scene);await stage(3,'Preparing storm and forecast geometry');this.storm=new TyphoonSystem(this.manager.scene);this.track=new TrackRenderer(this.manager.scene);this.region=new ConformalRegionRenderer(this.manager.scene);this.windRegion=new WindRadiusRenderer(this.manager.scene);this.camera=new CameraController(this.manager);this.timeline=new TimelineController();await stage(4,'Connecting scientific controls');this.ui=new UIController();this.ui.populate();await stage(5,'Compiling procedural materials');this.manager.renderer.compile(this.manager.scene,this.manager.camera);this.elapsed=0;this.intro=false;$('introSkip').style.display='none';this.frame();this.manager.start();await stage(6,'Ready');$('loading').style.display='none';window.typhoonLab={app:this,GeoProjection,DataAdapter};try{if(!sessionStorage.getItem('typhoonQuickStartSeen')){$('quickStart').showModal();sessionStorage.setItem('typhoonQuickStartSeen','1')}}catch{}}focus(){let pts=this.current.paths.filter(p=>['base','corrected'].includes(p.id)).flatMap(p=>p.points);let vec=pts.reduce((s,p)=>s.add(GeoProjection.v(p.lat,p.lon)),new THREE.Vector3()).normalize();return{lat:Math.asin(vec.y)*180/Math.PI,lon:Math.atan2(-vec.z,vec.x)*180/Math.PI}}load(i){
+class Application{async init(){await stage(0,'Loading forecast archive');const [cases,coast,probability]=await Promise.all([loadArchiveAsset('forecasts.json'),loadArchiveAsset('coastline.json'),loadArchiveAsset('probability-field-924bb7f11a80.json')]);this.probabilityLibrary=probability;this.cases=ForecastViews.rollingViews(DataAdapter.normalize(cases));this.cases.push(...DataAdapter.normalize(this.probabilityLibrary.rollingCycles??[]));attachProbabilityFields(this.cases,this.probabilityLibrary);await stage(1,'Building WebGL scene');this.manager=new SceneManager();await stage(2,'Generating ocean, land and atmosphere');this.earth=new EarthRenderer(this.manager.scene,coast);this.atmosphere=new AtmosphereRenderer(this.manager.scene);this.weather=new WeatherEffects(this.manager.scene);await stage(3,'Preparing storm and forecast geometry');this.storm=new TyphoonSystem(this.manager.scene);this.track=new TrackRenderer(this.manager.scene);this.region=new ConformalRegionRenderer(this.manager.scene);this.windRegion=new WindRadiusRenderer(this.manager.scene);this.camera=new CameraController(this.manager);this.timeline=new TimelineController();await stage(4,'Connecting scientific controls');this.ui=new UIController();this.ui.populate();await stage(5,'Compiling procedural materials');this.manager.renderer.compile(this.manager.scene,this.manager.camera);this.elapsed=0;this.intro=false;$('introSkip').style.display='none';this.frame();this.manager.start();await stage(6,'Ready');$('loading').style.display='none';window.typhoonLab={app:this,GeoProjection,DataAdapter};}focus(){let pts=this.current.paths.filter(p=>['base','corrected'].includes(p.id)).flatMap(p=>p.points);let vec=pts.reduce((s,p)=>s.add(GeoProjection.v(p.lat,p.lon)),new THREE.Vector3()).normalize();return{lat:Math.asin(vec.y)*180/Math.PI,lon:Math.atan2(-vec.z,vec.x)*180/Math.PI}}load(i){
  const initial=!this.currentSource;
- this.currentSource=this.cases[i];const raw=this.currentSource,picker=$('forecastWindow'),previous=initial&&raw.paperFigure?'48':picker.value||'all';
+ this.currentSource=this.cases[i];const raw=this.currentSource,picker=$('forecastWindow'),previous=initial&&(raw.paperFigure||raw.showcase)?'48':picker.value||'all';
  picker.replaceChildren();
  const max=Math.max(...raw.paths.flatMap(path=>path.points.map(p=>p.forecastLead)));
  picker.add(new Option(`Full archived forecast · ${max} h`,'all'));
@@ -2287,6 +2603,7 @@ class Application{async init(){await stage(0,'Loading forecast archive');const [
  picker.value=[...picker.options].some(o=>o.value===previous&&!o.disabled)?previous:'all';
  if(this.ui.view==='cycles'&&leads.includes(this.ui.cycleLead))picker.value=this.ui.cycleLead===max?'all':String(this.ui.cycleLead);
  $('forecastWindowControls').hidden=!!raw.replay||this.ui.view==='cycles';
+ $('otherWindows').hidden=$('forecastWindowControls').hidden;
  const presets=$('windowPresets');presets.replaceChildren();
  if(!raw.replay)for(const h of [24,48,72]){
   if(!leads.includes(h))continue;
@@ -2296,8 +2613,8 @@ class Application{async init(){await stage(0,'Loading forecast archive');const [
   button.onclick=()=>{picker.value=value;this.load(i)};
   presets.append(button);
  }
- if(!presets.children.length)$('otherWindows').open=true;
- this.current=ForecastViews.window(raw,picker.value);$('issueSelect').value=i;this.regionKey=null;this.readoutKey=null;this.timeline.set(this.current);this.ui.load(this.current);this.track.load(this.current,this.ui.colors);this.changed();this.frame()}frame(){this.camera.fit(this.current,this.ui.visible)}changed(metrics=true){
+ if(!presets.children.length&&!$('otherWindows').hidden){$('otherWindows').open=true;$('advancedSettings').open=true;}
+ this.current=ForecastViews.window(raw,picker.value);$('issueSelect').value=i;this.regionKey=null;this.readoutKey=null;this.timeline.set(this.current);this.ui.load(this.current);this.track.load(this.current,this.ui.colors);this.ui.dashboard?.update(this.current,activePlaybackPoint(this.current,this.timeline.h),true);this.changed();this.frame()}frame(){this.camera.fit(this.current,this.ui.visible)}changed(metrics=true){
  this.track.update($('regions').checked&&isCone($('regionShape').value)?this.timeline.max:this.timeline.h,this.ui.visible);
  const active=activePlaybackPoint(this.current,this.timeline.h),h=active?.h;
  const overview=isCone($('regionShape').value);
@@ -2311,6 +2628,12 @@ class Application{async init(){await stage(0,'Loading forecast archive');const [
  const path=this.current.paths.find(p=>p.id==='corrected')||this.current.paths[0],ps=path.points;
  const selected=ps.filter(p=>p.h<=this.timeline.h+.001).at(-1),p=selected||(!this.current.replay?this.current.forecastOrigin:null)||ps[0];
  this.currentPosition=p;this.currentForecast=selected;
+ this.ui.dashboard?.update(this.current,selected);
+ this.track.guide(this.current,h,this.ui.visible,$('correctionLens').checked);
+ const displayedRegion=overview?this.region.cones?.find(cone=>cone.geometry):this.region.fields?.[0];
+ $('legendRegion').hidden=!$('regions').checked||!displayedRegion;
+ $('legendRegionText').textContent=overview?
+  percent(+$('level').value)+($('regionShape').value==='corridorCone'?' cross-track':' pointwise cone'):'Centre uncertainty';
  for(const button of $('caseNotesContent').querySelectorAll('[data-turn-lead]')){
   const active=p.h===+button.dataset.turnLead;button.classList.toggle('active',active);button.setAttribute('aria-pressed',String(active));
  }this.storm.setPosition(p);this.storm.group.scale.setScalar(.48);this.windRegion.load(p,p.windRadii,$('windRadii').checked);
