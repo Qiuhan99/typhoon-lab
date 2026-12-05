@@ -707,8 +707,10 @@ function fitPointFan(point,name){
 
 // Each lead is calibrated separately. The sweep is a cartographic union of
 // those local sets, with interpolated shapes between the issued forecast nodes.
-const coneModes={distributionCone:'Conditional HPD Cone',ellipse:'Historical Residual Cone',
+const coneModes={conditionalEllipse:'Conditional Elliptical Cone',distributionCone:'Conditional HPD Cone',
+ massHPDCone:'Probability-mass HPD Cone',ellipse:'Historical Storm-adaptive Cone',
  corridorCone:'Conformal Track Corridor',circle:'Circular Cone',adaptiveCone:'Historical Adaptive Cone'};
+const isConditionalCone=mode=>['conditionalEllipse','distributionCone','massHPDCone'].includes(mode);
 const coneLevels=[.5,.67,.8,.9,.95];
 const isCone=mode=>Object.hasOwn(coneModes,mode);
 const coneShapes=new WeakMap(),coneCache=new WeakMap();
@@ -839,7 +841,10 @@ function attachConditionalField(c,path,p,library){
  const cohort=data.calibration[key],dependency=data.dependency[key];
  if(!node||!cohort||!dependency||dependency.last>=issue||Date.parse(c.issue)!==issue||
     Date.parse(p.time)!==issue+lead*3600000||p.lat!==node.point[0]||p.lon!==node.point[1])return;
+ const geometry=data.geometry;
+ const shape=geometry?.nodes[[c.stormId,issue,path.id,lead].join('|')];
  Object.defineProperty(p,'conditionalDistribution',{value:{node,cohort,dependency,study:data.comparison,
+  geometry,shape,library,model:path.id,storm:c.stormId,
   rows:cohort.rows.filter(([time])=>time<issue),regions:new Map()},configurable:true});
 }
 
@@ -861,18 +866,23 @@ function measureConditionalRegion(surface,gap){
   axes:[Math.max(Math.abs(atLo),Math.abs(atHi)),Math.max(Math.abs(ctLo),Math.abs(ctHi))]};
 }
 
-function conditionalRegion(point,level,preset=null,raw=false){
+function conditionalRegion(point,level,preset=null,raw=false,byMass=false){
  const info=point?.conditionalDistribution;
  if(!info)return {n:0,reason:'no matching native TabPFN distribution'};
- const name=[level,preset,raw].join('|');
+ const name=[level,preset,raw,byMass].join('|');
  if(info.regions.has(name))return info.regions.get(name);
- const radius=info.cohort.radii[preset]??null,rows=info.rows,n=rows.length,k=Math.ceil((n+1)*level);
+ const radius=info.cohort.radii[preset]??null;
+ const rows=byMass?(info.geometry?.pooled[info.model+':'+point.forecastLead]??[])
+  .filter(row=>row[2]<Date.parse(point.issuedAt)).map(row=>[row[2],row[6],Math.hypot(row[3],row[4])]):info.rows;
+ const n=rows.length,k=Math.ceil((n+1)*level);
  const finite=rows.filter(row=>radius==null||row[2]<=radius).map(row=>row[1]).sort((a,b)=>a-b);
- const q=raw?info.node.raw[coneLevels.indexOf(level)]:finite[k-1],bearing=info.node.bearing;
- const source='Native TabPFN conditional KDE · '+(raw?'predictive mass':'disjoint historical HPD scores');
- const summary={source,method:raw?'Native HPD':'Conditional HPD conformal',n:raw?0:n,finite:finite.length,q,radius,raw,
+ const rank=raw?level:finite[k-1],bearing=info.node.bearing;
+ const q=byMass?massScoreThreshold(info,rank):raw?info.node.raw[coneLevels.indexOf(level)]:rank;
+ const source='Native TabPFN conditional KDE · '+(raw?'predictive mass':byMass?'historical HPD mass ranks':'disjoint historical HPD scores');
+ const summary={source,method:raw?'Native HPD':'Conditional HPD conformal',n:raw?0:n,finite:finite.length,q,
+  calibrationScore:rank,radius,raw,
   last:n?new Date(rows.at(-1)[0]).toISOString():null,fitN:info.dependency.n};
- if(q==null)return {...summary,reason:k>n?'too few earlier errors':'radius limit'};
+ if(q==null)return {...summary,reason:k>n?'too few earlier errors':rank==null?'radius limit':'HPD mass extends beyond cached support'};
  const surface=conditionalField(info);
  const gapAt=(x,y)=>Math.max(surface.score(x,y)-q,radius==null?-Infinity:(Math.hypot(x,y)-radius)/radius);
  const geometry=measureConditionalRegion(surface,gapAt);
@@ -880,6 +890,152 @@ function conditionalRegion(point,level,preset=null,raw=false){
  const result=geometry.area>0?{...summary,...geometry,point,bearing,gapAt,level,
   covered:offset?gapAt(offset[0],offset[1])<=0:null}:{...summary,reason:'empty HPD region'};
  info.regions.set(name,result);
+ return result;
+}
+
+function massScoreThreshold(info,rank){
+ const levels=info.geometry?.massLevels,values=info.shape?.massScores;
+ if(rank==null||!levels||!values||rank>levels.at(-1))return null;
+ const i=levels.findIndex(p=>p>=rank);
+ const q=i===0?values[0]:values[i-1]+(values[i]-values[i-1])*(rank-levels[i-1])/(levels[i]-levels[i-1]);
+ return q<info.shape.edge?q:null;
+}
+
+const ellipsePolicies={
+ native:{weight:1,adaptive:false,local:false},
+ localNative:{weight:1,adaptive:true,local:true},
+ localBlend:{weight:.5,adaptive:true,local:true},
+ localPrior:{weight:.25,adaptive:true,local:true},
+ guard70:{weight:1,adaptive:true,local:true,confidence:.70},
+ guard80:{weight:1,adaptive:true,local:true,confidence:.80},
+ guard90:{weight:1,adaptive:true,local:true,confidence:.90},
+ blendGuard80:{weight:.5,adaptive:true,local:true,confidence:.80}
+};
+const conditionalScoreCache=new WeakMap(),conditionalHistoryCache=new WeakMap();
+const conditionalShrink=12;
+
+function conditionalEllipseShape(covariance,reference,factors,policy){
+ const [va,ac,vc]=covariance,s=Math.sqrt(va),t=Math.sqrt(vc);
+ const anisotropy=(s/t)**policy.weight*(reference.along/reference.cross)**(1-policy.weight);
+ const scale=Math.sqrt(s*t),lambda=policy.adaptive&&factors?.factors?factors.n/(factors.n+conditionalShrink):0;
+ const [u,v]=factors?.factors??[1,1];
+ const along=scale*Math.sqrt(anisotropy)*(1-lambda+lambda*u);
+ const cross=scale/Math.sqrt(anisotropy)*(1-lambda+lambda*v);
+ const rho=ac/(s*t)*policy.weight;
+ const score=(x,y)=>Math.hypot(x/along,(y/cross-rho*x/along)/Math.sqrt(1-rho*rho));
+ const a=along**2,b=rho*along*cross,c=cross**2;
+ return {along,cross,score,radial:angle=>1/score(Math.cos(angle),Math.sin(angle)),
+  max:Math.sqrt((a+c+Math.hypot(a-c,2*b))/2),crossWidth:2*cross};
+}
+
+function conditionalReference(library,model,lead){
+ const key=model+':'+lead;
+ return coneLocalShape({field:library.groups[key],motion:library.motion[key]},'legacyEllipse');
+}
+
+function conditionalHistoricalScores(library,model,lead,method){
+ const geometry=library.conditional.geometry,policy=ellipsePolicies[method];
+ const scoreCache=conditionalScoreCache.get(geometry)??new Map();
+ conditionalScoreCache.set(geometry,scoreCache);
+ const key=model+':'+lead+':'+method;
+ if(scoreCache.has(key))return scoreCache.get(key);
+ let histories=conditionalHistoryCache.get(geometry);
+ if(!histories){
+  histories=new Map();
+  for(const [stratum,rows] of Object.entries(geometry.pooled)){
+   const [id,h]=stratum.split(':');
+   for(const [sid,issue,time,at,ct] of rows){
+    const stream=sid+'|'+id,history=histories.get(stream)??[];
+    history.push({issue,time,valid:time,lead:+h,offset:[at,ct]});histories.set(stream,history);
+   }
+  }
+  conditionalHistoryCache.set(geometry,histories);
+ }
+ const reference=conditionalReference(library,model,lead);
+ const scored=(geometry.pooled[model+':'+lead]??[]).map(([sid,issue,time,a,b,cov])=>{
+  const factors=recentAxisFactors(histories.get(sid+'|'+model),issue,Math.min(24,lead),library,model);
+  const shape=conditionalEllipseShape(cov,reference,factors,policy);
+  const score=shape.score(a,b);
+  return {sid,issue,time,score,reach:score*shape.max,shape};
+ });
+ scoreCache.set(key,scored);
+ return scored;
+}
+
+function conditionalEllipseThreshold(global,local,level,radius,policy){
+ const finite=rows=>rows.filter(r=>radius==null||r.reach<=radius).map(r=>r.score).sort((a,b)=>a-b);
+ const index=(rows,level)=>conditionalOrderIndex(rows.length,level,policy.confidence);
+ const supports=level=>policy.local&&local.length>=6&&index(local,level)<local.length;
+ const useLocal=supports(level),used=useLocal?local:global,values=finite(used);
+ const nominal=Math.ceil((used.length+1)*level)-1;
+ const requested=index(used,level);
+ let q=values[nominal>=used.length?nominal:Math.min(requested,used.length-1)];
+ if(q!=null&&!useLocal&&local.length&&policy.local){
+  const lower=coneLevels.findLast(p=>p<level&&supports(p));
+  if(lower!=null)q=Math.max(q,finite(local)[index(local,lower)]??0);
+ }
+ return {q,n:used.length,finite:values.length,usedLocal:useLocal?local.length:0,last:used.at(-1)?.time};
+}
+
+function conditionalOrderIndex(n,level,confidence){
+ const nominal=Math.ceil((n+1)*level)-1;
+ if(!confidence||nominal>=n)return nominal;
+ // Conservative order statistic for the coverage fraction under sampling
+ // variability. This never uses a rank below ordinary split conformal.
+ let mass=(1-level)**n,total=mass;
+ for(let j=0;j<n;j++){
+  if(j>=nominal&&total>=confidence)return j;
+  mass*=((n-j)/(j+1))*level/(1-level);
+  total+=mass;
+ }
+ return n;
+}
+
+function conditionalEllipseRegion(point,level,preset,raw,method){
+ const info=point?.conditionalDistribution;
+ if(!info?.shape)return {n:0,reason:'no matching conditional covariance'};
+ const geometry=info.geometry;
+ if(!ellipsePolicies[method])method=geometry.selection?.method??'localBlend';
+ const policy=ellipsePolicies[method],key=['ellipse',method,level,preset,raw].join('|');
+ if(info.regions.has(key))return info.regions.get(key);
+ const {library,model,storm}=info,lead=point.forecastLead,cutoff=Date.parse(point.issuedAt),p=point.probability;
+ const reference=conditionalReference(library,model,lead);
+ const shape=conditionalEllipseShape(info.shape.cov,reference,p?.shortAxisFactors,policy);
+ const radius=info.cohort.radii[preset]??null;
+ const global=conditionalHistoricalScores(library,model,lead,method)
+  .filter(row=>row.time<cutoff&&row.sid!==geometry.development);
+ const context=p?.stormConeContext,history=context?.history??[];
+ const local=(context?.local??[]).flatMap(row=>{
+  const stamp=[storm,row.issue,model,lead].join('|');
+  const covariance=geometry.nodes[stamp]?.cov??geometry.early[stamp];
+  if(!covariance)return [];
+  const own=conditionalEllipseShape(covariance,reference,
+   recentAxisFactors(history,row.issue,Math.min(24,lead),library,model),policy);
+  const score=own.score(...row.offset);
+  return [{time:row.time,score,reach:score*own.max}];
+ }).sort((a,b)=>a.time-b.time);
+ const rule=raw?{q:quantileSorted(conditionalSamples(point).map(off=>shape.score(...off)).sort((a,b)=>a-b),level),
+  n:0,finite:0,usedLocal:0}:conditionalEllipseThreshold(global,local,level,radius,policy);
+ const {n,finite,usedLocal,last}=rule,bearing=info.node.bearing;
+ const adjustments=geometry.selection?.method===method?geometry.selection.factors?.[model]:null;
+ const adjustment=adjustments?.[level]??1;
+ let q=rule.q;
+ if(!raw&&q!=null&&adjustments){
+  q*=adjustment;
+  // A higher coverage region contains lower calibrated regions at this node.
+  for(const lower of coneLevels.filter(target=>target<level)){
+   const prior=conditionalEllipseThreshold(global,local,lower,radius,policy).q;
+   if(prior!=null)q=Math.max(q,prior*(adjustments[lower]??1));
+  }
+ }
+ const source=raw?'Conditional sample scatter · predictive mass':
+  'Conditional scatter · '+(usedLocal?'earlier same-storm OOS scores':'independent cross-storm OOS scores');
+ const metadata={source,n,finite,radius,raw,usedLocal,usedGlobal:n-usedLocal,localN:local.length,globalN:global.length,
+  adjustment:raw?null:adjustment,
+  fitN:info.dependency.n,last:last?new Date(last).toISOString():null};
+ const result=q==null||radius!=null&&q*shape.max>radius?{...metadata,reason:n&&Math.ceil((n+1)*level)>n?'too few earlier errors':'radius limit'}:
+  {...scaledConeRegion(point,bearing,shape,q,n,finite,radius,false),...metadata,scale:[shape.along,shape.cross]};
+ info.regions.set(key,result);
  return result;
 }
 
@@ -965,6 +1121,8 @@ function coneLocalShape(info,mode){
 
 function coneLocalRegion(point,mode,level,preset,strategy='existing',raw=false,shrink=6){
  if(mode==='distributionCone')return conditionalRegion(point,level,preset,raw);
+ if(mode==='massHPDCone')return conditionalRegion(point,level,preset,raw,true);
+ if(mode==='conditionalEllipse')return conditionalEllipseRegion(point,level,preset,raw,strategy);
  const archived=point?.calibratedCone;
  if(archived){
   const radius=archived.radii[preset??'unbounded'],values=raw?archived.raw?.[mode]:archived.quantiles[mode]?.[preset??'unbounded'];
@@ -1202,16 +1360,18 @@ function corridorPatches(nodes,projection){
  return patches;
 }
 
-function meshForecastCone(cone,origin){
+function meshForecastCone(cone,origin,{areaOnly=false,nodesOnly=false,resolution=230}={}){
  const available=cone?.regions.filter(hasConeRegion)??[];
  if(!available.length)return null;
- coneMeshCache.delete(cone);
- coneMeshCache.set(cone,true);
- if(coneMeshCache.size>10){
-  const oldest=coneMeshCache.keys().next().value;
-  coneMeshCache.delete(oldest);oldest.geometry=null;
+ if(!areaOnly){
+  coneMeshCache.delete(cone);
+  coneMeshCache.set(cone,true);
+  if(coneMeshCache.size>10){
+   const oldest=coneMeshCache.keys().next().value;
+   coneMeshCache.delete(oldest);oldest.geometry=null;
+  }
+  if(cone.geometry)return cone.geometry;
  }
- if(cone.geometry)return cone.geometry;
  const groups=[];
  for(const region of available){
   if(groups.at(-1)?.at(-1).point.forecastLead+6===region.point.forecastLead)groups.at(-1).push(region);
@@ -1219,13 +1379,13 @@ function meshForecastCone(cone,origin){
  }
  const projection=coneProjection([...available.map(r=>r.point),...(origin?[origin]:[])]);
  const slices=groups.flatMap(group=>{
-  const nodes=interpolatedConeNodes(group,group[0].point.forecastLead===6?origin:null);
+  const nodes=nodesOnly?group:interpolatedConeNodes(group,group[0].point.forecastLead===6?origin:null);
   return group[0].corridor?corridorPatches(nodes,projection):coneSlices(nodes,projection);
  });
  if(!slices.length)return null;
  const loX=Math.min(...slices.map(s=>s.bounds[0])),loY=Math.min(...slices.map(s=>s.bounds[2]));
  const hiX=Math.max(...slices.map(s=>s.bounds[1])),hiY=Math.max(...slices.map(s=>s.bounds[3]));
- const step=Math.max(1,Math.max(hiX-loX,hiY-loY)/230);
+ const step=Math.max(1,Math.max(hiX-loX,hiY-loY)/resolution);
  const x0=loX-2*step,y0=loY-2*step;
  const cols=Math.ceil((hiX-x0)/step)+3,rows=Math.ceil((hiY-y0)/step)+3;
  const field=new Float32Array(cols*rows).fill(step*2);
@@ -1246,7 +1406,7 @@ function meshForecastCone(cone,origin){
  const globe=(p,height)=>projection.toGlobe(p[0],p[1],height);
  const triangle=(a,b,c)=>{
   area+=Math.abs((b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]))/2;
-  fill.push(...globe(a,1.0042).toArray(),...globe(b,1.0042).toArray(),...globe(c,1.0042).toArray());
+  if(!areaOnly)fill.push(...globe(a,1.0042).toArray(),...globe(b,1.0042).toArray(),...globe(c,1.0042).toArray());
  };
  const clip=vertices=>{
   const polygon=[],edge=[];
@@ -1258,7 +1418,7 @@ function meshForecastCone(cone,origin){
    edge.push(p);polygon.push(p);
   }
   for(let k=1;k<polygon.length-1;k++)triangle(polygon[0],polygon[k],polygon[k+1]);
-  if(edge.length===2){
+  if(!areaOnly&&edge.length===2){
    const a=globe(edge[0],1.0048),b=globe(edge[1],1.0048);
    outline.push(...a.toArray(),...b.toArray());
    bounds.push(a.normalize());
@@ -1270,6 +1430,7 @@ function meshForecastCone(cone,origin){
   const x=x0+i*step,y=y0+j*step,a=[x,y,v[0]],b=[x+step,y,v[1]],c=[x+step,y+step,v[2]],d=[x,y+step,v[3]];
   clip([a,b,c]);clip([a,c,d]);
  }
+ if(areaOnly)return {area};
  return cone.geometry={fill:new Float32Array(fill),outline:new Float32Array(outline),area,bounds:bounds.filter((_,i)=>i%8===0)};
 }
 
@@ -1459,7 +1620,7 @@ function commonModelStats(c,level,preset,strategy='existing'){
 
 function coneStudyChart(c,selected){
  const study=paperShowcase.adaptiveValidation;
- const conditional=$('regionShape').value==='distributionCone';
+ const mode=$('regionShape').value,conditional=isConditionalCone(mode);
  const strategy=$('coneStrategy').value||study?.strategy;
  const id=selected==='both'?'corrected':selected;
  const h=c.windowLead??Math.max(...c.paths.flatMap(path=>path.points.map(p=>p.forecastLead)));
@@ -1467,9 +1628,9 @@ function coneStudyChart(c,selected){
  const conditionalStudy=model?.points.find(p=>p.conditionalDistribution)?.conditionalDistribution.study?.byStorm[c.storm]?.[id]?.[h];
  const groups=c.mode==='paper'&&!c.replay?
   c.storm==='CHAMPI'?study?.metrics:study?.byStorm?.[c.storm]:null;
- const metrics=conditional?conditionalStudy?.map(row=>({level:row.level,...row.native,raw:row.historical})):
+ const metrics=conditional?conditionalStudy:
   groups?.[id]?.[h]?.[strategy];
- if(!metrics||!['distributionCone','ellipse'].includes($('regionShape').value)||$('boundedCone').checked)
+ if(!metrics||!conditional&&mode!=='ellipse'||$('boundedCone').checked)
   return '<p class="mini muted">Select an unbounded Base or R-ICL cone and a 24, 48 or 72 h paper window.</p>';
  const heldOut=c.storm==='CHAMPI'||study.testStorms.includes(c.storm);
  const evaluation=conditional?c.storm+' · matched archived issues, leads and verifying fixes':
@@ -1477,13 +1638,16 @@ function coneStudyChart(c,selected){
   c.storm+' development storms · earlier-issued forecasts';
  const row=metrics.find(row=>row.level===(+$('level').value||.67));
  const trade=$('coneChart').value==='area',x0=35,y0=117,w=247,height=91;
- const entries=metrics.flatMap(row=>[row,row.raw]).filter(row=>row.coverage!=null);
+ const styles=mode==='massHPDCone'?[['mass','Mass HPD','#54daee'],['native_matched_to_mass','Density HPD','#9bb3eb']]:
+  conditional?[['ellipse','Conditional ellipse','#54daee'],['native','Density HPD','#9bb3eb'],['historical','Historical ellipse','#e4a971']]:
+  [[null,'Conformalized','#54daee'],['raw','Raw model','#e4a971']];
+ const entries=metrics.flatMap(row=>styles.map(([key])=>key?row[key]:row)).filter(row=>row?.coverage!=null);
  const ceiling=trade?Math.max(1,...entries.map(row=>row.area))/0.94:1;
  const x=value=>x0+w*value,y=value=>y0-height*value/ceiling;
- const series=(raw,color)=>{
+ const series=(key,color)=>{
   const pts=metrics.flatMap(row=>{
-   const r=raw?row.raw:row;
-   return r.coverage==null?[]:[[row.level,r]];
+   const r=key?row[key]:row;
+   return r?.coverage==null?[]:[[row.level,r]];
   });
   return '<polyline fill="none" stroke="'+color+'" stroke-width="1.6" points="'+pts.map(([level,r])=>
    [x(trade?r.coverage:level),y(trade?r.area:r.coverage)].join(',')).join(' ')+'"/>'+
@@ -1494,17 +1658,21 @@ function coneStudyChart(c,selected){
  const ticks=[0,.25,.5,.75,1].map(t=>'<line x1="'+x(t)+'" x2="'+x(t)+'" y1="26" y2="117" stroke="#335162"/>'+
   '<text x="'+x(t)+'" y="130" text-anchor="middle">'+Math.round(t*100)+'%</text>').join('');
  const line=trade?'':'<path d="M35 117L282 26" fill="none" stroke="#577483" stroke-dasharray="3 4"/>';
- const labels=conditional?['Conditional HPD','Historical residual']:['Conformalized','Raw model'];
- const paired=conditional&&row?.n?'<table aria-label="Matched out-of-sample cone comparison"><thead><tr><th>Method</th>'+
-  '<th>Coverage</th><th>Area km²</th><th>Width km</th></tr></thead><tbody>'+
-  [row,row.raw].map((m,i)=>'<tr><th scope="row">'+labels[i]+'</th><td>'+(100*m.coverage).toFixed(1)+'%</td>'+
-   '<td>'+Math.round(m.area).toLocaleString('en-US')+'</td><td>'+Math.round(m.width).toLocaleString('en-US')+'</td></tr>').join('')+
-  '</tbody></table><p class="mini muted">Matched archived positions N='+row.n+' · '+percent(row.level)+' nominal pointwise target.</p>':'';
+ const number=value=>value==null?'—':Math.round(value).toLocaleString('en-US');
+ const paired=conditional&&row?'<table aria-label="Matched out-of-sample cone comparison"><thead><tr><th>Method</th>'+
+  '<th>Coverage</th><th>Local area km²</th><th>Width km</th></tr></thead><tbody>'+
+  styles.map(([key,label])=>{
+   const m=row[key];
+   return '<tr><th scope="row">'+label+'</th><td>'+(m?.coverage==null?'—':(100*m.coverage).toFixed(1)+'%')+'</td>'+
+    '<td>'+number(m?.area)+'</td><td>'+number(m?.width)+'</td></tr>';
+  }).join('')+'</tbody></table><p class="mini muted">Matched positions N='+(row[styles[0][0]]?.n??0)+' · '+percent(row.level)+' nominal target.</p>'+
+  (row[styles[0][0]]?.totalArea!=null?'<p class="mini muted">Mean total cone area by method (km²): '+
+   styles.map(([key,label])=>label+' '+number(row[key].totalArea)).join(' · ')+'.</p>':''):'';
  return '<svg viewBox="0 0 302 148" role="img" aria-label="'+(trade?'Coverage–area trade-off':'Reliability diagram')+'"><g fill="#abc6d4" font-size="9">'+
   ticks+'<text x="36" y="14">'+(trade?'Mean area · up to '+Math.round(ceiling/1000).toLocaleString('en-US')+'k km²':'Empirical coverage')+'</text>'+
   '<text x="159" y="144" text-anchor="middle">'+(trade?'Empirical coverage':'Target level')+'</text></g>'+line+
-  series(true,'#e4a971')+series(false,'#54daee')+'</svg><p class="mini muted">'+evaluation+' · +6–'+h+
-  ' h · '+(id==='base'?'Base':'R-ICL')+' · <span style="color:#54daee">'+labels[0]+'</span> · <span style="color:#e4a971">'+labels[1]+'</span>.</p>'+
+  styles.map(([key,_,color])=>series(key,color)).join('')+'</svg><p class="mini muted">'+evaluation+' · +6–'+h+
+  ' h · '+(id==='base'?'Base':'R-ICL')+' · '+styles.map(([_,label,color])=>'<span style="color:'+color+'">'+label+'</span>').join(' · ')+'.</p>'+
   (paired|| (row?.n?'<p class="mini muted">'+percent(row.level)+' target · '+(100*row.coverage).toFixed(1)+'% observed · N='+row.n+'/'+row.targets+'.</p>':''));
 }
 
@@ -1972,18 +2140,28 @@ class ConformalRegionRenderer{
   const footprint={point,bearing,field,profile,id};
   this.fields.push(footprint);
   if(mode==='field')this.surface(footprint,color,opacity,field.peak);
-  if(region.gapAt){
-   const local=point.conditionalDistribution;
-   local.localGeometry??=new Map();
-   if(!local.localGeometry.has(region))local.localGeometry.set(region,{regions:[region]});
-   const geometry=meshForecastCone(local.localGeometry.get(region),null);
-   if(geometry){
-    const line=new THREE.LineSegments(new THREE.BufferGeometry().setAttribute('position',new THREE.BufferAttribute(geometry.outline,3)),
-     new THREE.LineBasicMaterial({color,transparent:true,opacity:.9,depthWrite:false}));
-    line.renderOrder=6;this.group.add(line);
-   }
-  }
+  if(region.gapAt)this.localRegionOutline(region,color,.9);
   if($('showSamples').checked)this.samples({...footprint,field:{...field,samples:conditionalSamples(point)}},color,false);
+ }
+ localRegionOutline(region,color,opacity){
+  const material=new THREE.LineBasicMaterial({color,opacity,transparent:true,depthWrite:false});
+  let line;
+  if(region.gapAt){
+   const info=region.point.conditionalDistribution;
+   info.localGeometry??=new Map();
+   if(!info.localGeometry.has(region))info.localGeometry.set(region,{regions:[region]});
+   const mesh=meshForecastCone(info.localGeometry.get(region),null);
+   if(!mesh){material.dispose();return}
+   const buffer=new THREE.BufferGeometry().setAttribute('position',new THREE.BufferAttribute(mesh.outline,3));
+   line=new THREE.LineSegments(buffer,material);
+  }else{
+   const points=Array.from({length:97},(_,i)=>{
+    const a=i*TAU/96,r=region.radial(a);
+    return this.position(region.point,region.bearing,r*Math.cos(a),r*Math.sin(a),1.0055);
+   });
+   line=new THREE.Line(new THREE.BufferGeometry().setFromPoints(points),material);
+  }
+  line.renderOrder=6;this.group.add(line);
  }
  loadCones(c,mode,level,model){
   const preset=$('boundedCone').checked?$('maximumRadius').value:null;
@@ -2023,15 +2201,8 @@ class ConformalRegionRenderer{
     label.textContent=percent(layer);$('fieldLabels').append(label);
     this.labels.push({node:label,points:geometry.bounds,level:layer});
    }
-   if(layer===level&&mode==='ellipse'&&$('localEllipses').checked)for(const region of data.regions.filter(r=>r.radial)){
-    const points=Array.from({length:97},(_,i)=>{
-     const a=i*TAU/96,r=region.radial(a);
-     return this.position(region.point,region.bearing,r*Math.cos(a),r*Math.sin(a),1.0055);
-    });
-    const line=new THREE.Line(new THREE.BufferGeometry().setFromPoints(points),
-     new THREE.LineBasicMaterial({color,opacity:.57,transparent:true,depthWrite:false}));
-    line.renderOrder=6;this.group.add(line);
-   }
+   if(layer===level&&mode!=='corridorCone'&&$('localEllipses').checked)
+    for(const region of data.regions.filter(hasConeRegion))this.localRegionOutline(region,color,.57);
   }
   const last=primary?.data.points.at(-1);
   const labelInterval=last?.forecastLead>48?24:12;
@@ -2532,17 +2703,17 @@ class UIController{constructor(){
   $('regionLevelRows').querySelector('button[aria-pressed="true"]')?.focus({preventScroll:true});
  };
  $('regionShape').onchange=()=>this.changeUncertainty();
- this.coneMode='distributionCone';
+ this.coneMode='conditionalEllipse';
  $('coneStrategy').value=paperShowcase.adaptiveValidation?.strategy??'hybrid';
  for(const id of ['coneStrategy','coneOverlay','coneSource'])$(id).onchange=()=>app.changed(false);
  $('coneChart').onchange=()=>$('coneChartPlot').innerHTML=coneStudyChart(app.current,$('regionModel').value);
  $('regionModel').oninput=()=>{
   const model=$('regionModel').value;
   for(const arm of model==='both'?['base','corrected']:[model])this.visible.add(arm);
-  if($('regionShape').value==='distributionCone'&&!['base','corrected','both'].includes(model))this.changeUncertainty('ellipse');
+  if(isConditionalCone($('regionShape').value)&&!['base','corrected','both'].includes(model))this.changeUncertainty('ellipse');
   else{app.changed(false);if(isCone($('regionShape').value))app.frame()}
  };
- $('returnToCone').onclick=()=>this.changeUncertainty(this.coneMode||'distributionCone');
+ $('returnToCone').onclick=()=>this.changeUncertainty(this.coneMode||'conditionalEllipse');
  $('boundedCone').oninput=()=>{app.changed(false);app.frame()};
  for(const id of ['maximumRadius','level'])$(id).oninput=()=>{
   if(id==='level')this.uncertaintyLevelsByView[isCone($('regionShape').value)?'cone':'local']=$('level').value;
@@ -2649,7 +2820,7 @@ selectCone(id,h){
  $('regionModel').value=id;
  this.overviewModel=null;
  const path=app.current.paths.find(path=>path.id===id);
- this.changeUncertainty(path?.points.some(p=>p.conditionalDistribution)?'distributionCone':'ellipse');
+ this.changeUncertainty(path?.points.some(p=>p.conditionalDistribution?.shape)?'conditionalEllipse':'ellipse');
 }
 syncNavigation(c){
  this.setDesk(this.desk||'forecast');
@@ -2874,10 +3045,12 @@ inspectForecastNode(point,id){
 }
 loadUncertainty(c){
  const hasConditional=c.paths.some(path=>path.points.some(p=>p.conditionalDistribution));
- const conditionalOption=[...$('regionShape').options].find(o=>o.value==='distributionCone');
- if(conditionalOption)conditionalOption.disabled=!hasConditional;
- if($('regionShape').value==='distributionCone'&&!hasConditional)$('regionShape').value='ellipse';
- else if(hasConditional&&this.coneMode==='distributionCone'&&this.currentConeAvailability===false)$('regionShape').value='distributionCone';
+ const hasShape=c.paths.some(path=>path.points.some(p=>p.conditionalDistribution?.shape));
+ for(const option of $('regionShape').options)if(isConditionalCone(option.value))
+  option.disabled=option.value==='distributionCone'?!hasConditional:!hasShape;
+ if(isConditionalCone($('regionShape').value)&&!hasConditional)$('regionShape').value='ellipse';
+ else if(!hasShape&&['conditionalEllipse','massHPDCone'].includes($('regionShape').value))$('regionShape').value='distributionCone';
+ else if(hasConditional&&isConditionalCone(this.coneMode)&&this.currentConeAvailability===false)$('regionShape').value=this.coneMode;
  this.currentConeAvailability=hasConditional;
  const available=hasConditional||c.paths.some(path=>path.points.some(p=>p.probability||p.calibratedCone));
  const overview=isCone($('regionShape').value);
@@ -2931,14 +3104,14 @@ uncertaintyReadout(c,h){
  $('coneRadiusControl').hidden=!overview&&!conditionalLocal;
  $('maximumRadiusControl').hidden=(overview||conditionalLocal)&&!$('boundedCone').checked;
  $('sampleToggle').hidden=overview;
- $('localEllipseControl').hidden=mode!=='ellipse';
+ $('localEllipseControl').hidden=!overview||mode==='corridorCone';
  $('returnToCone').hidden=overview;
  const raw=$('coneSource').value==='raw';
  $('coneLevelLabel').textContent=(overview||conditionalLocal)&&raw?
-  (mode==='distributionCone'||conditionalLocal?'Predictive mass':'Fitted quantile'):'Coverage';
+  (isConditionalCone(mode)||conditionalLocal?'Predictive mass':'Fitted quantile'):'Coverage';
  for(const id of ['coneOverlayControl','coneStudy'])$(id).hidden=!overview;
  $('coneSourceControl').hidden=!overview&&!conditionalLocal;
- $('coneStrategyControl').hidden=!overview||mode==='distributionCone'||c.mode!=='paper'||c.replay||!['base','corrected','both'].includes($('regionModel').value);
+ $('coneStrategyControl').hidden=!overview||isConditionalCone(mode)||c.mode!=='paper'||c.replay||!['base','corrected','both'].includes($('regionModel').value);
  $('focusField').textContent=overview?'Focus cone':'Focus field';
  if(!$('regions').checked){target.textContent='Uncertainty hidden.';return}
  if(overview){this.coneReadout(c,target,level,h);return}
@@ -3013,8 +3186,9 @@ uncertaintyReadout(c,h){
 }
 coneReadout(c,target,level,h){
  const corridor=$('regionShape').value==='corridorCone',raw=$('coneSource').value==='raw';
- const native=$('regionShape').value==='distributionCone';
- $('regionNote').textContent=native?'The conditional cone connects local highest predictive density regions at the six-hour leads. Each conformal rank is computed from earlier OOS cases with their own conditional forecasts. Coverage is pointwise.':
+ const mode=$('regionShape').value,native=isConditionalCone(mode),ellipse=mode==='conditionalEllipse';
+ $('regionNote').textContent=ellipse?'The cone connects six-hour ellipses centred on the issued points. Robust covariance comes from the cached joint forecast distribution and earlier storm errors inform the scales. Mahalanobis scores are recalibrated at each lead.':
+  native?'The conditional cone connects local highest predictive density regions at the six-hour leads. Each conformal rank is computed from earlier OOS cases with their own conditional forecasts. Coverage is pointwise.':
   raw?'Raw regions use quantiles of fitting residual scores. Empirical verification is shown separately.':corridor?
   'The corridor uses calibrated cross-track intervals at each valid time. It shows lateral displacement from the issued track. Along-track position and speed errors are outside this coverage definition.':
   'Each six-hour region uses earlier errors. Ellipse scales adapt to forecast motion and available recent errors when supported by training. The cone covers the cyclone center at individual valid times. Wind and rain hazards may extend beyond it.';
@@ -3042,7 +3216,10 @@ coneReadout(c,target,level,h){
    [raw?(native?'Predictive mass target':'Fitted score quantile'):'Nominal pointwise target',percent(level)],
    ['Calibration N · selected lead',forecast?.raw?'—':forecast?.n??'—'],
    ...(native?[
-    ['Dependence fit N',forecast?.fitN??'—'],['Local predictive mass',forecast?.mass!=null?formatProbabilityMass(forecast.mass):'—'],
+    ['Dependence fit N',forecast?.fitN??'—'],
+    ...(ellipse?[['Applied scores · same storm / cross-storm',forecast?.usedLocal!=null?forecast.usedLocal+' / '+forecast.usedGlobal:'—'],
+     ['Development scale guard',forecast?.adjustment!=null?forecast.adjustment.toFixed(2)+'×':'—']]:
+     [['Local predictive mass',forecast?.mass!=null?formatProbabilityMass(forecast.mass):'—']]),
     ['Selected lead cross-track width',km(forecast?.width)]
    ]:[
     ['Available scores · same storm / cross-storm',forecast?.globalN!=null?forecast.localN+' / '+forecast.globalN:'—'],
@@ -3219,7 +3396,7 @@ hit(e,click){this.mouse.set(e.clientX/innerWidth*2-1,-e.clientY/innerHeight*2+1)
  }
  app.region.updateLabels(camera,occupied,{left,right,top,bottom},overlap);
  for(let {el,v} of this.labels){let front=v.dot(camera.position.clone().sub(v))>0,p=v.clone().project(camera);el.style.display=front&&p.z<1?'block':'none';el.style.left=((p.x+1)*innerWidth/2)+'px';el.style.top=((-p.y+1)*innerHeight/2)+'px'}}destroy(){this.labels.forEach(l=>l.el.remove())}}
-class Application{async init(){await stage(0,'Loading forecast archive');const [cases,coast,probability]=await Promise.all([loadArchiveAsset('forecasts.json'),loadArchiveAsset('coastline.json'),loadArchiveAsset('probability-field-daa3d1835a6a.json')]);this.probabilityLibrary=probability;this.cases=DataAdapter.normalize(cases).filter(c=>!c.replay);addPaperComparators(this.cases);attachProbabilityFields(this.cases,this.probabilityLibrary);await stage(1,'Building WebGL scene');this.manager=new SceneManager();await stage(2,'Generating ocean, land and atmosphere');this.earth=new EarthRenderer(this.manager.scene,coast);this.atmosphere=new AtmosphereRenderer(this.manager.scene);this.weather=new WeatherEffects(this.manager.scene);await stage(3,'Preparing storm and forecast geometry');this.storm=new TyphoonSystem(this.manager.scene);this.track=new TrackRenderer(this.manager.scene);this.region=new ConformalRegionRenderer(this.manager.scene);this.windRegion=new WindRadiusRenderer(this.manager.scene);this.camera=new CameraController(this.manager);this.timeline=new TimelineController();await stage(4,'Connecting scientific controls');this.ui=new UIController();this.ui.populate();await stage(5,'Compiling procedural materials');this.manager.renderer.compile(this.manager.scene,this.manager.camera);this.elapsed=0;this.intro=false;$('introSkip').style.display='none';this.frame();this.manager.start();await stage(6,'Ready');$('loading').style.display='none';window.typhoonLab={app:this,GeoProjection,DataAdapter};}focus(){let pts=this.current.paths.filter(p=>['base','corrected'].includes(p.id)).flatMap(p=>p.points);let vec=pts.reduce((s,p)=>s.add(GeoProjection.v(p.lat,p.lon)),new THREE.Vector3()).normalize();return{lat:Math.asin(vec.y)*180/Math.PI,lon:Math.atan2(-vec.z,vec.x)*180/Math.PI}}load(i){
+class Application{async init(){await stage(0,'Loading forecast archive');const [cases,coast,probability]=await Promise.all([loadArchiveAsset('forecasts.json'),loadArchiveAsset('coastline.json'),loadArchiveAsset('probability-field-4742398326cc.json')]);this.probabilityLibrary=probability;this.cases=DataAdapter.normalize(cases).filter(c=>!c.replay);addPaperComparators(this.cases);attachProbabilityFields(this.cases,this.probabilityLibrary);await stage(1,'Building WebGL scene');this.manager=new SceneManager();await stage(2,'Generating ocean, land and atmosphere');this.earth=new EarthRenderer(this.manager.scene,coast);this.atmosphere=new AtmosphereRenderer(this.manager.scene);this.weather=new WeatherEffects(this.manager.scene);await stage(3,'Preparing storm and forecast geometry');this.storm=new TyphoonSystem(this.manager.scene);this.track=new TrackRenderer(this.manager.scene);this.region=new ConformalRegionRenderer(this.manager.scene);this.windRegion=new WindRadiusRenderer(this.manager.scene);this.camera=new CameraController(this.manager);this.timeline=new TimelineController();await stage(4,'Connecting scientific controls');this.ui=new UIController();this.ui.populate();await stage(5,'Compiling procedural materials');this.manager.renderer.compile(this.manager.scene,this.manager.camera);this.elapsed=0;this.intro=false;$('introSkip').style.display='none';this.frame();this.manager.start();await stage(6,'Ready');$('loading').style.display='none';window.typhoonLab={app:this,GeoProjection,DataAdapter};}focus(){let pts=this.current.paths.filter(p=>['base','corrected'].includes(p.id)).flatMap(p=>p.points);let vec=pts.reduce((s,p)=>s.add(GeoProjection.v(p.lat,p.lon)),new THREE.Vector3()).normalize();return{lat:Math.asin(vec.y)*180/Math.PI,lon:Math.atan2(-vec.z,vec.x)*180/Math.PI}}load(i){
  const initial=!this.currentSource;
  this.currentSource=this.cases[i];const raw=this.currentSource,picker=$('forecastWindow'),previous=initial&&raw.showcase?'48':picker.value||'all';
  picker.replaceChildren();
