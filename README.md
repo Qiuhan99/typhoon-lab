@@ -5,7 +5,7 @@ An interactive research archive for CHAMPI, SHANSHAN, YAGI, and KONG-REY. It dis
 ## Quick Start
 
 1. Choose a **Cyclone** and a 24, 48 or 72-hour window. The map and its timeline use one forecast issue at a time. CHAMPI opens on the paper case issued 21 October 2026 at 12 UTC.
-2. Open **Uncertainty** for the Conditional Elliptical Cone. Choose 67% or 90% pointwise coverage and see the score cohort and sample size at the selected node. Click a forecast dot to inspect local uncertainty. Procedural clouds are off by default.
+2. Open **Uncertainty** to show the Adaptive Conformal Cone, select a model and choose 50%, 67%, 80%, 90%, or 95% pointwise coverage. R-ICL at 67% is the default. The panel gives coverage for the issued track, cone area and the calibration sample size at the selected lead. Procedural clouds are off by default.
 3. Open **Model Insights** for same-issue model comparisons, or **Full Benchmark & Research Archive** for error by lead across archived issues. Inspecting a lead on the map opens the single-issue track.
 4. Open **New storm data** to import timed observed centres from [HKO](https://www.weather.gov.hk/wxinfo/currwx/tc_list.xml) or observation JSON. Run inference in the local research runtime and load the resulting fixed-origin package with **Import JSON**.
 
@@ -13,9 +13,9 @@ An interactive research archive for CHAMPI, SHANSHAN, YAGI, and KONG-REY. It dis
 
 The Base median and the archived R-ICL point forecast retain their paper coordinates. For the R-ICL distribution, the frozen second-stage TabPFN returns 203 conditional quantiles per coordinate. A lead-specific dependence model fitted on an earlier group of storms couples the marginals. Residual draws are added once to the Base median and mapped into along-track and cross-track coordinates.
 
-The default cone connects six-hour ellipses centred on the issued track. Their robust covariance comes from the cached conditional KDE and earlier storm errors inform the scales. Mahalanobis ranks use earlier same-storm scores when supported and independent storm scores otherwise. The calibration policy and upward safety factors use one separate development storm. The **Conditional HPD Cone**, **Probability-mass HPD Cone**, and **Historical Storm-adaptive Cone** remain selectable. Coverage refers to the cyclone centre at individual valid times.
+The Adaptive Conformal Cone connects intact six-hour ellipses along the issued track. The envelope takes a single union of the ellipses and interpolates between adjacent outlines in an equal-area projection. Their robust covariance comes from the cached conditional KDE and earlier storm errors inform the scales. Mahalanobis ranks use earlier same-storm scores when supported and independent storm scores otherwise. The calibration policy and upward safety factors use one separate development storm. The storm context uses mature errors through +48 h where available. Coverage refers to the cyclone centre at individual valid times.
 
-Open the verification chart for coverage, mean local region area and cross-track width on a matched sample. The [paired comparison CSV](conditional-cone-comparison.csv) covers four storms, individual leads and the 24, 48 and 72-hour windows. The [CHAMPI diagnostic](champi-cone-diagnosis.csv) compares raw and calibrated local widths with the total area before and after interpolation. Total areas are numerical spherical-projection unions.
+Full Benchmark links to evaluation and historical ablations. The [paired comparison CSV](conditional-cone-comparison.csv) covers four storms, individual leads and the 24, 48 and 72-hour windows. The [CHAMPI diagnostic](champi-cone-diagnosis.csv) compares raw and calibrated local widths with the total area before and after interpolation. Total areas are numerical spherical-projection unions.
 
 ## Source and preview
 

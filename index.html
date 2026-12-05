@@ -15,10 +15,6 @@
 #metrics .row{align-items:center;margin:0 0 4px}#metrics h3{margin:0}
 #regionLevelsAnalysis{margin-top:8px;border-top:1px solid var(--line)}
 #regionLevelsAnalysis summary{color:#c5dce8;padding:7px 0}
-#regionLevelRows button{padding:1px 6px;min-width:42px;font-size:11px}
-#regionLevelRows button[aria-pressed="true"]{border-color:var(--cyan);color:var(--cyan)}
-#regionLevelRows small{margin-left:5px;font-size:9px}
-#regionLevelRows td,#regionLevelRows th{padding:3px 5px}
 .region-unavailable{margin:7px 0;color:#aec3d1}
 .archiveDialog{position:fixed;inset:auto;margin:auto;top:20%;left:50%;transform:translateX(-50%);width:min(500px,90vw);max-height:70vh;overflow:auto;padding:22px;z-index:30;background:#0b1c2b;color:var(--ink)}.archiveDialog::backdrop{background:#030c1770}.archiveDialog h3{color:#8fd8c9;margin:4px 80px 12px 0}.archiveClose{float:right}.archiveInfo{margin:5px 0 0;padding:3px 8px;font-size:.9em}
 #caseNotes{margin:4px 0 8px;border-top:1px solid var(--line);font-size:11px}#caseNotes summary{padding:5px 0;color:#bbd3e0}#caseNotesContent{padding:3px 0 5px;line-height:1.5}#caseNotes:not([open]) #caseNotesContent{display:none}#caseNotesContent strong{color:#8ddbcc}#caseNotesContent small{display:inline;font-size:10px}
@@ -80,33 +76,19 @@ body.performanceMode .left,body.performanceMode .right,body.performanceMode #vie
 .observation-table caption{text-align:left;color:#aac3d3;padding:5px}
 
 #uncertaintyExplorer{border:1px solid #315764;background:#0a2230;border-radius:9px;padding:11px;margin:12px 0;color:#d8e9f1;font-size:13px}
-.uncertainty-heading,.uncertainty-actions{display:flex;justify-content:space-between;align-items:center;gap:7px}
+.uncertainty-heading{margin-bottom:10px}
 .uncertainty-heading h3{margin:0;font-size:14px;font-weight:700;letter-spacing:0}
 .uncertainty-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 8px;margin:9px 0 2px}
-.uncertainty-controls .field-mode{grid-column:1 / -1}
-.uncertainty-controls .field-model{grid-column:1 / -1}
+.cone-toggle{display:flex;align-items:center;gap:6px;margin:4px 0;font-size:13px}
 .uncertainty-controls label{font-size:12px}.uncertainty-controls select{margin:3px 0 5px;font-size:12px;text-overflow:ellipsis}
-.fan-anchor{background:#0a2834;color:#c0e8f0}.fan-model-note{font-size:12px;color:#adc6d3}
-.uncertainty-actions button{font-size:12px;padding:4px 7px}
 #uncertaintyNotes summary{font-size:12px;padding:7px 0 0}#uncertaintyNotes p{font-size:12px;margin:6px 0 0;color:#a9c5d5}
 .field-result{background:#102e3c;border:1px solid #769ca42e;border-radius:6px;padding:7px;font-size:12px}
-.field-result strong{font-size:13px}.field-result dl{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:4px 8px;margin:6px 0;font-variant-numeric:tabular-nums}
+.field-result strong{font-size:13px}.field-result dl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 8px;margin:6px 0;font-variant-numeric:tabular-nums}
 .field-result dt{color:#a9c6d7}.field-result dd{margin:0;text-align:right}.field-result p{margin:3px 0}
 #fieldLabels{position:absolute;inset:0;pointer-events:none;z-index:1}
 .field-label{position:absolute;color:#a7f5ff;background:#071925dd;border:1px solid #55cad04d;border-radius:5px;padding:1px 5px;font-size:13px;font-weight:600}
-.fan-mass-label{position:absolute;font-size:clamp(14px,1.5vw,21px);font-variant-numeric:tabular-nums;font-weight:750;white-space:nowrap;text-shadow:0 1px 5px #04111a,0 0 12px #04111a}
-.fan-mass-label.polar-cell-label{font-size:14px}
-.fan-outside{position:absolute;padding:4px 8px;border:1px solid #527889;border-radius:6px;background:#0a202ded;color:#cde2ed;font-size:12px;pointer-events:auto;white-space:nowrap}
-.fan-outside:is(:hover,:focus-visible){border-color:#99e2f0;background:#173d4b}
-.cone-key{pointer-events:none;font-size:12px;white-space:normal}
 .cone-lead{color:#e0f7fa;background:#071b2ae8;border-color:#80c8d769;white-space:nowrap}
 .cone-leader{background:#80c8d78c}
-#returnToCone[hidden],#coneRadiusControl[hidden],#maximumRadiusControl[hidden],#probabilityLabelsControl[hidden],#sampleToggle[hidden],#localEllipseControl[hidden]{display:none}
-.probability-breakdown{margin:7px 0 0;padding:5px 0;border-bottom:1px solid #80aab633}
-.probability-stacked{display:flex;height:7px;overflow:hidden;border-radius:5px;background:#284653;margin:6px 0}
-.probability-stacked span+span{border-left:1px solid #102e3c}
-.probability-breakdown dl{grid-template-columns:1fr auto;gap:2px 8px}
-.probability-breakdown .fan-total{font-weight:700;color:#e5f1f7}
 body.performanceMode #fieldLabels{display:none}
 [hidden]{display:none!important}
 header .wordmark h1{letter-spacing:.15em}
@@ -131,11 +113,6 @@ body[data-page=insights] .right{width:min(430px,42vw)}
 #caseInsights #caseVerification{margin:7px 0}
 #paperCaseName{display:block;color:#d1e7f1;font-size:11px;margin-top:8px}
 #paperCaseName[hidden],#casePreset[hidden]{display:none}
-#coneStudy{margin-top:7px}
-#coneStudy svg{display:block;width:100%;max-width:350px;margin:5px auto}
-#coneStudy p{margin:4px 0}
-.cone-study-head{display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:11px}
-.cone-study-head select{margin:0;width:auto}
 body[data-page=forecast] .left #researchTitle{white-space:nowrap}
 body:not([data-page=forecast]) #legacyDiagnostics>h2{display:none}
 body:not([data-page=forecast]) #forecastDiscussion,body:not([data-page=forecast]) #researchHighlights{display:none}
@@ -192,7 +169,6 @@ body[data-page=forecast] #otherWindows summary{padding:3px 0}
 #mapLegend{position:absolute;pointer-events:none;z-index:2;bottom:156px;left:50%;transform:translateX(-50%);display:flex;flex-wrap:wrap;justify-content:center;gap:6px 13px;padding:6px 9px;background:#071925eb;border:1px solid #365669;border-radius:8px;color:#c8dfeb;font-size:11px;white-space:nowrap}
 #mapLegend span{display:flex;align-items:center;gap:5px}
 #mapLegend [hidden]{display:none}
-body[data-page] #fieldLabels .cone-key{display:none}
 #mapLegend i{display:inline-block;width:15px;height:3px}
 .legend-r{background:#35d9ed}.legend-b{height:0!important;border-top:2px dashed #f4a261}.legend-o{background:#f1f5f9}
 .legend-c{height:8px!important;background:#35d9ed50;border:1px solid #65b8c4}
@@ -282,28 +258,13 @@ body[data-page=models] #mapLegend{bottom:195px}
  <button id="fullBenchmark" type="button">Full Benchmark &amp; Research Archive</button>
 </section>
 <button id="performanceBack" type="button" hidden>Back to performance charts</button><div id="comparisonAlignment" role="status" hidden></div><section id="uncertaintyExplorer" aria-labelledby="uncertaintyTitle">
- <div class="uncertainty-heading"><h3 id="uncertaintyTitle">Adaptive Conformal Forecast Cone</h3><label><input id="regions" type="checkbox" checked> Show</label></div>
+ <div class="uncertainty-heading"><h3 id="uncertaintyTitle">Adaptive Conformal Cone</h3></div>
+ <label class="cone-toggle"><input id="regions" type="checkbox" checked> Show Conformal Region</label>
  <div class="uncertainty-controls">
-  <label class="field-mode">Mode<select id="regionShape"><optgroup label="Track-wide uncertainty"><option value="conditionalEllipse">Conditional Elliptical Cone</option><option value="distributionCone">Conditional HPD Cone</option><option value="massHPDCone">Probability-mass HPD Cone</option><option value="ellipse">Historical Storm-adaptive Cone</option><option value="corridorCone">Conformal Track Corridor</option><option value="circle">Circular Cone</option><option value="adaptiveCone">Historical Adaptive Cone</option></optgroup><optgroup label="Selected forecast node"><option value="field">Probability Field</option><option value="contours">HPD Conformal Contours</option><option value="fan">Historical Directional Fan</option></optgroup></select></label>
-  <label><span id="coneLevelLabel">Coverage</span><select id="level"></select></label>
-  <label id="coneRadiusControl"><input id="boundedCone" type="checkbox"> Limit radius</label>
-  <label id="maximumRadiusControl">Maximum Radius<select id="maximumRadius"><option value="reference">Reference</option><option value="tight">Tight</option><option value="adaptive">Adaptive</option></select></label>
-  <label class="field-model">Model<select id="regionModel"><option value="corrected">R-ICL only</option><option value="base">Base only</option><option value="both">Base vs R-ICL</option></select></label>
-  <label id="coneStrategyControl">Calibration<select id="coneStrategy"><option value="shortAdaptive">Storm-adaptive</option><option value="parity">Storm-adaptive · all prior leads</option><option value="transfer">Storm scales · cross-storm scores</option><option value="hybrid">Local–global adaptive</option><option value="global">Global</option><option value="local">Storm-local</option><option value="localSplit">Storm-local split</option><option value="motion">Motion-conditioned</option><option value="existing">Original scales</option></select></label>
-  <label id="coneOverlayControl">Display<select id="coneOverlay"><option value="single" selected>Single Cone</option><option value="nested">Nested Cones</option></select></label>
-  <label id="coneSourceControl">Region<select id="coneSource"><option value="calibrated">Conformalized</option><option value="raw">Raw Predictive</option></select></label>
-  <label class="field-mode" id="probabilityLabelsControl">Probability Labels<select id="probabilityLabels"><option value="bands">Probability Bands</option><option value="cumulative">Cumulative Mass</option><option value="grid">Polar Grid</option></select></label>
+  <label>Coverage<select id="level"><option value="0.5">50%</option><option value="0.67" selected>67%</option><option value="0.8">80%</option><option value="0.9">90%</option><option value="0.95">95%</option></select></label>
+  <label>Model<select id="regionModel"><option value="corrected">R-ICL only</option><option value="base">Base only</option><option value="both">Base vs R-ICL</option></select></label>
  </div>
- <div class="uncertainty-actions"><label id="sampleToggle"><input id="showSamples" type="checkbox"> Show Samples</label><label id="localEllipseControl"><input id="localEllipses" type="checkbox"> Show Local Regions</label><button id="returnToCone" type="button" hidden>Back to forecast cone</button><button id="focusField" type="button">Focus cone</button></div>
- <div id="regionReadout" aria-label="Current prediction field" aria-live="polite"></div>
- <details id="coneStudy"><summary>Reliability &amp; coverage–area</summary>
-  <div class="cone-study-head"><label for="coneChart">Verification chart</label>
-  <select id="coneChart"><option value="reliability">Reliability diagram</option><option value="area">Coverage–area trade-off</option></select></div>
-  <div id="coneChartPlot"></div><a href="./conditional-cone-comparison.csv" id="distributionAuditLink" class="mini" download>Paired conditional and historical results · CSV</a>
-  <br><a href="./champi-cone-diagnosis.csv" class="mini" download>CHAMPI node and interpolation audit · CSV</a>
-  <br><a href="./paper-cone-calibration.csv" id="coneAuditLink" class="mini" download>Historical calibration audit · CSV</a>
- </details>
- <details id="uncertaintyNotes"><summary>About probability and coverage</summary><p id="regionNote"></p></details>
+ <div id="regionReadout" aria-label="Adaptive Conformal Cone statistics" aria-live="polite"></div>
 </section><details id="advancedSettings"><summary>Advanced Settings</summary><div class="advanced-actions"><button id="observationsOpen" type="button">New storm data</button><button id="quickOpen" type="button">Quick Start</button></div><details id="otherWindows"><summary>All archived leads</summary><select id="forecastWindow" aria-label="All archived forecast leads"></select></details><label class="eyebrow hide" for="experimentMode">Experiment</label><select id="experimentMode" class="hide"><option value="paper">Paper experiment</option><option value="comparison">Model comparison</option></select><div id="issueControls" hidden><select id="issueSelect" aria-label="Forecast issued UTC"></select></div><section id="forecastContext" aria-label="Forecast setup"><div id="modeHelp" class="mode-help"></div><div id="leadFocus" aria-label="Forecast milestones"></div><div id="forecastSetup"></div><details id="caseDifference"><summary>Paper case and selected example · CHAMPI</summary><div id="caseDifferenceText"></div></details><button id="sameIssueComparison" type="button" hidden>Compare this same issue</button></section><label id="experimentLabel" class="eyebrow" for="experimentSelect">Archived experiment</label><select id="experimentSelect"></select><label id="singleIssueControl" style="margin:8px 0"><input type="checkbox" id="singleIssue"> Choose another issued forecast</label><div id="scope"></div><details id="archiveTools"><summary>Additional archives</summary><button data-case-view="later">Later CHAMPI archive · 26–29 Oct</button><button data-case-view="imported" hidden>Imported forecasts</button></details><details id="caseNotes"><summary>Case notes</summary><div id="caseNotesContent"></div></details><button id="compare" style="width:100%;margin:6px 0 12px">Common-sample model table</button><div class="layers"><label><input id="observed" type="checkbox" checked><span class="swatch" style="background:#f1f5f9"></span>Observed track</label><div id="models"></div><details><summary id="moreTitle">Additional forecasts</summary><div id="others" class="more"></div></details></div><div class="divider"></div><div class="layers"><label><input id="smoothPaths" type="checkbox"> Curved connectors · original dots</label><label><input id="fullContext" type="checkbox"> Full observed context</label><label><input id="clouds" type="checkbox"> Procedural storm clouds</label><label><input id="windRadii" type="checkbox"> Wind radii <small id="windNote"></small></label><label><input id="errorLinks" type="checkbox"> Current error links</label><label><input id="follow" type="checkbox"> Follow storm</label></div><div class="actions"><button id="import">Import JSON</button><button id="export">Export data</button></div><input id="file" type="file" accept=".json" hidden><div id="notice">Forecast archive · imported files stay in your browser. Clouds are illustrative, not reconstructed weather fields.</div></details></aside>
 <dialog id="bulletinDialog" class="scientific-dialog" aria-labelledby="bulletinTitle">
  <div class="scientific-dialog-head"><div><p id="bulletinIssue" class="eyebrow"></p><h2 id="bulletinTitle">Forecast Bulletin</h2></div>
@@ -314,7 +275,7 @@ body[data-page=models] #mapLegend{bottom:195px}
  <div class="method-grid">
   <article><h3>TabPFN Base</h3><p>Recent storm-centre records form the first in-context dataset. TabPFN predicts the future centre coordinates for each forecast lead.</p></article>
   <article><h3>Residual In-Context Learning</h3><p>A second TabPFN learns from completed out-of-sample residuals. It predicts a coordinate correction that is added to the Base forecast.</p></article>
-  <article><h3>Predictive uncertainty</h3><p>R-ICL adds samples from the second TabPFN's conditional residual distribution to the Base median. Dependence fitted from earlier forecasts couples the native marginals. Joint positions are converted to along-track and cross-track coordinates. Independent historical scores calibrate the density regions at each lead.</p></article>
+  <article><h3>Predictive uncertainty</h3><p>R-ICL adds joint residual samples from the second TabPFN to the Base median. The Adaptive Conformal Cone uses their along-track and cross-track covariance. Earlier forecasts calibrate a Mahalanobis ellipse at each six-hour lead. The cone connects those regions for the cyclone center.</p></article>
   <article><h3>Verification</h3><p>Model Insights matches issue, lead and verifying time. Forecast Discussion uses issued tracks and information available through the forecast cutoff. Archived best-track replay uses fix times as availability proxies.</p></article>
  </div>
  <p class="method-links"><a href="https://www.nhc.noaa.gov/aboutcone.shtml">NHC forecast cone</a><a href="https://www.nhc.noaa.gov/aboutnhcprod.shtml">NHC advisory structure</a><a href="https://www.hko.gov.hk/en/wxinfo/currwx/tc_gis.htm">HKO track information</a></p>
@@ -325,7 +286,7 @@ body[data-page=models] #mapLegend{bottom:195px}
  <p>Residual in-context learning (R-ICL) uses two frozen TabPFN stages. The first predicts the cyclone center. The second estimates the first stage’s error from out-of-sample forecasts. Adding that estimate yields the corrected track. Conformal regions use historical errors to show where the center could be at each valid time.</p>
  <div class="quickEvidence">In the CHAMPI study, R-ICL reduced mean position error from <strong>178.89 to 168.59 km</strong> across 107 matched forecasts. Across three held-out storms, it reduced mean 90% region area by <strong>14.39%</strong> with 51 of 57 positions covered by both methods.</div>
  <div class="quickSteps">
-  <article><h3>Explore a forecast</h3><p>Path forecast shows one issued track, its mean error and the current node error. Choose the paper case or a labelled improvement example. Forecast window limits the shown leads. Across forecasts compares all available issues at 6–72 h and opens a scatter-map diagnostic for any lead. Uncertainty Explorer shows bounded probability fields and calibrated contours along the forecast.</p></article>
+  <article><h3>Explore a forecast</h3><p>Path forecast shows one issued track, its mean error and the current node error. Choose the paper case or a labelled improvement example. Forecast window limits the shown leads. Across forecasts compares all available issues at 6–72 h and opens a scatter-map diagnostic for any lead. Uncertainty shows the Adaptive Conformal Cone for the selected model and pointwise coverage.</p></article>
   <article><h3>Compare models</h3><p>Model comparison keeps the selected issue and window when a matching archive exists. Any change of issue or experiment is explicitly labelled. Agency tracks, Chronos and Moirai appear where archived.</p></article>
   <article><h3>Open a forecast package</h3><p>Choose Import JSON in the Forecast Explorer. Imported forecasts stay in your browser and appear separately from the paper archive.</p></article>
   <article><h3>Forecast a new storm</h3><p>Open New storm data for official download links and import a saved HKO track XML or observation JSON. The local runtime runs TabPFN on the imported positions.</p></article>
@@ -371,12 +332,9 @@ body[data-page=models] #mapLegend{bottom:195px}
  <div id="performanceCards" class="performance-cards"></div>
  <div class="performance-plots"><article class="performance-chart"><h3>Mean position error by forecast lead</h3><div class="chart-legend"><span><i style="background:#f4a261"></i>Base</span><span><i style="background:#35d9ed"></i>R-ICL</span></div><div id="performanceErrors"></div></article><article class="performance-chart"><h3>Error reduction from R-ICL</h3><p>Positive values mean lower error. Negative values mean higher error.</p><div id="performanceChanges"></div></article></div>
  <p id="performanceScope" class="performance-scope"></p>
- <div class="performance-plots">
-  <article class="performance-chart"><h3>Coverage vs. radius</h3><div id="coverageRadius"></div></article>
-  <article class="performance-chart"><h3>Probability mass vs. forecast horizon</h3><div id="massHorizon"></div></article>
-  <article class="performance-chart"><h3>Coverage–area trade-off</h3><div id="coverageArea"></div></article>
- </div>
- <p id="fanEvaluationScope" class="performance-scope"></p>
+ <p class="performance-scope"><a href="./conditional-cone-comparison.csv" download>Paired cone validation and historical ablations · CSV</a><br>
+ <a href="./champi-cone-diagnosis.csv" download>CHAMPI six-hour cone diagnostics · CSV</a><br>
+ <a href="./paper-cone-calibration.csv" download>Historical calibration audit · CSV</a></p>
  <div class="performance-bottom"><article><div class="row"><h3>All forecast leads</h3><span class="muted">Select a lead to inspect</span></div><div class="performance-table"><table><thead><tr><th scope="col">Lead</th><th scope="col">Paired N</th><th scope="col">Base · km</th><th scope="col">R-ICL · km</th><th scope="col">Error reduction</th></tr></thead><tbody id="performanceRows"></tbody></table></div></article><aside id="performanceDetail"></aside></div>
  <details id="performanceOverview"><summary>Four-storm overview · all archived leads</summary><div class="performance-table"><table><thead><tr><th>Storm</th><th>Paired N</th><th>Base · km</th><th>R-ICL · km</th><th>Error reduction</th></tr></thead><tbody id="performanceStormRows"></tbody></table></div></details>
 </section><div id="mapLabels"></div><div id="fieldLabels" aria-hidden="true"></div><div class="panel evidence" id="evidence"><div class="row"><span class="eyebrow">Paired position error · every archived node</span><button id="hideEvidence">Show chart</button></div><div id="evidencePlot" hidden></div><div id="evidenceNote" hidden class="mini muted"></div></div>
@@ -384,12 +342,7 @@ body[data-page=models] #mapLegend{bottom:195px}
  <div class="row"><h3>MULTI-MODEL COMMON SAMPLE</h3><button id="closeMetrics" aria-label="Close scientific analysis" style="padding:0 7px">×</button></div>
  <table><thead><tr><th>Model</th><th>Error · km</th><th>Coverage</th><th>Area · km²</th></tr></thead><tbody id="metricRows"></tbody></table>
  <div id="metricNote" class="mini muted"></div>
- <details id="regionLevelsAnalysis" open>
-  <summary id="regionLevelsTitle">Base &amp; R-ICL by nominal level</summary>
-  <div id="regionLevelsNote" class="mini muted"></div>
-  <table aria-labelledby="regionLevelsTitle"><thead><tr><th>Nominal</th><th>Base</th><th>R-ICL</th><th>Shared regions</th></tr></thead><tbody id="regionLevelRows"></tbody></table>
- </details>
 </div>
 <div class="help">Drag to orbit · Scroll to zoom · Right-drag to pan · Select a forecast point</div><div id="fps"></div><div id="regionBadge"></div><button id="introSkip">Skip introduction</button><div id="tooltip"></div><div class="panel timeline"><div class="top"><button id="play" aria-label="Play timeline">▶</button><button id="resetTime">↤</button><select id="speed"><option value="3">3 h/s</option><option value="6" selected>6 h/s</option><option value="12">12 h/s</option></select><span id="clock"></span><span class="badge" id="leadBadge"></span><span id="forecastClockScope" class="muted mini" style="margin-left:auto">ARCHIVED FORECAST · UTC</span></div><input id="time" aria-label="Forecast lead time" type="range" min="0" max="72" step="0.1" value="72"><div class="ticks" id="ticks"></div></div>
 
-<script type="module" src="./assets/app.mjs?v=ea2074a8c55c"></script></body></html>
+<script type="module" src="./assets/app.mjs?v=8b2f0926ef86"></script></body></html>
