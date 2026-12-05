@@ -1,0 +1,1501 @@
+storm_scope,model,lead_scope,forecast_h,nominal_pointwise_coverage,method,verified_pairs,eligible_forecasts,observed_inside,empirical_coverage,mean_local_region_area_km2,mean_cross_track_width_km
+All four storms,base,window,24,0.5,native,271,272,150,0.553506,59860.454837,229.03439
+All four storms,base,window,24,0.5,historical,271,272,129,0.476015,35979.537113,176.662558
+All four storms,base,window,48,0.5,native,519,520,324,0.624277,297102.864729,543.495646
+All four storms,base,window,48,0.5,historical,519,520,280,0.539499,196044.979809,388.421895
+All four storms,base,window,72,0.5,native,742,743,500,0.673854,709637.151304,863.512157
+All four storms,base,window,72,0.5,historical,742,743,427,0.575472,550644.230809,661.829525
+All four storms,base,exact lead,6,0.5,native,69,70,29,0.42029,4212.40539,68.181097
+All four storms,base,exact lead,6,0.5,historical,69,70,26,0.376812,3956.638827,67.218122
+All four storms,base,exact lead,12,0.5,native,69,69,38,0.550725,25468.799095,161.171947
+All four storms,base,exact lead,12,0.5,historical,69,69,32,0.463768,14280.471692,123.523556
+All four storms,base,exact lead,18,0.5,native,67,67,46,0.686567,81305.178519,300.573477
+All four storms,base,exact lead,18,0.5,historical,67,67,35,0.522388,39902.558011,206.662243
+All four storms,base,exact lead,24,0.5,native,66,66,37,0.560606,132223.230159,395.523285
+All four storms,base,exact lead,24,0.5,historical,66,66,36,0.545455,88160.947655,316.181929
+All four storms,base,exact lead,30,0.5,native,64,64,45,0.703125,277954.816512,619.49499
+All four storms,base,exact lead,30,0.5,historical,64,64,38,0.59375,164557.80793,451.824028
+All four storms,base,exact lead,36,0.5,native,63,63,38,0.603175,425686.897361,786.738207
+All four storms,base,exact lead,36,0.5,historical,63,63,37,0.587302,293638.255888,596.476438
+All four storms,base,exact lead,42,0.5,native,61,61,48,0.786885,675569.86818,986.645739
+All four storms,base,exact lead,42,0.5,historical,61,61,38,0.622951,457452.178742,686.10669
+All four storms,base,exact lead,48,0.5,native,60,60,43,0.716667,869284.313068,1176.805737
+All four storms,base,exact lead,48,0.5,historical,60,60,38,0.633333,584356.620523,756.135811
+All four storms,base,exact lead,54,0.5,native,58,58,47,0.810345,1388465.478088,1473.51317
+All four storms,base,exact lead,54,0.5,historical,58,58,40,0.689655,847604.951406,1039.863582
+All four storms,base,exact lead,60,0.5,native,57,57,44,0.77193,1482534.715264,1487.966589
+All four storms,base,exact lead,60,0.5,historical,57,57,37,0.649123,1120057.231971,1201.180956
+All four storms,base,exact lead,66,0.5,native,55,55,45,0.818182,1916990.782803,1733.991906
+All four storms,base,exact lead,66,0.5,historical,55,55,35,0.636364,1593871.914366,1381.708386
+All four storms,base,exact lead,72,0.5,native,53,53,40,0.754717,1922347.356984,1754.799354
+All four storms,base,exact lead,72,0.5,historical,53,53,35,0.660377,2003082.453688,1598.361892
+All four storms,base,window,24,0.67,native,271,272,195,0.719557,90147.120227,284.384196
+All four storms,base,window,24,0.67,historical,271,272,176,0.649446,65846.093694,240.611251
+All four storms,base,window,48,0.67,native,519,520,413,0.795761,451209.747325,675.717903
+All four storms,base,window,48,0.67,historical,519,520,362,0.697495,331219.807168,506.360248
+All four storms,base,window,72,0.67,native,742,743,623,0.839623,1163228.14565,1114.390803
+All four storms,base,window,72,0.67,historical,742,743,533,0.718329,887701.722793,844.579747
+All four storms,base,exact lead,6,0.67,native,69,70,46,0.666667,8808.855484,98.595993
+All four storms,base,exact lead,6,0.67,historical,69,70,40,0.57971,7471.212414,91.846589
+All four storms,base,exact lead,12,0.67,native,69,69,49,0.710145,39712.694917,200.229464
+All four storms,base,exact lead,12,0.67,historical,69,69,43,0.623188,26712.391493,171.74857
+All four storms,base,exact lead,18,0.67,native,67,67,55,0.820896,125882.318185,373.884204
+All four storms,base,exact lead,18,0.67,historical,67,67,46,0.686567,69354.686042,276.485587
+All four storms,base,exact lead,24,0.67,native,66,66,45,0.681818,191632.837659,475.741195
+All four storms,base,exact lead,24,0.67,historical,66,66,47,0.712121,164225.132676,431.712859
+All four storms,base,exact lead,30,0.67,native,64,64,57,0.890625,429541.509526,774.35585
+All four storms,base,exact lead,30,0.67,historical,64,64,45,0.703125,271056.095179,583.225458
+All four storms,base,exact lead,36,0.67,native,63,63,54,0.857143,652301.45681,977.518718
+All four storms,base,exact lead,36,0.67,historical,63,63,47,0.746032,468070.809699,751.215689
+All four storms,base,exact lead,42,0.67,native,61,61,57,0.934426,1036996.625758,1237.17014
+All four storms,base,exact lead,42,0.67,historical,61,61,49,0.803279,706597.947669,859.31035
+All four storms,base,exact lead,48,0.67,native,60,60,50,0.833333,1298425.778672,1450.327372
+All four storms,base,exact lead,48,0.67,historical,60,60,45,0.75,1068671.043652,1008.739513
+All four storms,base,exact lead,54,0.67,native,58,58,56,0.965517,2174713.733728,1882.922887
+All four storms,base,exact lead,54,0.67,historical,58,58,44,0.758621,1349754.866378,1309.715661
+All four storms,base,exact lead,60,0.67,native,57,57,54,0.947368,2588381.450234,2016.118096
+All four storms,base,exact lead,60,0.67,historical,57,57,44,0.77193,1898891.97488,1551.270498
+All four storms,base,exact lead,66,0.67,native,55,55,52,0.945455,3310573.316264,2340.846239
+All four storms,base,exact lead,66,0.67,historical,55,55,43,0.781818,2598189.177567,1754.439828
+All four storms,base,exact lead,72,0.67,native,53,53,48,0.90566,3267636.860316,2326.520414
+All four storms,base,exact lead,72,0.67,historical,53,53,40,0.754717,2968840.920897,1943.341251
+All four storms,base,window,24,0.8,native,271,272,232,0.856089,153098.781175,372.153814
+All four storms,base,window,24,0.8,historical,271,272,218,0.804428,101160.42307,300.647714
+All four storms,base,window,48,0.8,native,519,520,470,0.905588,669140.990551,846.14016
+All four storms,base,window,48,0.8,historical,519,520,426,0.820809,543779.044936,639.464475
+All four storms,base,window,72,0.8,native,742,743,684,0.921833,1515447.288763,1316.423454
+All four storms,base,window,72,0.8,historical,742,743,625,0.842318,1558948.586808,1092.009239
+All four storms,base,exact lead,6,0.8,native,69,70,58,0.84058,13910.10357,123.414673
+All four storms,base,exact lead,6,0.8,historical,69,70,55,0.797101,11657.019402,114.876973
+All four storms,base,exact lead,12,0.8,native,69,69,57,0.826087,56179.484683,238.393297
+All four storms,base,exact lead,12,0.8,historical,69,69,57,0.826087,45096.141707,224.567419
+All four storms,base,exact lead,18,0.8,native,67,67,61,0.910448,194768.921687,477.284313
+All four storms,base,exact lead,18,0.8,historical,67,67,53,0.791045,105518.565921,339.818871
+All four storms,base,exact lead,24,0.8,native,66,66,56,0.848485,357637.429638,665.316433
+All four storms,base,exact lead,24,0.8,historical,66,66,53,0.80303,248920.645737,534.636411
+All four storms,base,exact lead,30,0.8,native,64,64,60,0.9375,581379.063299,922.189444
+All four storms,base,exact lead,30,0.8,historical,64,64,51,0.796875,383315.586193,698.571385
+All four storms,base,exact lead,36,0.8,native,63,63,61,0.968254,951478.575456,1209.079552
+All four storms,base,exact lead,36,0.8,historical,63,63,54,0.857143,682434.782637,916.81321
+All four storms,base,exact lead,42,0.8,native,61,61,59,0.967213,1535494.539629,1563.281593
+All four storms,base,exact lead,42,0.8,historical,61,61,54,0.885246,1259176.903145,1136.340023
+All four storms,base,exact lead,48,0.8,native,60,60,58,0.966667,1916297.119582,1795.679104
+All four storms,base,exact lead,48,0.8,historical,60,60,49,0.816667,1841191.162597,1310.3665
+All four storms,base,exact lead,54,0.8,native,58,58,56,0.965517,2810304.41648,2190.768094
+All four storms,base,exact lead,54,0.8,historical,58,58,52,0.896552,2385525.183205,1695.788341
+All four storms,base,exact lead,60,0.8,native,57,57,55,0.964912,3347826.04239,2336.425567
+All four storms,base,exact lead,60,0.8,historical,57,57,52,0.912281,3719546.404038,2115.743622
+All four storms,base,exact lead,66,0.8,native,55,55,53,0.963636,3962985.957383,2592.152767
+All four storms,base,exact lead,66,0.8,historical,55,55,50,0.909091,4787075.666354,2334.456331
+All four storms,base,exact lead,72,0.8,native,53,53,50,0.943396,3875278.225257,2543.966999
+All four storms,base,exact lead,72,0.8,historical,53,53,45,0.849057,4921787.920448,2472.46385
+All four storms,base,window,24,0.9,native,271,272,251,0.926199,237509.996849,509.176968
+All four storms,base,window,24,0.9,historical,271,272,239,0.881919,169435.52638,396.473211
+All four storms,base,window,48,0.9,native,519,520,494,0.95183,1009910.625758,1119.319415
+All four storms,base,window,48,0.9,historical,519,520,469,0.903661,844600.49924,812.538027
+All four storms,base,window,72,0.9,native,742,743,715,0.963612,2110646.739159,1677.567587
+All four storms,base,window,72,0.9,historical,742,743,681,0.91779,2299182.698203,1364.341259
+All four storms,base,exact lead,6,0.9,native,69,70,62,0.898551,18331.623355,141.543334
+All four storms,base,exact lead,6,0.9,historical,69,70,61,0.884058,21727.679313,154.943326
+All four storms,base,exact lead,12,0.9,native,69,69,60,0.869565,87792.581301,304.191393
+All four storms,base,exact lead,12,0.9,historical,69,69,62,0.898551,88742.483532,313.633925
+All four storms,base,exact lead,18,0.9,native,67,67,65,0.970149,312149.581063,717.64877
+All four storms,base,exact lead,18,0.9,historical,67,67,60,0.895522,204131.776325,472.056559
+All four storms,base,exact lead,24,0.9,native,66,66,64,0.969697,547403.289298,896.193859
+All four storms,base,exact lead,24,0.9,historical,66,66,56,0.848485,372996.324227,658.857886
+All four storms,base,exact lead,30,0.9,native,64,64,63,0.984375,840921.304138,1194.238421
+All four storms,base,exact lead,30,0.9,historical,64,64,59,0.921875,590358.269877,871.357097
+All four storms,base,exact lead,36,0.9,native,63,63,62,0.984127,1587619.257449,1679.748664
+All four storms,base,exact lead,36,0.9,historical,63,63,57,0.904762,1012976.417723,1125.048571
+All four storms,base,exact lead,42,0.9,native,61,61,60,0.983607,2462059.474452,2084.288235
+All four storms,base,exact lead,42,0.9,historical,61,61,58,0.95082,1969663.645863,1439.687526
+All four storms,base,exact lead,48,0.9,native,60,60,58,0.966667,2595896.683275,2225.713515
+All four storms,base,exact lead,48,0.9,historical,60,60,56,0.933333,2844678.4245,1663.285708
+All four storms,base,exact lead,54,0.9,native,58,58,58,1,4075519.797598,2825.967311
+All four storms,base,exact lead,54,0.9,historical,58,58,55,0.948276,3728438.106644,2143.407696
+All four storms,base,exact lead,60,0.9,native,57,57,56,0.982456,4041503.26735,2729.835329
+All four storms,base,exact lead,60,0.9,historical,57,57,54,0.947368,5256547.068389,2602.975651
+All four storms,base,exact lead,66,0.9,native,55,55,55,1,5431518.703986,3257.931638
+All four storms,base,exact lead,66,0.9,historical,55,55,53,0.963636,6638142.014462,2825.649765
+All four storms,base,exact lead,72,0.9,native,53,53,52,0.981132,5216545.329599,3115.762552
+All four storms,base,exact lead,72,0.9,historical,53,53,50,0.943396,7295764.133628,3066.716653
+All four storms,base,window,24,0.95,native,271,272,261,0.9631,341055.136271,600.482871
+All four storms,base,window,24,0.95,historical,271,272,259,0.95572,342522.197057,547.900596
+All four storms,base,window,48,0.95,native,519,520,506,0.974952,1333995.868636,1283.359712
+All four storms,base,window,48,0.95,historical,519,520,499,0.961464,1459255.822037,1102.95084
+All four storms,base,window,72,0.95,native,742,743,728,0.981132,2573022.803047,1865.655312
+All four storms,base,window,72,0.95,historical,742,743,718,0.967655,3679131.358153,1814.565854
+All four storms,base,exact lead,6,0.95,native,69,70,63,0.913043,21888.339852,154.437123
+All four storms,base,exact lead,6,0.95,historical,69,70,65,0.942029,47670.89466,228.871415
+All four storms,base,exact lead,12,0.95,native,69,69,65,0.942029,113259.334395,368.80169
+All four storms,base,exact lead,12,0.95,historical,69,69,67,0.971014,140573.607752,389.910008
+All four storms,base,exact lead,18,0.95,native,67,67,67,1,490131.851165,834.762839
+All four storms,base,exact lead,18,0.95,historical,67,67,64,0.955224,337715.262158,602.567022
+All four storms,base,exact lead,24,0.95,native,66,66,66,1,761544.217855,1071.185905
+All four storms,base,exact lead,24,0.95,historical,66,66,63,0.954545,866783.669263,991.108378
+All four storms,base,exact lead,30,0.95,native,64,64,63,0.984375,1104668.938438,1375.263261
+All four storms,base,exact lead,30,0.95,historical,64,64,62,0.96875,1082303.856962,1182.850297
+All four storms,base,exact lead,36,0.95,native,63,63,62,0.984127,2192429.161101,1938.653788
+All four storms,base,exact lead,36,0.95,historical,63,63,60,0.952381,2064222.448356,1626.90923
+All four storms,base,exact lead,42,0.95,native,61,61,60,0.983607,2758329.686387,2167.893437
+All four storms,base,exact lead,42,0.95,historical,61,61,59,0.967213,3222013.119901,1899.185699
+All four storms,base,exact lead,48,0.95,native,60,60,60,1,3713965.89689,2682.321595
+All four storms,base,exact lead,48,0.95,historical,60,60,59,0.983333,4477899.913817,2165.039935
+All four storms,base,exact lead,54,0.95,native,58,58,58,1,5337471.903943,3121.394305
+All four storms,base,exact lead,54,0.95,historical,58,58,57,0.982759,6475781.446724,2970.718754
+All four storms,base,exact lead,60,0.95,native,57,57,57,1,4755101.631331,2992.928058
+All four storms,base,exact lead,60,0.95,historical,57,57,56,0.982456,8530929.258091,3476.62874
+All four storms,base,exact lead,66,0.95,native,55,55,55,1,5470826.979157,3263.901687
+All four storms,base,exact lead,66,0.95,historical,55,55,54,0.981818,10292098.707879,3681.171171
+All four storms,base,exact lead,72,0.95,native,53,53,52,0.981132,6326970.127745,3530.192251
+All four storms,base,exact lead,72,0.95,historical,53,53,52,0.981132,10276188.218068,3793.253541
+All four storms,corrected,window,24,0.5,native,271,272,158,0.583026,42229.511277,205.571231
+All four storms,corrected,window,24,0.5,historical,271,272,129,0.476015,35103.196056,171.336382
+All four storms,corrected,window,48,0.5,native,519,520,319,0.614644,181281.769144,432.805719
+All four storms,corrected,window,48,0.5,historical,519,520,289,0.55684,204922.467293,390.471305
+All four storms,corrected,window,72,0.5,native,742,743,459,0.618598,389216.205862,627.542803
+All four storms,corrected,window,72,0.5,historical,742,743,430,0.579515,538351.043052,635.847601
+All four storms,corrected,exact lead,6,0.5,native,69,70,42,0.608696,6579.814297,88.159036
+All four storms,corrected,exact lead,6,0.5,historical,69,70,26,0.376812,4402.582716,65.055526
+All four storms,corrected,exact lead,12,0.5,native,69,69,42,0.608696,19452.287374,155.661987
+All four storms,corrected,exact lead,12,0.5,historical,69,69,31,0.449275,13257.597309,115.901738
+All four storms,corrected,exact lead,18,0.5,native,67,67,35,0.522388,40305.728804,219.993027
+All four storms,corrected,exact lead,18,0.5,historical,67,67,34,0.507463,34073.513227,180.492614
+All four storms,corrected,exact lead,24,0.5,native,66,66,39,0.590909,105265.131985,365.85788
+All four storms,corrected,exact lead,24,0.5,historical,66,66,38,0.575758,91083.156414,331.107623
+All four storms,corrected,exact lead,30,0.5,native,64,64,43,0.671875,180412.295119,504.941938
+All four storms,corrected,exact lead,30,0.5,historical,64,64,38,0.59375,173044.339574,452.755103
+All four storms,corrected,exact lead,36,0.5,native,63,63,38,0.603175,251886.801203,612.130344
+All four storms,corrected,exact lead,36,0.5,historical,63,63,41,0.650794,302889.306073,575.018893
+All four storms,corrected,exact lead,42,0.5,native,61,61,41,0.672131,406557.599389,772.928707
+All four storms,corrected,exact lead,42,0.5,historical,61,61,41,0.672131,467312.683277,734.904652
+All four storms,corrected,exact lead,48,0.5,native,60,60,39,0.65,507096.195058,848.120298
+All four storms,corrected,exact lead,48,0.5,historical,60,60,40,0.666667,636314.278311,769.845789
+All four storms,corrected,exact lead,54,0.5,native,58,58,37,0.637931,646873.306303,948.950046
+All four storms,corrected,exact lead,54,0.5,historical,58,58,36,0.62069,849875.244643,934.763343
+All four storms,corrected,exact lead,60,0.5,native,57,57,36,0.631579,763122.641451,1083.895492
+All four storms,corrected,exact lead,60,0.5,historical,57,57,35,0.614035,1120111.863949,1186.702401
+All four storms,corrected,exact lead,66,0.5,native,55,55,38,0.690909,1034950.153975,1118.308887
+All four storms,corrected,exact lead,66,0.5,historical,55,55,36,0.654545,1494951.776521,1335.721734
+All four storms,corrected,exact lead,72,0.5,native,53,53,29,0.54717,1071212.938997,1182.687869
+All four storms,corrected,exact lead,72,0.5,historical,53,53,34,0.641509,1844155.193894,1392.854835
+All four storms,corrected,window,24,0.67,native,271,272,195,0.719557,64620.196743,255.893049
+All four storms,corrected,window,24,0.67,historical,271,272,176,0.649446,64487.728907,237.601499
+All four storms,corrected,window,48,0.67,native,519,520,385,0.741811,280661.731156,541.917223
+All four storms,corrected,window,48,0.67,historical,519,520,369,0.710983,331308.029103,506.107576
+All four storms,corrected,window,72,0.67,native,742,743,555,0.747978,602036.76853,783.352469
+All four storms,corrected,window,72,0.67,historical,742,743,543,0.731806,898174.273893,822.428273
+All four storms,corrected,exact lead,6,0.67,native,69,70,53,0.768116,10201.048224,109.451008
+All four storms,corrected,exact lead,6,0.67,historical,69,70,39,0.565217,8628.692339,91.315413
+All four storms,corrected,exact lead,12,0.67,native,69,69,51,0.73913,29616.546711,191.947876
+All four storms,corrected,exact lead,12,0.67,historical,69,69,43,0.623188,27454.41231,166.063178
+All four storms,corrected,exact lead,18,0.67,native,67,67,45,0.671642,67452.134052,285.671696
+All four storms,corrected,exact lead,18,0.67,historical,67,67,47,0.701493,63793.072643,254.680877
+All four storms,corrected,exact lead,24,0.67,native,66,66,46,0.69697,155232.822505,445.613479
+All four storms,corrected,exact lead,24,0.67,historical,66,66,47,0.712121,162307.643118,447.988858
+All four storms,corrected,exact lead,30,0.67,native,64,64,48,0.75,268392.537028,616.739907
+All four storms,corrected,exact lead,30,0.67,historical,64,64,49,0.765625,290694.586582,597.775055
+All four storms,corrected,exact lead,36,0.67,native,63,63,50,0.793651,429710.331685,805.327074
+All four storms,corrected,exact lead,36,0.67,historical,63,63,50,0.793651,469570.137994,723.174289
+All four storms,corrected,exact lead,42,0.67,native,61,61,48,0.786885,655211.234823,989.440079
+All four storms,corrected,exact lead,42,0.67,historical,61,61,47,0.770492,721812.77697,923.286081
+All four storms,corrected,exact lead,48,0.67,native,60,60,44,0.733333,732243.442706,1022.420295
+All four storms,corrected,exact lead,48,0.67,historical,60,60,47,0.783333,1037579.015675,969.029852
+All four storms,corrected,exact lead,54,0.67,native,58,58,45,0.775862,1133629.338442,1254.892048
+All four storms,corrected,exact lead,54,0.67,historical,58,58,45,0.775862,1514131.889457,1227.313947
+All four storms,corrected,exact lead,60,0.67,native,57,57,43,0.754386,1102819.11091,1295.940877
+All four storms,corrected,exact lead,60,0.67,historical,57,57,44,0.77193,1899077.072853,1534.569859
+All four storms,corrected,exact lead,66,0.67,native,55,55,44,0.8,1612952.659985,1407.786451
+All four storms,corrected,exact lead,66,0.67,historical,55,55,45,0.818182,2439335.21323,1694.322569
+All four storms,corrected,exact lead,72,0.67,native,53,53,38,0.716981,1579702.953373,1432.299428
+All four storms,corrected,exact lead,72,0.67,historical,53,53,40,0.754717,3099357.823684,1806.217251
+All four storms,corrected,window,24,0.8,native,271,272,230,0.848708,102250.64127,326.639821
+All four storms,corrected,window,24,0.8,historical,271,272,211,0.778598,96584.574037,292.815575
+All four storms,corrected,window,48,0.8,native,519,520,441,0.849711,384416.828083,645.877703
+All four storms,corrected,window,48,0.8,historical,519,520,422,0.813102,524468.04161,636.926598
+All four storms,corrected,window,72,0.8,native,742,743,622,0.838275,857212.090618,941.226868
+All four storms,corrected,window,72,0.8,historical,742,743,624,0.84097,1319455.436815,1009.568824
+All four storms,corrected,exact lead,6,0.8,native,69,70,59,0.855072,15479.459878,135.053864
+All four storms,corrected,exact lead,6,0.8,historical,69,70,51,0.73913,12512.404911,110.622065
+All four storms,corrected,exact lead,12,0.8,native,69,69,61,0.884058,50892.570521,253.352125
+All four storms,corrected,exact lead,12,0.8,historical,69,69,56,0.811594,41822.761749,207.411211
+All four storms,corrected,exact lead,18,0.8,native,67,67,55,0.820896,115225.073394,380.896325
+All four storms,corrected,exact lead,18,0.8,historical,67,67,51,0.761194,106645.588889,326.670666
+All four storms,corrected,exact lead,24,0.8,native,66,66,55,0.833333,233487.481352,548.474612
+All four storms,corrected,exact lead,24,0.8,historical,66,66,53,0.80303,231515.736499,538.208941
+All four storms,corrected,exact lead,30,0.8,native,64,64,55,0.859375,380628.248221,738.374789
+All four storms,corrected,exact lead,30,0.8,historical,64,64,54,0.84375,436398.15375,736.767928
+All four storms,corrected,exact lead,36,0.8,native,63,63,54,0.857143,641234.52426,981.223894
+All four storms,corrected,exact lead,36,0.8,historical,63,63,54,0.857143,838666.581855,957.248787
+All four storms,corrected,exact lead,42,0.8,native,61,61,54,0.885246,844879.497043,1129.671354
+All four storms,corrected,exact lead,42,0.8,historical,61,61,52,0.852459,1145710.506534,1167.195408
+All four storms,corrected,exact lead,48,0.8,native,60,60,48,0.8,925112.96261,1145.134866
+All four storms,corrected,exact lead,48,0.8,historical,60,60,51,0.85,1589511.277271,1209.219043
+All four storms,corrected,exact lead,54,0.8,native,58,58,45,0.775862,1280040.542822,1339.952667
+All four storms,corrected,exact lead,54,0.8,historical,58,58,54,0.931034,2149346.42486,1488.938299
+All four storms,corrected,exact lead,60,0.8,native,57,57,46,0.807018,1747990.215426,1650.141956
+All four storms,corrected,exact lead,60,0.8,historical,57,57,51,0.894737,2788595.976954,1862.577961
+All four storms,corrected,exact lead,66,0.8,native,55,55,46,0.836364,2210258.947426,1663.648239
+All four storms,corrected,exact lead,66,0.8,historical,55,55,51,0.927273,3732496.283292,2093.508171
+All four storms,corrected,exact lead,72,0.8,native,53,53,44,0.830189,2662207.577208,1884.977522
+All four storms,corrected,exact lead,72,0.8,historical,53,53,46,0.867925,4112031.351163,2091.827335
+All four storms,corrected,window,24,0.9,native,271,272,247,0.911439,168536.462189,420.574811
+All four storms,corrected,window,24,0.9,historical,271,272,234,0.863469,177386.382273,396.809357
+All four storms,corrected,window,48,0.9,native,519,520,481,0.926782,602533.509019,814.186008
+All four storms,corrected,window,48,0.9,historical,519,520,462,0.890173,885728.537693,842.42491
+All four storms,corrected,window,72,0.9,native,742,743,679,0.915094,1242380.050578,1150.407024
+All four storms,corrected,window,72,0.9,historical,742,743,669,0.901617,2055576.650485,1292.416249
+All four storms,corrected,exact lead,6,0.9,native,69,70,62,0.898551,20771.373183,157.181747
+All four storms,corrected,exact lead,6,0.9,historical,69,70,62,0.898551,21854.775679,145.257005
+All four storms,corrected,exact lead,12,0.9,native,69,69,62,0.898551,83467.695505,326.716539
+All four storms,corrected,exact lead,12,0.9,historical,69,69,59,0.855072,78898.859885,287.447869
+All four storms,corrected,exact lead,18,0.9,native,67,67,63,0.940299,212953.172144,523.673948
+All four storms,corrected,exact lead,18,0.9,historical,67,67,57,0.850746,186267.923507,436.466409
+All four storms,corrected,exact lead,24,0.9,native,66,66,60,0.909091,366863.984548,689.403598
+All four storms,corrected,exact lead,24,0.9,historical,66,66,56,0.848485,433935.725257,733.870454
+All four storms,corrected,exact lead,30,0.9,native,64,64,60,0.9375,572228.176528,912.282228
+All four storms,corrected,exact lead,30,0.9,historical,64,64,60,0.9375,847552.880669,1024.502806
+All four storms,corrected,exact lead,36,0.9,native,63,63,61,0.968254,1104138.69282,1289.183038
+All four storms,corrected,exact lead,36,0.9,historical,63,63,57,0.904762,1273341.355789,1196.374797
+All four storms,corrected,exact lead,42,0.9,native,61,61,59,0.967213,1289113.593821,1401.766699
+All four storms,corrected,exact lead,42,0.9,historical,61,61,57,0.934426,1932253.809009,1529.628792
+All four storms,corrected,exact lead,48,0.9,native,60,60,54,0.9,1370370.662655,1391.240027
+All four storms,corrected,exact lead,48,0.9,historical,60,60,54,0.9,2654833.822332,1590.600743
+All four storms,corrected,exact lead,54,0.9,native,58,58,52,0.896552,2027489.595241,1688.467498
+All four storms,corrected,exact lead,54,0.9,historical,58,58,54,0.931034,3276981.529872,1867.323617
+All four storms,corrected,exact lead,60,0.9,native,57,57,50,0.877193,2506984.992389,1981.639736
+All four storms,corrected,exact lead,60,0.9,historical,57,57,54,0.947368,4217999.860994,2332.997219
+All four storms,corrected,exact lead,66,0.9,native,55,55,49,0.890909,3086775.964943,1964.038108
+All four storms,corrected,exact lead,66,0.9,historical,55,55,51,0.927273,5937281.818152,2661.58813
+All four storms,corrected,exact lead,72,0.9,native,53,53,47,0.886792,3374828.060106,2115.713171
+All four storms,corrected,exact lead,72,0.9,historical,53,53,48,0.90566,5820817.788475,2529.837168
+All four storms,corrected,window,24,0.95,native,271,272,264,0.97417,365077.76685,683.685203
+All four storms,corrected,window,24,0.95,historical,271,272,254,0.937269,525652.883305,671.191692
+All four storms,corrected,window,48,0.95,native,519,520,506,0.974952,908367.79769,1064.647584
+All four storms,corrected,window,48,0.95,historical,519,520,493,0.949904,1589309.142853,1206.465408
+All four storms,corrected,window,72,0.95,native,742,743,714,0.962264,1579315.948595,1367.606615
+All four storms,corrected,window,72,0.95,historical,742,743,712,0.959569,3779065.793293,1826.946123
+All four storms,corrected,exact lead,6,0.95,native,69,70,66,0.956522,52186.569451,291.02098
+All four storms,corrected,exact lead,6,0.95,historical,69,70,64,0.927536,52911.862851,223.734046
+All four storms,corrected,exact lead,12,0.95,native,69,69,67,0.971014,172111.667771,566.022406
+All four storms,corrected,exact lead,12,0.95,historical,69,69,66,0.956522,274310.538977,510.802472
+All four storms,corrected,exact lead,18,0.95,native,67,67,67,1,603424.706215,963.970588
+All four storms,corrected,exact lead,18,0.95,historical,67,67,62,0.925373,705785.978134,809.592494
+All four storms,corrected,exact lead,24,0.95,native,66,66,64,0.969697,651970.320175,932.676773
+All four storms,corrected,exact lead,24,0.95,historical,66,66,62,0.939394,1099786.744161,1166.170178
+All four storms,corrected,exact lead,30,0.95,native,64,64,62,0.96875,659122.16098,980.210915
+All four storms,corrected,exact lead,30,0.95,historical,64,64,62,0.96875,2129230.757219,1639.96243
+All four storms,corrected,exact lead,36,0.95,native,63,63,62,0.984127,1420669.893862,1487.801626
+All four storms,corrected,exact lead,36,0.95,historical,63,63,60,0.952381,2116940.764343,1586.082575
+All four storms,corrected,exact lead,42,0.95,native,61,61,59,0.967213,1647487.344525,1592.730607
+All four storms,corrected,exact lead,42,0.95,historical,61,61,58,0.95082,3164145.171962,2020.974185
+All four storms,corrected,exact lead,48,0.95,native,60,60,59,0.983333,2338734.375878,1894.197303
+All four storms,corrected,exact lead,48,0.95,historical,60,60,59,0.983333,3662477.027661,1935.039582
+All four storms,corrected,exact lead,54,0.95,native,58,58,55,0.948276,2310851.190708,1800.065559
+All four storms,corrected,exact lead,54,0.95,historical,58,58,57,0.982759,5257057.412785,2442.251179
+All four storms,corrected,exact lead,60,0.95,native,57,57,52,0.912281,2923055.899337,2147.378335
+All four storms,corrected,exact lead,60,0.95,historical,57,57,56,0.982456,7665502.616491,3260.875367
+All four storms,corrected,exact lead,66,0.95,native,55,55,51,0.927273,3468283.151989,2091.86684
+All four storms,corrected,exact lead,66,0.95,historical,55,55,55,1,14405007.483689,4301.022688
+All four storms,corrected,exact lead,72,0.95,native,53,53,50,0.943396,3943592.795738,2270.848458
+All four storms,corrected,exact lead,72,0.95,historical,53,53,51,0.962264,8398056.27922,3120.033299
+CHAMPI,base,window,24,0.5,native,36,36,23,0.638889,43331.891586,224.509277
+CHAMPI,base,window,24,0.5,historical,36,36,16,0.444444,25749.854553,142.74703
+CHAMPI,base,window,48,0.5,native,72,72,58,0.805556,300711.980316,579.11347
+CHAMPI,base,window,48,0.5,historical,72,72,44,0.611111,87257.611389,263.150371
+CHAMPI,base,window,72,0.5,native,107,107,93,0.869159,763116.611166,932.948208
+CHAMPI,base,window,72,0.5,historical,107,107,72,0.672897,286617.200522,462.857055
+CHAMPI,base,exact lead,6,0.5,native,9,9,6,0.666667,2724.126603,59.499415
+CHAMPI,base,exact lead,6,0.5,historical,9,9,3,0.333333,1702.501954,47.48175
+CHAMPI,base,exact lead,12,0.5,native,9,9,4,0.444444,14831.67278,141.609075
+CHAMPI,base,exact lead,12,0.5,historical,9,9,3,0.333333,11054.836631,109.306885
+CHAMPI,base,exact lead,18,0.5,native,9,9,6,0.666667,58852.373452,298.933046
+CHAMPI,base,exact lead,18,0.5,historical,9,9,5,0.555556,26100.874694,159.935163
+CHAMPI,base,exact lead,24,0.5,native,9,9,7,0.777778,96919.393509,397.995574
+CHAMPI,base,exact lead,24,0.5,historical,9,9,5,0.555556,64141.204933,254.264322
+CHAMPI,base,exact lead,30,0.5,native,9,9,8,0.888889,259921.071594,649.387573
+CHAMPI,base,exact lead,30,0.5,historical,9,9,7,0.777778,84707.349385,312.409756
+CHAMPI,base,exact lead,36,0.5,native,9,9,9,1,393854.17002,824.509826
+CHAMPI,base,exact lead,36,0.5,historical,9,9,8,0.888889,127177.384902,382.532516
+CHAMPI,base,exact lead,42,0.5,native,9,9,9,1,698078.856318,1038.484718
+CHAMPI,base,exact lead,42,0.5,historical,9,9,6,0.666667,175533.387156,407.860077
+CHAMPI,base,exact lead,48,0.5,native,9,9,9,1,880514.17825,1222.488535
+CHAMPI,base,exact lead,48,0.5,historical,9,9,7,0.777778,207643.351461,431.412499
+CHAMPI,base,exact lead,54,0.5,native,9,9,9,1,1411588.806879,1520.973742
+CHAMPI,base,exact lead,54,0.5,historical,9,9,8,0.888889,335867.2485,636.102601
+CHAMPI,base,exact lead,60,0.5,native,9,9,9,1,1563527.793921,1552.831121
+CHAMPI,base,exact lead,60,0.5,historical,9,9,8,0.888889,551219.582359,801.620929
+CHAMPI,base,exact lead,66,0.5,native,9,9,9,1,2011276.013887,1823.768561
+CHAMPI,base,exact lead,66,0.5,historical,9,9,7,0.777778,782000.222818,925.00131
+CHAMPI,base,exact lead,72,0.5,native,8,8,8,1,1890585.159976,1756.390952
+CHAMPI,base,exact lead,72,0.5,historical,8,8,5,0.625,1170463.619094,1164.294331
+CHAMPI,base,window,24,0.67,native,36,36,26,0.722222,64134.916266,276.54651
+CHAMPI,base,window,24,0.67,historical,36,36,21,0.583333,42320.851074,186.558255
+CHAMPI,base,window,48,0.67,native,72,72,62,0.861111,451202.360074,709.016116
+CHAMPI,base,window,48,0.67,historical,72,72,52,0.722222,150301.106797,344.064728
+CHAMPI,base,window,72,0.67,native,107,107,97,0.906542,1221736.320291,1178.361103
+CHAMPI,base,window,72,0.67,historical,107,107,82,0.766355,446677.383941,579.039469
+CHAMPI,base,exact lead,6,0.67,native,9,9,7,0.777778,5559.620918,84.430939
+CHAMPI,base,exact lead,6,0.67,historical,9,9,4,0.444444,3301.913085,65.726307
+CHAMPI,base,exact lead,12,0.67,native,9,9,5,0.555556,22679.380554,174.232357
+CHAMPI,base,exact lead,12,0.67,historical,9,9,5,0.555556,19896.209572,147.431817
+CHAMPI,base,exact lead,18,0.67,native,9,9,7,0.777778,90081.143039,370.231645
+CHAMPI,base,exact lead,18,0.67,historical,9,9,5,0.555556,43259.742055,206.692299
+CHAMPI,base,exact lead,24,0.67,native,9,9,7,0.777778,138219.520552,477.291099
+CHAMPI,base,exact lead,24,0.67,historical,9,9,7,0.777778,102825.539584,326.382596
+CHAMPI,base,exact lead,30,0.67,native,9,9,9,1,394917.509324,796.549175
+CHAMPI,base,exact lead,30,0.67,historical,9,9,7,0.777778,169695.0176,442.94948
+CHAMPI,base,exact lead,36,0.67,native,9,9,9,1,591101.074329,1006.729816
+CHAMPI,base,exact lead,36,0.67,historical,9,9,8,0.888889,214049.50832,489.87941
+CHAMPI,base,exact lead,42,0.67,native,9,9,9,1,1057198.839886,1280.096937
+CHAMPI,base,exact lead,42,0.67,historical,9,9,8,0.888889,264536.397678,492.994753
+CHAMPI,base,exact lead,48,0.67,native,9,9,9,1,1309861.791988,1482.566961
+CHAMPI,base,exact lead,48,0.67,historical,9,9,8,0.888889,384844.526482,580.461163
+CHAMPI,base,exact lead,54,0.67,native,9,9,9,1,2163199.897635,1896.500992
+CHAMPI,base,exact lead,54,0.67,historical,9,9,8,0.888889,549281.042829,803.543211
+CHAMPI,base,exact lead,60,0.67,native,9,9,9,1,2650580.031622,2059.772239
+CHAMPI,base,exact lead,60,0.67,historical,9,9,9,1,900329.801772,1007.84947
+CHAMPI,base,exact lead,66,0.67,native,9,9,9,1,3346321.139375,2396.802317
+CHAMPI,base,exact lead,66,0.67,historical,9,9,8,0.888889,1174636.521413,1104.560356
+CHAMPI,base,exact lead,72,0.67,native,8,8,8,1,3099788.34102,2232.22472
+CHAMPI,base,exact lead,72,0.67,historical,8,8,5,0.625,1669321.762272,1367.623178
+CHAMPI,base,window,24,0.8,native,36,36,35,0.972222,108360.94146,357.840667
+CHAMPI,base,window,24,0.8,historical,36,36,29,0.805556,62477.499123,224.302953
+CHAMPI,base,window,48,0.8,native,72,72,71,0.986111,659484.498465,872.794722
+CHAMPI,base,window,48,0.8,historical,72,72,63,0.875,237583.912153,425.435946
+CHAMPI,base,window,72,0.8,native,107,107,106,0.990654,1565241.206474,1369.111647
+CHAMPI,base,window,72,0.8,historical,107,107,94,0.878505,759955.435372,730.025939
+CHAMPI,base,exact lead,6,0.8,native,9,9,9,1,8699.219099,105.781287
+CHAMPI,base,exact lead,6,0.8,historical,9,9,7,0.777778,5138.414454,82.674962
+CHAMPI,base,exact lead,12,0.8,native,9,9,8,0.888889,31546.03887,206.301558
+CHAMPI,base,exact lead,12,0.8,historical,9,9,8,0.888889,27365.046906,172.822641
+CHAMPI,base,exact lead,18,0.8,native,9,9,9,1,137936.866088,468.551188
+CHAMPI,base,exact lead,18,0.8,historical,9,9,5,0.555556,55728.352904,234.639855
+CHAMPI,base,exact lead,24,0.8,native,9,9,9,1,255261.641784,650.728634
+CHAMPI,base,exact lead,24,0.8,historical,9,9,9,1,161678.182226,407.074353
+CHAMPI,base,exact lead,30,0.8,native,9,9,9,1,528522.489525,936.785785
+CHAMPI,base,exact lead,30,0.8,historical,9,9,8,0.888889,222473.724343,510.849836
+CHAMPI,base,exact lead,36,0.8,native,9,9,9,1,854493.039948,1227.753341
+CHAMPI,base,exact lead,36,0.8,historical,9,9,8,0.888889,310742.904357,601.361854
+CHAMPI,base,exact lead,42,0.8,native,9,9,9,1,1540026.520066,1571.773008
+CHAMPI,base,exact lead,42,0.8,historical,9,9,9,1,480287.941078,662.179342
+CHAMPI,base,exact lead,48,0.8,native,9,9,9,1,1919390.172339,1814.682979
+CHAMPI,base,exact lead,48,0.8,historical,9,9,9,1,637256.730952,731.884722
+CHAMPI,base,exact lead,54,0.8,native,9,9,9,1,2757223.594343,2169.97287
+CHAMPI,base,exact lead,54,0.8,historical,9,9,8,0.888889,904777.452777,1010.731796
+CHAMPI,base,exact lead,60,0.8,native,9,9,9,1,3370512.169992,2327.017839
+CHAMPI,base,exact lead,60,0.8,historical,9,9,9,1,1753944.615823,1359.108326
+CHAMPI,base,exact lead,66,0.8,native,9,9,9,1,3960940.382601,2622.344947
+CHAMPI,base,exact lead,66,0.8,historical,9,9,9,1,2036377.688876,1391.695432
+CHAMPI,base,exact lead,72,0.8,native,8,8,8,1,3649979.985101,2447.46316
+CHAMPI,base,exact lead,72,0.8,historical,8,8,5,0.625,2744161.51157,1703.445928
+CHAMPI,base,window,24,0.9,native,36,36,36,1,168702.804281,467.165283
+CHAMPI,base,window,24,0.9,historical,36,36,35,0.972222,91627.256813,273.656661
+CHAMPI,base,window,48,0.9,native,72,72,72,1,970872.896262,1095.775852
+CHAMPI,base,window,48,0.9,historical,72,72,71,0.986111,419970.168457,553.247209
+CHAMPI,base,window,72,0.9,native,107,107,107,1,2130820.420844,1680.795973
+CHAMPI,base,window,72,0.9,historical,107,107,105,0.981308,1391675.438343,988.281663
+CHAMPI,base,exact lead,6,0.9,native,9,9,9,1,11343.175818,121.002008
+CHAMPI,base,exact lead,6,0.9,historical,9,9,9,1,8007.328458,103.089592
+CHAMPI,base,exact lead,12,0.9,native,9,9,9,1,48932.821391,262.852225
+CHAMPI,base,exact lead,12,0.9,historical,9,9,9,1,38115.636119,204.429459
+CHAMPI,base,exact lead,18,0.9,native,9,9,9,1,220178.359819,632.189114
+CHAMPI,base,exact lead,18,0.9,historical,9,9,8,0.888889,99976.659216,309.777826
+CHAMPI,base,exact lead,24,0.9,native,9,9,9,1,394356.860097,852.617787
+CHAMPI,base,exact lead,24,0.9,historical,9,9,9,1,220409.403461,477.329769
+CHAMPI,base,exact lead,30,0.9,native,9,9,9,1,756386.72471,1175.479148
+CHAMPI,base,exact lead,30,0.9,historical,9,9,9,1,358533.194957,650.394834
+CHAMPI,base,exact lead,36,0.9,native,9,9,9,1,1388801.264625,1598.828258
+CHAMPI,base,exact lead,36,0.9,historical,9,9,9,1,515624.659754,768.538957
+CHAMPI,base,exact lead,42,0.9,native,9,9,9,1,2363991.473034,1942.97874
+CHAMPI,base,exact lead,42,0.9,historical,9,9,9,1,938404.833641,922.449726
+CHAMPI,base,exact lead,48,0.9,native,9,9,9,1,2582992.490604,2180.259535
+CHAMPI,base,exact lead,48,0.9,historical,9,9,9,1,1180689.632053,989.967505
+CHAMPI,base,exact lead,54,0.9,native,9,9,9,1,3871156.312047,2601.40098
+CHAMPI,base,exact lead,54,0.9,historical,9,9,9,1,2080244.399778,1527.973129
+CHAMPI,base,exact lead,60,0.9,native,9,9,9,1,4058223.046602,2687.094494
+CHAMPI,base,exact lead,60,0.9,historical,9,9,9,1,2763679.792884,1736.981809
+CHAMPI,base,exact lead,66,0.9,native,9,9,9,1,5351623.879542,3177.796848
+CHAMPI,base,exact lead,66,0.9,historical,9,9,9,1,4158578.389754,2043.757407
+CHAMPI,base,exact lead,72,0.9,native,8,8,8,1,4820738.419468,3094.084609
+CHAMPI,base,exact lead,72,0.9,historical,8,8,7,0.875,4706112.066498,2266.740979
+CHAMPI,base,window,24,0.95,native,36,36,36,1,229703.068102,532.019205
+CHAMPI,base,window,24,0.95,historical,36,36,36,1,296169.051276,461.883913
+CHAMPI,base,window,48,0.95,native,72,72,72,1,1230977.307731,1209.089024
+CHAMPI,base,window,48,0.95,historical,72,72,72,1,1314083.548102,970.248784
+CHAMPI,base,window,72,0.95,native,107,107,107,1,2518702.190254,1809.822344
+CHAMPI,base,window,72,0.95,historical,107,107,107,1,3648066.396463,1707.616359
+CHAMPI,base,exact lead,6,0.95,native,9,9,9,1,13445.01981,132.070619
+CHAMPI,base,exact lead,6,0.95,historical,9,9,9,1,31570.332751,188.62855
+CHAMPI,base,exact lead,12,0.95,native,9,9,9,1,64533.666821,319.416189
+CHAMPI,base,exact lead,12,0.95,historical,9,9,9,1,85710.188466,293.086196
+CHAMPI,base,exact lead,18,0.95,native,9,9,9,1,315617.959377,724.285531
+CHAMPI,base,exact lead,18,0.95,historical,9,9,9,1,238135.268486,473.152598
+CHAMPI,base,exact lead,24,0.95,native,9,9,9,1,525215.6264,952.30448
+CHAMPI,base,exact lead,24,0.95,historical,9,9,9,1,829260.415401,892.668308
+CHAMPI,base,exact lead,30,0.95,native,9,9,9,1,952264.837145,1276.702874
+CHAMPI,base,exact lead,30,0.95,historical,9,9,9,1,957322.274442,1045.903425
+CHAMPI,base,exact lead,36,0.95,native,9,9,9,1,1845331.8497,1778.693877
+CHAMPI,base,exact lead,36,0.95,historical,9,9,9,1,1894528.846851,1444.002788
+CHAMPI,base,exact lead,42,0.95,native,9,9,9,1,2608650.608654,2023.774668
+CHAMPI,base,exact lead,42,0.95,historical,9,9,9,1,2831987.390863,1632.877464
+CHAMPI,base,exact lead,48,0.95,native,9,9,9,1,3522758.89394,2465.463955
+CHAMPI,base,exact lead,48,0.95,historical,9,9,9,1,3644153.667552,1791.67094
+CHAMPI,base,exact lead,54,0.95,native,9,9,9,1,4914264.666007,2870.715891
+CHAMPI,base,exact lead,54,0.95,historical,9,9,9,1,5819700.24084,2639.665282
+CHAMPI,base,exact lead,60,0.95,native,9,9,9,1,4671058.801205,2836.149562
+CHAMPI,base,exact lead,60,0.95,historical,9,9,9,1,8285175.827445,3278.342714
+CHAMPI,base,exact lead,66,0.95,native,9,9,9,1,5379689.383252,3184.584105
+CHAMPI,base,exact lead,66,0.95,historical,9,9,9,1,9835676.947212,3436.714497
+CHAMPI,base,exact lead,72,0.95,native,8,8,8,1,5773206.56829,3321.691877
+CHAMPI,base,exact lead,72,0.95,historical,8,8,8,1,10033013.977349,3583.066942
+CHAMPI,corrected,window,24,0.5,native,36,36,22,0.611111,39276.525238,204.475766
+CHAMPI,corrected,window,24,0.5,historical,36,36,19,0.527778,29264.126982,159.195594
+CHAMPI,corrected,window,48,0.5,native,72,72,56,0.777778,181187.269545,443.517438
+CHAMPI,corrected,window,48,0.5,historical,72,72,45,0.625,88054.437223,279.472401
+CHAMPI,corrected,window,72,0.5,native,107,107,87,0.813084,391561.344583,657.836783
+CHAMPI,corrected,window,72,0.5,historical,107,107,68,0.635514,250788.177724,435.422245
+CHAMPI,corrected,exact lead,6,0.5,native,9,9,7,0.777778,5149.022476,80.79313
+CHAMPI,corrected,exact lead,6,0.5,historical,9,9,4,0.444444,1773.369949,46.175639
+CHAMPI,corrected,exact lead,12,0.5,native,9,9,5,0.555556,16261.141017,146.639721
+CHAMPI,corrected,exact lead,12,0.5,historical,9,9,4,0.444444,12344.403936,116.167056
+CHAMPI,corrected,exact lead,18,0.5,native,9,9,4,0.444444,36555.494899,220.834953
+CHAMPI,corrected,exact lead,18,0.5,historical,9,9,5,0.555556,23300.753174,148.21939
+CHAMPI,corrected,exact lead,24,0.5,native,9,9,6,0.666667,99140.44256,369.63526
+CHAMPI,corrected,exact lead,24,0.5,historical,9,9,6,0.666667,79637.98087,326.22029
+CHAMPI,corrected,exact lead,30,0.5,native,9,9,8,0.888889,175004.707377,504.709475
+CHAMPI,corrected,exact lead,30,0.5,historical,9,9,8,0.888889,91113.418534,346.168931
+CHAMPI,corrected,exact lead,36,0.5,native,9,9,8,0.888889,244587.271986,617.051774
+CHAMPI,corrected,exact lead,36,0.5,historical,9,9,7,0.777778,144757.543261,405.90379
+CHAMPI,corrected,exact lead,42,0.5,native,9,9,9,1,394661.73429,760.195257
+CHAMPI,corrected,exact lead,42,0.5,historical,9,9,6,0.666667,158256.975668,429.475865
+CHAMPI,corrected,exact lead,48,0.5,native,9,9,9,1,478138.341752,848.279933
+CHAMPI,corrected,exact lead,48,0.5,historical,9,9,5,0.555556,193251.052389,417.448245
+CHAMPI,corrected,exact lead,54,0.5,native,9,9,8,0.888889,607924.763545,931.37262
+CHAMPI,corrected,exact lead,54,0.5,historical,9,9,5,0.555556,251594.220436,501.12199
+CHAMPI,corrected,exact lead,60,0.5,native,9,9,8,0.888889,732865.045202,1060.422065
+CHAMPI,corrected,exact lead,60,0.5,historical,9,9,6,0.666667,451209.580506,702.723222
+CHAMPI,corrected,exact lead,66,0.5,native,9,9,8,0.888889,990487.989765,1262.016678
+CHAMPI,corrected,exact lead,66,0.5,historical,9,9,7,0.777778,645925.984559,863.984804
+CHAMPI,corrected,exact lead,72,0.5,native,8,8,7,0.875,983760.034569,1146.372248
+CHAMPI,corrected,exact lead,72,0.5,historical,8,8,5,0.625,1044480.933372,982.212152
+CHAMPI,corrected,window,24,0.67,native,36,36,28,0.777778,59408.904337,252.555271
+CHAMPI,corrected,window,24,0.67,historical,36,36,22,0.611111,40748.852009,191.600623
+CHAMPI,corrected,window,48,0.67,native,72,72,63,0.875,278696.711216,552.004946
+CHAMPI,corrected,window,48,0.67,historical,72,72,51,0.708333,133816.374414,341.883078
+CHAMPI,corrected,window,72,0.67,native,107,107,98,0.915888,603087.949636,821.145279
+CHAMPI,corrected,window,72,0.67,historical,107,107,82,0.766355,416360.132004,547.327257
+CHAMPI,corrected,exact lead,6,0.67,native,9,9,9,1,7905.764108,98.790514
+CHAMPI,corrected,exact lead,6,0.67,historical,9,9,5,0.555556,3491.884407,64.4922
+CHAMPI,corrected,exact lead,12,0.67,native,9,9,7,0.777778,24519.477506,183.931943
+CHAMPI,corrected,exact lead,12,0.67,historical,9,9,4,0.444444,16070.758768,132.546561
+CHAMPI,corrected,exact lead,18,0.67,native,9,9,5,0.555556,59775.590807,278.904916
+CHAMPI,corrected,exact lead,18,0.67,historical,9,9,6,0.666667,41593.019371,201.827839
+CHAMPI,corrected,exact lead,24,0.67,native,9,9,7,0.777778,145434.784927,448.593712
+CHAMPI,corrected,exact lead,24,0.67,historical,9,9,7,0.777778,101839.745491,367.535893
+CHAMPI,corrected,exact lead,30,0.67,native,9,9,8,0.888889,260519.347963,617.443397
+CHAMPI,corrected,exact lead,30,0.67,historical,9,9,8,0.888889,143451.913938,430.067542
+CHAMPI,corrected,exact lead,36,0.67,native,9,9,9,1,413027.356526,811.291955
+CHAMPI,corrected,exact lead,36,0.67,historical,9,9,8,0.888889,203646.598575,481.625273
+CHAMPI,corrected,exact lead,42,0.67,native,9,9,9,1,633563.668218,960.775473
+CHAMPI,corrected,exact lead,42,0.67,historical,9,9,7,0.777778,249204.518961,539.365306
+CHAMPI,corrected,exact lead,48,0.67,native,9,9,9,1,684827.699676,1016.307655
+CHAMPI,corrected,exact lead,48,0.67,historical,9,9,6,0.666667,311232.5558,517.604007
+CHAMPI,corrected,exact lead,54,0.67,native,9,9,9,1,1059374.271287,1230.172088
+CHAMPI,corrected,exact lead,54,0.67,historical,9,9,8,0.888889,453337.878149,650.640475
+CHAMPI,corrected,exact lead,60,0.67,native,9,9,9,1,1060893.453189,1284.814648
+CHAMPI,corrected,exact lead,60,0.67,historical,9,9,8,0.888889,816440.852551,928.41849
+CHAMPI,corrected,exact lead,66,0.67,native,9,9,9,1,1540841.368985,1598.25335
+CHAMPI,corrected,exact lead,66,0.67,historical,9,9,9,1,1052800.076382,1069.816852
+CHAMPI,corrected,exact lead,72,0.67,native,8,8,8,1,1439283.195288,1387.378495
+CHAMPI,corrected,exact lead,72,0.67,historical,8,8,6,0.75,1751568.237865,1263.569066
+CHAMPI,corrected,window,24,0.8,native,36,36,35,0.972222,93603.094262,321.381291
+CHAMPI,corrected,window,24,0.8,historical,36,36,27,0.75,56306.394372,223.843408
+CHAMPI,corrected,window,48,0.8,native,72,72,71,0.986111,378829.553783,657.41111
+CHAMPI,corrected,window,48,0.8,historical,72,72,62,0.861111,213807.541367,425.99658
+CHAMPI,corrected,window,72,0.8,native,107,107,106,0.990654,847269.882929,978.851745
+CHAMPI,corrected,window,72,0.8,historical,107,107,95,0.88785,616040.651225,673.610137
+CHAMPI,corrected,exact lead,6,0.8,native,9,9,9,1,11800.676569,119.790712
+CHAMPI,corrected,exact lead,6,0.8,historical,9,9,7,0.777778,5476.053714,81.106824
+CHAMPI,corrected,exact lead,12,0.8,native,9,9,9,1,42028.286042,241.231909
+CHAMPI,corrected,exact lead,12,0.8,historical,9,9,6,0.666667,19301.205735,145.208445
+CHAMPI,corrected,exact lead,18,0.8,native,9,9,8,0.888889,102434.530448,375.257913
+CHAMPI,corrected,exact lead,18,0.8,historical,9,9,6,0.666667,56237.033778,229.632977
+CHAMPI,corrected,exact lead,24,0.8,native,9,9,9,1,218148.88399,549.244632
+CHAMPI,corrected,exact lead,24,0.8,historical,9,9,8,0.888889,144211.28426,439.425385
+CHAMPI,corrected,exact lead,30,0.8,native,9,9,9,1,367311.542743,734.688343
+CHAMPI,corrected,exact lead,30,0.8,historical,9,9,8,0.888889,206725.369995,517.781623
+CHAMPI,corrected,exact lead,36,0.8,native,9,9,9,1,613906.755304,992.766505
+CHAMPI,corrected,exact lead,36,0.8,historical,9,9,9,1,340786.444755,611.544507
+CHAMPI,corrected,exact lead,42,0.8,native,9,9,9,1,814654.788998,1100.26202
+CHAMPI,corrected,exact lead,42,0.8,historical,9,9,9,1,427337.390907,709.833036
+CHAMPI,corrected,exact lead,48,0.8,native,9,9,9,1,860350.966167,1146.046845
+CHAMPI,corrected,exact lead,48,0.8,historical,9,9,9,1,510385.547791,673.439839
+CHAMPI,corrected,exact lead,54,0.8,native,9,9,9,1,1191317.745206,1313.375049
+CHAMPI,corrected,exact lead,54,0.8,historical,9,9,9,1,693834.938295,835.322803
+CHAMPI,corrected,exact lead,60,0.8,native,9,9,9,1,1662635.007539,1608.549698
+CHAMPI,corrected,exact lead,60,0.8,historical,9,9,9,1,1237765.0829,1144.265383
+CHAMPI,corrected,exact lead,66,0.8,native,9,9,9,1,2086155.917399,1858.098462
+CHAMPI,corrected,exact lead,66,0.8,historical,9,9,9,1,1629011.93221,1332.49715
+CHAMPI,corrected,exact lead,72,0.8,native,8,8,8,1,2365146.446226,1797.915992
+CHAMPI,corrected,exact lead,72,0.8,historical,8,8,6,0.75,2309587.390252,1449.470363
+CHAMPI,corrected,window,24,0.9,native,36,36,36,1,153497.184381,413.947448
+CHAMPI,corrected,window,24,0.9,historical,36,36,29,0.805556,88111.330658,276.225677
+CHAMPI,corrected,window,48,0.9,native,72,72,72,1,586118.703166,823.431491
+CHAMPI,corrected,window,48,0.9,historical,72,72,65,0.902778,408996.608439,562.042848
+CHAMPI,corrected,window,72,0.9,native,107,107,107,1,1215291.7689,1189.283332
+CHAMPI,corrected,window,72,0.9,historical,107,107,98,0.915888,1176151.042952,909.87292
+CHAMPI,corrected,exact lead,6,0.9,native,9,9,9,1,15665.176975,140.257331
+CHAMPI,corrected,exact lead,6,0.9,historical,9,9,9,1,9590.023975,105.099774
+CHAMPI,corrected,exact lead,12,0.9,native,9,9,9,1,68806.190026,310.673993
+CHAMPI,corrected,exact lead,12,0.9,historical,9,9,6,0.666667,32303.601741,184.914142
+CHAMPI,corrected,exact lead,18,0.9,native,9,9,9,1,190858.882161,522.077342
+CHAMPI,corrected,exact lead,18,0.9,historical,9,9,6,0.666667,81039.644248,275.515553
+CHAMPI,corrected,exact lead,24,0.9,native,9,9,9,1,338658.488364,682.781125
+CHAMPI,corrected,exact lead,24,0.9,historical,9,9,8,0.888889,229512.052669,539.37324
+CHAMPI,corrected,exact lead,30,0.9,native,9,9,9,1,547135.903533,900.966425
+CHAMPI,corrected,exact lead,30,0.9,historical,9,9,9,1,413869.539779,709.457948
+CHAMPI,corrected,exact lead,36,0.9,native,9,9,9,1,1040573.5458,1292.841486
+CHAMPI,corrected,exact lead,36,0.9,historical,9,9,9,1,601041.011088,789.232052
+CHAMPI,corrected,exact lead,42,0.9,native,9,9,9,1,1229217.821181,1358.916442
+CHAMPI,corrected,exact lead,42,0.9,historical,9,9,9,1,877384.46585,980.007632
+CHAMPI,corrected,exact lead,48,0.9,native,9,9,9,1,1258033.617291,1378.937785
+CHAMPI,corrected,exact lead,48,0.9,historical,9,9,9,1,1027232.528165,912.742443
+CHAMPI,corrected,exact lead,54,0.9,native,9,9,9,1,1858994.400158,1650.747446
+CHAMPI,corrected,exact lead,54,0.9,historical,9,9,9,1,1676178.133952,1236.975087
+CHAMPI,corrected,exact lead,60,0.9,native,9,9,9,1,2357174.573275,1909.115914
+CHAMPI,corrected,exact lead,60,0.9,historical,9,9,9,1,2161077.326067,1506.286614
+CHAMPI,corrected,exact lead,66,0.9,native,9,9,9,1,2890396.439373,2194.339681
+CHAMPI,corrected,exact lead,66,0.9,historical,9,9,9,1,3598283.082471,1936.671933
+CHAMPI,corrected,exact lead,72,0.9,native,8,8,8,1,2984572.99113,2022.30273
+CHAMPI,corrected,exact lead,72,0.9,historical,8,8,6,0.75,3685069.863226,1846.239332
+CHAMPI,corrected,window,24,0.95,native,36,36,36,1,329155.005227,658.214428
+CHAMPI,corrected,window,24,0.95,historical,36,36,35,0.972222,519511.788058,639.626085
+CHAMPI,corrected,window,48,0.95,native,72,72,72,1,869406.570938,1059.385787
+CHAMPI,corrected,window,48,0.95,historical,72,72,71,0.986111,1464711.457363,1120.763928
+CHAMPI,corrected,window,72,0.95,native,107,107,107,1,1524007.155384,1393.244214
+CHAMPI,corrected,window,72,0.95,historical,107,107,106,0.990654,3792667.409556,1776.571037
+CHAMPI,corrected,exact lead,6,0.95,native,9,9,9,1,38023.463686,241.1625
+CHAMPI,corrected,exact lead,6,0.95,historical,9,9,9,1,40712.718421,201.430373
+CHAMPI,corrected,exact lead,12,0.95,native,9,9,9,1,141699.793076,522.425347
+CHAMPI,corrected,exact lead,12,0.95,historical,9,9,9,1,230009.843571,447.308925
+CHAMPI,corrected,exact lead,18,0.95,native,9,9,9,1,542267.995315,955.595705
+CHAMPI,corrected,exact lead,18,0.95,historical,9,9,8,0.888889,715606.959972,758.370963
+CHAMPI,corrected,exact lead,24,0.95,native,9,9,9,1,594628.768832,913.674159
+CHAMPI,corrected,exact lead,24,0.95,historical,9,9,9,1,1091717.630268,1151.39408
+CHAMPI,corrected,exact lead,30,0.95,native,9,9,9,1,629396.626197,966.122882
+CHAMPI,corrected,exact lead,30,0.95,historical,9,9,9,1,1949167.760038,1534.025887
+CHAMPI,corrected,exact lead,36,0.95,native,9,9,9,1,1337880.992204,1487.100305
+CHAMPI,corrected,exact lead,36,0.95,historical,9,9,9,1,1873823.457372,1419.166595
+CHAMPI,corrected,exact lead,42,0.95,native,9,9,9,1,1560428.655287,1539.78161
+CHAMPI,corrected,exact lead,42,0.95,historical,9,9,9,1,2798708.249006,1807.91144
+CHAMPI,corrected,exact lead,48,0.95,native,9,9,9,1,2110926.272904,1849.22379
+CHAMPI,corrected,exact lead,48,0.95,historical,9,9,9,1,3017945.040255,1646.50316
+CHAMPI,corrected,exact lead,54,0.95,native,9,9,9,1,2115002.168736,1741.540821
+CHAMPI,corrected,exact lead,54,0.95,historical,9,9,9,1,4703672.378978,2213.12846
+CHAMPI,corrected,exact lead,60,0.95,native,9,9,9,1,2737372.212445,2086.059789
+CHAMPI,corrected,exact lead,60,0.95,historical,9,9,9,1,7589601.788789,3114.486418
+CHAMPI,corrected,exact lead,66,0.95,native,9,9,9,1,3236425.187161,2334.730718
+CHAMPI,corrected,exact lead,66,0.95,historical,9,9,9,1,13930201.119757,4181.484438
+CHAMPI,corrected,exact lead,72,0.95,native,8,8,8,1,3459037.050434,2167.546532
+CHAMPI,corrected,exact lead,72,0.95,historical,8,8,8,1,8043113.788073,2977.025539
+SHANSHAN,base,window,24,0.5,native,91,92,34,0.373626,48923.546074,223.020052
+SHANSHAN,base,window,24,0.5,historical,91,92,40,0.43956,51531.061046,228.182225
+SHANSHAN,base,window,48,0.5,native,175,176,72,0.411429,351456.317732,586.285822
+SHANSHAN,base,window,48,0.5,historical,175,176,85,0.485714,288241.078516,509.347199
+SHANSHAN,base,window,72,0.5,native,251,252,118,0.47012,890605.770457,981.017077
+SHANSHAN,base,window,72,0.5,historical,251,252,129,0.513944,746556.193147,838.72883
+SHANSHAN,base,exact lead,6,0.5,native,23,24,6,0.26087,3709.42252,69.089942
+SHANSHAN,base,exact lead,6,0.5,historical,23,24,6,0.26087,4405.72657,74.248768
+SHANSHAN,base,exact lead,12,0.5,native,23,23,9,0.391304,17725.325499,151.865357
+SHANSHAN,base,exact lead,12,0.5,historical,23,23,10,0.434783,16525.491148,145.586606
+SHANSHAN,base,exact lead,18,0.5,native,23,23,13,0.565217,66043.052748,291.253237
+SHANSHAN,base,exact lead,18,0.5,historical,23,23,13,0.565217,56450.185405,275.082586
+SHANSHAN,base,exact lead,24,0.5,native,22,22,6,0.272727,110911.512505,387.001291
+SHANSHAN,base,exact lead,24,0.5,historical,22,22,11,0.5,132252.467427,426.430427
+SHANSHAN,base,exact lead,30,0.5,native,22,22,11,0.5,293131.999173,638.12186
+SHANSHAN,base,exact lead,30,0.5,historical,22,22,12,0.545455,247965.523287,595.495024
+SHANSHAN,base,exact lead,36,0.5,native,21,21,6,0.285714,482294.196581,852.462152
+SHANSHAN,base,exact lead,36,0.5,historical,21,21,11,0.52381,477745.455875,824.619529
+SHANSHAN,base,exact lead,42,0.5,native,21,21,12,0.571429,846204.191655,1106.710915
+SHANSHAN,base,exact lead,42,0.5,historical,21,21,11,0.52381,647446.154921,886.936709
+SHANSHAN,base,exact lead,48,0.5,native,20,20,9,0.45,1135272.13878,1356.193936
+SHANSHAN,base,exact lead,48,0.5,historical,20,20,11,0.55,833429.842305,966.380289
+SHANSHAN,base,exact lead,54,0.5,native,20,20,13,0.65,1796948.282924,1698.824858
+SHANSHAN,base,exact lead,54,0.5,historical,20,20,11,0.55,1234345.867017,1360.252582
+SHANSHAN,base,exact lead,60,0.5,native,19,19,11,0.578947,1886081.829222,1707.278488
+SHANSHAN,base,exact lead,60,0.5,historical,19,19,11,0.578947,1507137.911724,1496.988719
+SHANSHAN,base,exact lead,66,0.5,native,19,19,13,0.684211,2429927.856461,2034.891994
+SHANSHAN,base,exact lead,66,0.5,historical,19,19,10,0.526316,1979671.955576,1641.844943
+SHANSHAN,base,exact lead,72,0.5,native,18,18,9,0.5,2449669.060842,2142.085063
+SHANSHAN,base,exact lead,72,0.5,historical,18,18,12,0.666667,2555950.606689,1919.015858
+SHANSHAN,base,window,24,0.67,native,91,92,51,0.56044,74266.490607,279.512113
+SHANSHAN,base,window,24,0.67,historical,91,92,55,0.604396,90673.399586,300.980953
+SHANSHAN,base,window,48,0.67,native,175,176,112,0.64,540158.023726,740.534374
+SHANSHAN,base,window,48,0.67,historical,175,176,113,0.645714,484890.973591,657.946047
+SHANSHAN,base,window,72,0.67,native,251,252,180,0.717131,1466554.672981,1288.546582
+SHANSHAN,base,window,72,0.67,historical,251,252,171,0.681275,1179778.982678,1056.270125
+SHANSHAN,base,exact lead,6,0.67,native,23,24,11,0.478261,7669.832193,99.03935
+SHANSHAN,base,exact lead,6,0.67,historical,23,24,11,0.478261,7357.186802,96.20125
+SHANSHAN,base,exact lead,12,0.67,native,23,23,15,0.652174,27325.902756,188.550961
+SHANSHAN,base,exact lead,12,0.67,historical,23,23,14,0.608696,28470.717608,192.056794
+SHANSHAN,base,exact lead,18,0.67,native,23,23,16,0.695652,103286.844772,369.106558
+SHANSHAN,base,exact lead,18,0.67,historical,23,23,16,0.695652,92549.049871,352.482614
+SHANSHAN,base,exact lead,24,0.67,native,22,22,9,0.409091,162625.059623,469.617013
+SHANSHAN,base,exact lead,24,0.67,historical,22,22,14,0.636364,240845.882449,575.101437
+SHANSHAN,base,exact lead,30,0.67,native,22,22,17,0.772727,459859.06673,811.18897
+SHANSHAN,base,exact lead,30,0.67,historical,22,22,14,0.636364,390971.674574,746.627825
+SHANSHAN,base,exact lead,36,0.67,native,21,21,13,0.619048,754248.963462,1077.416874
+SHANSHAN,base,exact lead,36,0.67,historical,21,21,15,0.714286,754106.968653,1036.431273
+SHANSHAN,base,exact lead,42,0.67,native,21,21,19,0.904762,1323441.067142,1414.360452
+SHANSHAN,base,exact lead,42,0.67,historical,21,21,15,0.714286,1005304.941455,1111.659972
+SHANSHAN,base,exact lead,48,0.67,native,20,20,12,0.6,1701050.669802,1699.221599
+SHANSHAN,base,exact lead,48,0.67,historical,20,20,14,0.7,1552780.703158,1310.778163
+SHANSHAN,base,exact lead,54,0.67,native,20,20,19,0.95,2828968.520041,2214.753246
+SHANSHAN,base,exact lead,54,0.67,historical,20,20,14,0.7,1895367.409084,1675.486898
+SHANSHAN,base,exact lead,60,0.67,native,19,19,17,0.894737,3295172.499806,2351.631652
+SHANSHAN,base,exact lead,60,0.67,historical,19,19,14,0.736842,2502626.869922,1914.475708
+SHANSHAN,base,exact lead,66,0.67,native,19,19,17,0.894737,4191013.605297,2794.694436
+SHANSHAN,base,exact lead,66,0.67,historical,19,19,15,0.789474,3097431.797469,2033.677518
+SHANSHAN,base,exact lead,72,0.67,native,18,18,15,0.833333,4153370.131575,2875.356445
+SHANSHAN,base,exact lead,72,0.67,historical,18,18,15,0.833333,3720007.856211,2303.255218
+SHANSHAN,base,window,24,0.8,native,91,92,70,0.769231,128376.930447,369.127102
+SHANSHAN,base,window,24,0.8,historical,91,92,69,0.758242,129136.677062,360.134653
+SHANSHAN,base,window,48,0.8,native,175,176,149,0.851429,804718.109232,934.512578
+SHANSHAN,base,window,48,0.8,historical,175,176,133,0.76,781441.615985,817.431731
+SHANSHAN,base,window,72,0.8,native,251,252,221,0.880478,1909525.685378,1525.194355
+SHANSHAN,base,window,72,0.8,historical,251,252,207,0.824701,1951016.139893,1326.528008
+SHANSHAN,base,exact lead,6,0.8,native,23,24,19,0.826087,11980.192337,124.032482
+SHANSHAN,base,exact lead,6,0.8,historical,23,24,17,0.73913,9581.427882,109.942108
+SHANSHAN,base,exact lead,12,0.8,native,23,23,16,0.695652,38239.548073,223.549807
+SHANSHAN,base,exact lead,12,0.8,historical,23,23,18,0.782609,45285.998708,240.857718
+SHANSHAN,base,exact lead,18,0.8,native,23,23,20,0.869565,159997.791989,472.839285
+SHANSHAN,base,exact lead,18,0.8,historical,23,23,19,0.826087,140225.125279,431.868623
+SHANSHAN,base,exact lead,24,0.8,native,22,22,15,0.681818,311240.792068,669.130458
+SHANSHAN,base,exact lead,24,0.8,historical,22,22,15,0.681818,330195.859983,671.403594
+SHANSHAN,base,exact lead,30,0.8,native,22,22,20,0.909091,629203.425484,976.046076
+SHANSHAN,base,exact lead,30,0.8,historical,22,22,15,0.681818,559100.548974,895.587944
+SHANSHAN,base,exact lead,36,0.8,native,21,21,20,0.952381,1117556.085893,1346.792516
+SHANSHAN,base,exact lead,36,0.8,historical,21,21,18,0.857143,1093447.215705,1244.457145
+SHANSHAN,base,exact lead,42,0.8,native,21,21,20,0.952381,1980265.962239,1799.654277
+SHANSHAN,base,exact lead,42,0.8,historical,21,21,16,0.761905,1728888.178342,1441.196208
+SHANSHAN,base,exact lead,48,0.8,native,20,20,19,0.95,2512331.50368,2120.036924
+SHANSHAN,base,exact lead,48,0.8,historical,20,20,15,0.75,2671579.491616,1708.832221
+SHANSHAN,base,exact lead,54,0.8,native,20,20,19,0.95,3665514.689497,2581.504567
+SHANSHAN,base,exact lead,54,0.8,historical,20,20,18,0.9,3128176.163895,2102.829039
+SHANSHAN,base,exact lead,60,0.8,native,19,19,18,0.947368,4263862.801558,2736.242508
+SHANSHAN,base,exact lead,60,0.8,historical,19,19,19,1,4578891.022122,2530.648314
+SHANSHAN,base,exact lead,66,0.8,native,19,19,18,0.947368,5026348.203416,3100.650346
+SHANSHAN,base,exact lead,66,0.8,historical,19,19,19,1,5252149.754595,2583.138092
+SHANSHAN,base,exact lead,72,0.8,native,18,18,17,0.944444,4924498.61277,3152.945915
+SHANSHAN,base,exact lead,72,0.8,historical,18,18,18,1,5755526.126685,2816.080809
+SHANSHAN,base,window,24,0.9,native,91,92,83,0.912088,200945.182547,517.709579
+SHANSHAN,base,window,24,0.9,historical,91,92,78,0.857143,203558.911913,459.819007
+SHANSHAN,base,window,48,0.9,native,175,176,166,0.948571,1229498.514565,1251.756745
+SHANSHAN,base,window,48,0.9,historical,175,176,155,0.885714,1126396.304168,993.858473
+SHANSHAN,base,window,72,0.9,native,251,252,242,0.964143,2668758.525828,1959.398567
+SHANSHAN,base,window,72,0.9,historical,251,252,231,0.920319,2730459.674491,1588.731434
+SHANSHAN,base,exact lead,6,0.9,native,23,24,21,0.913043,15661.437296,141.537054
+SHANSHAN,base,exact lead,6,0.9,historical,23,24,19,0.826087,17392.485152,144.400491
+SHANSHAN,base,exact lead,12,0.9,native,23,23,17,0.73913,58837.130832,282.275717
+SHANSHAN,base,exact lead,12,0.9,historical,23,23,21,0.913043,87605.295723,337.003323
+SHANSHAN,base,exact lead,18,0.9,native,23,23,23,1,257779.539727,760.932813
+SHANSHAN,base,exact lead,18,0.9,historical,23,23,21,0.913043,253839.467531,576.377799
+SHANSHAN,base,exact lead,24,0.9,native,22,22,22,1,483800.687779,902.837419
+SHANSHAN,base,exact lead,24,0.9,historical,22,22,17,0.772727,466845.64867,796.116022
+SHANSHAN,base,exact lead,30,0.9,native,22,22,22,1,920328.941888,1283.78243
+SHANSHAN,base,exact lead,30,0.9,historical,22,22,19,0.863636,823088.677397,1083.243702
+SHANSHAN,base,exact lead,36,0.9,native,21,21,21,1,1921538.950263,1908.654838
+SHANSHAN,base,exact lead,36,0.9,historical,21,21,19,0.904762,1432861.115727,1419.478087
+SHANSHAN,base,exact lead,42,0.9,native,21,21,21,1,3254187.741361,2412.036777
+SHANSHAN,base,exact lead,42,0.9,historical,21,21,20,0.952381,2573185.586728,1771.23684
+SHANSHAN,base,exact lead,48,0.9,native,20,20,19,0.95,3396936.559575,2648.40607
+SHANSHAN,base,exact lead,48,0.9,historical,20,20,19,0.95,3818028.029549,2062.266417
+SHANSHAN,base,exact lead,54,0.9,native,20,20,20,1,5355387.80286,3356.715946
+SHANSHAN,base,exact lead,54,0.9,historical,20,20,20,1,4728331.518872,2579.682469
+SHANSHAN,base,exact lead,60,0.9,native,19,19,19,1,5128594.354806,3249.897369
+SHANSHAN,base,exact lead,60,0.9,historical,19,19,19,1,5918248.458244,2904.228247
+SHANSHAN,base,exact lead,66,0.9,native,19,19,19,1,6881379.662006,3938.637604
+SHANSHAN,base,exact lead,66,0.9,historical,19,19,19,1,7423799.117405,3123.604829
+SHANSHAN,base,exact lead,72,0.9,native,18,18,18,1,6633271.530961,3835.284808
+SHANSHAN,base,exact lead,72,0.9,historical,18,18,18,1,7786693.930735,3262.437731
+SHANSHAN,base,window,24,0.95,native,91,92,88,0.967033,310480.243421,626.998945
+SHANSHAN,base,window,24,0.95,historical,91,92,90,0.989011,390450.319567,627.158075
+SHANSHAN,base,window,48,0.95,native,175,176,172,0.982857,1641345.623892,1425.88823
+SHANSHAN,base,window,48,0.95,historical,175,176,174,0.994286,1684366.689454,1248.212646
+SHANSHAN,base,window,72,0.95,native,251,252,248,0.988048,3261817.358799,2163.212859
+SHANSHAN,base,window,72,0.95,historical,251,252,250,0.996016,4036975.263327,1988.627878
+SHANSHAN,base,exact lead,6,0.95,native,23,24,21,0.913043,18595.049716,154.34303
+SHANSHAN,base,exact lead,6,0.95,historical,23,24,22,0.956522,42553.335407,222.246243
+SHANSHAN,base,exact lead,12,0.95,native,23,23,22,0.956522,77049.73153,344.46971
+SHANSHAN,base,exact lead,12,0.95,historical,23,23,23,1,143480.248635,430.398586
+SHANSHAN,base,exact lead,18,0.95,native,23,23,23,1,443384.539454,904.601755
+SHANSHAN,base,exact lead,18,0.95,historical,23,23,23,1,414307.942576,740.07768
+SHANSHAN,base,exact lead,24,0.95,native,22,22,22,1,720728.535236,1126.289575
+SHANSHAN,base,exact lead,24,0.95,historical,22,22,22,1,987414.725834,1138.125778
+SHANSHAN,base,exact lead,30,0.95,native,22,22,22,1,1274823.137625,1494.36869
+SHANSHAN,base,exact lead,30,0.95,historical,22,22,22,1,1269262.9452,1339.622695
+SHANSHAN,base,exact lead,36,0.95,native,21,21,21,1,2701865.49079,2143.96197
+SHANSHAN,base,exact lead,36,0.95,historical,21,21,21,1,2354881.551146,1823.510015
+SHANSHAN,base,exact lead,42,0.95,native,21,21,21,1,3665900.148476,2515.555573
+SHANSHAN,base,exact lead,42,0.95,historical,21,21,21,1,3630480.643128,2117.213566
+SHANSHAN,base,exact lead,48,0.95,native,20,20,20,1,4860629.728871,3087.377829
+SHANSHAN,base,exact lead,48,0.95,historical,20,20,20,1,5280840.034985,2456.94669
+SHANSHAN,base,exact lead,54,0.95,native,20,20,20,1,6992535.236496,3685.17824
+SHANSHAN,base,exact lead,54,0.95,historical,20,20,20,1,7252416.790376,3272.434604
+SHANSHAN,base,exact lead,60,0.95,native,19,19,19,1,6077435.526495,3533.925097
+SHANSHAN,base,exact lead,60,0.95,historical,19,19,19,1,8858908.142342,3633.149176
+SHANSHAN,base,exact lead,66,0.95,native,19,19,19,1,6935089.837432,3949.101909
+SHANSHAN,base,exact lead,66,0.95,historical,19,19,19,1,10862032.917255,3881.488042
+SHANSHAN,base,exact lead,72,0.95,native,18,18,18,1,8021777.012937,4308.606079
+SHANSHAN,base,exact lead,72,0.95,historical,18,18,18,1,11042800.25004,4026.754719
+SHANSHAN,corrected,window,24,0.5,native,91,92,48,0.527473,48654.802427,225.67151
+SHANSHAN,corrected,window,24,0.5,historical,91,92,42,0.461538,49074.444044,206.973258
+SHANSHAN,corrected,window,48,0.5,native,175,176,87,0.497143,232200.816685,500.909711
+SHANSHAN,corrected,window,48,0.5,historical,175,176,95,0.542857,298921.405393,500.321159
+SHANSHAN,corrected,window,72,0.5,native,251,252,121,0.482072,513289.913046,721.918604
+SHANSHAN,corrected,window,72,0.5,historical,251,252,148,0.589641,765534.687958,807.556091
+SHANSHAN,corrected,exact lead,6,0.5,native,23,24,12,0.521739,6870.732509,93.194361
+SHANSHAN,corrected,exact lead,6,0.5,historical,23,24,7,0.304348,4341.609103,68.751534
+SHANSHAN,corrected,exact lead,12,0.5,native,23,23,13,0.565217,21513.80922,174.362253
+SHANSHAN,corrected,exact lead,12,0.5,historical,23,23,11,0.478261,14377.354834,126.418431
+SHANSHAN,corrected,exact lead,18,0.5,native,23,23,12,0.521739,47539.604761,241.776284
+SHANSHAN,corrected,exact lead,18,0.5,historical,23,23,12,0.521739,45128.173633,223.794437
+SHANSHAN,corrected,exact lead,24,0.5,native,22,22,11,0.5,121878.711434,400.975036
+SHANSHAN,corrected,exact lead,24,0.5,historical,22,22,12,0.545455,136240.465631,418.108419
+SHANSHAN,corrected,exact lead,30,0.5,native,22,22,11,0.5,225900.270843,581.384786
+SHANSHAN,corrected,exact lead,30,0.5,historical,22,22,13,0.590909,320555.364783,650.138264
+SHANSHAN,corrected,exact lead,36,0.5,native,21,21,9,0.428571,317523.872207,720.228351
+SHANSHAN,corrected,exact lead,36,0.5,historical,21,21,13,0.619048,442281.512559,738.879925
+SHANSHAN,corrected,exact lead,42,0.5,native,21,21,10,0.47619,525243.77747,913.936033
+SHANSHAN,corrected,exact lead,42,0.5,historical,21,21,14,0.666667,650727.174285,929.707949
+SHANSHAN,corrected,exact lead,48,0.5,native,20,20,9,0.45,676981.464865,1000.758737
+SHANSHAN,corrected,exact lead,48,0.5,historical,20,20,13,0.65,892003.554342,968.912458
+SHANSHAN,corrected,exact lead,54,0.5,native,20,20,10,0.5,867722.934677,1095.655744
+SHANSHAN,corrected,exact lead,54,0.5,historical,20,20,14,0.7,1162706.327964,1159.871289
+SHANSHAN,corrected,exact lead,60,0.5,native,19,19,9,0.473684,1001386.622132,1211.242567
+SHANSHAN,corrected,exact lead,60,0.5,historical,19,19,13,0.684211,1725869.41735,1599.397781
+SHANSHAN,corrected,exact lead,66,0.5,native,19,19,8,0.421053,1365250.233725,1236.361771
+SHANSHAN,corrected,exact lead,66,0.5,historical,19,19,13,0.684211,2164171.207824,1661.784209
+SHANSHAN,corrected,exact lead,72,0.5,native,18,18,7,0.388889,1437781.461098,1395.820707
+SHANSHAN,corrected,exact lead,72,0.5,historical,18,18,13,0.722222,2370725.683114,1665.582912
+SHANSHAN,corrected,window,24,0.67,native,91,92,61,0.67033,74836.123369,280.584601
+SHANSHAN,corrected,window,24,0.67,historical,91,92,56,0.615385,83463.328029,272.682443
+SHANSHAN,corrected,window,48,0.67,native,175,176,112,0.64,359640.854914,626.284009
+SHANSHAN,corrected,window,48,0.67,historical,175,176,119,0.68,459409.834024,622.576225
+SHANSHAN,corrected,window,72,0.67,native,251,252,155,0.61753,795678.264624,900.787183
+SHANSHAN,corrected,window,72,0.67,historical,251,252,180,0.717131,1185472.785739,998.102098
+SHANSHAN,corrected,exact lead,6,0.67,native,23,24,18,0.782609,10638.024148,116.309697
+SHANSHAN,corrected,exact lead,6,0.67,historical,23,24,11,0.478261,7901.843954,93.64874
+SHANSHAN,corrected,exact lead,12,0.67,native,23,23,16,0.695652,32755.124153,215.134622
+SHANSHAN,corrected,exact lead,12,0.67,historical,23,23,15,0.652174,28997.455297,181.384011
+SHANSHAN,corrected,exact lead,18,0.67,native,23,23,14,0.608696,79785.396763,312.565941
+SHANSHAN,corrected,exact lead,18,0.67,historical,23,23,15,0.652174,72840.827929,283.654025
+SHANSHAN,corrected,exact lead,24,0.67,native,22,22,13,0.590909,180771.849549,487.316485
+SHANSHAN,corrected,exact lead,24,0.67,historical,22,22,15,0.681818,230506.360249,543.832113
+SHANSHAN,corrected,exact lead,30,0.67,native,22,22,14,0.636364,334870.453398,710.563484
+SHANSHAN,corrected,exact lead,30,0.67,historical,22,22,17,0.772727,478059.828117,794.573829
+SHANSHAN,corrected,exact lead,36,0.67,native,21,21,13,0.619048,540087.921536,943.070714
+SHANSHAN,corrected,exact lead,36,0.67,historical,21,21,15,0.714286,660469.978129,898.943659
+SHANSHAN,corrected,exact lead,42,0.67,native,21,21,13,0.619048,848188.744368,1167.546103
+SHANSHAN,corrected,exact lead,42,0.67,historical,21,21,16,0.761905,968576.816392,1132.587269
+SHANSHAN,corrected,exact lead,48,0.67,native,20,20,11,0.55,980305.121235,1205.557653
+SHANSHAN,corrected,exact lead,48,0.67,historical,20,20,15,0.75,1403712.96,1199.698164
+SHANSHAN,corrected,exact lead,54,0.67,native,20,20,12,0.6,1531817.067254,1458.983807
+SHANSHAN,corrected,exact lead,54,0.67,historical,20,20,16,0.8,1904445.619682,1456.068707
+SHANSHAN,corrected,exact lead,60,0.67,native,19,19,10,0.526316,1449382.75437,1455.354331
+SHANSHAN,corrected,exact lead,60,0.67,historical,19,19,15,0.789474,2679423.561052,1971.101227
+SHANSHAN,corrected,exact lead,66,0.67,native,19,19,12,0.631579,2128073.167611,1550.907706
+SHANSHAN,corrected,exact lead,66,0.67,historical,19,19,15,0.789474,3050305.453669,1929.367362
+SHANSHAN,corrected,exact lead,72,0.67,native,18,18,9,0.5,2120560.608222,1677.734816
+SHANSHAN,corrected,exact lead,72,0.67,historical,18,18,15,0.833333,3900176.92184,2130.139441
+SHANSHAN,corrected,window,24,0.8,native,91,92,76,0.835165,118621.593172,360.358732
+SHANSHAN,corrected,window,24,0.8,historical,91,92,68,0.747253,121061.465658,327.82447
+SHANSHAN,corrected,window,48,0.8,native,175,176,141,0.805714,492395.118753,748.506734
+SHANSHAN,corrected,window,48,0.8,historical,175,176,137,0.782857,707312.759482,766.690901
+SHANSHAN,corrected,window,72,0.8,native,251,252,193,0.768924,1137376.424277,1088.926263
+SHANSHAN,corrected,window,72,0.8,historical,251,252,209,0.832669,1694414.747142,1199.108978
+SHANSHAN,corrected,exact lead,6,0.8,native,23,24,21,0.913043,16158.067319,143.404635
+SHANSHAN,corrected,exact lead,6,0.8,historical,23,24,15,0.652174,9736.532467,104.052979
+SHANSHAN,corrected,exact lead,12,0.8,native,23,23,21,0.913043,55899.032365,282.045129
+SHANSHAN,corrected,exact lead,12,0.8,historical,23,23,19,0.826087,39560.539705,212.121998
+SHANSHAN,corrected,exact lead,18,0.8,native,23,23,19,0.826087,135859.35475,417.529678
+SHANSHAN,corrected,exact lead,18,0.8,historical,23,23,17,0.73913,121324.026793,365.68438
+SHANSHAN,corrected,exact lead,24,0.8,native,22,22,15,0.681818,273294.84212,609.278066
+SHANSHAN,corrected,exact lead,24,0.8,historical,22,22,17,0.772727,322377.640851,643.148252
+SHANSHAN,corrected,exact lead,30,0.8,native,22,22,17,0.772727,475844.481783,853.363282
+SHANSHAN,corrected,exact lead,30,0.8,historical,22,22,19,0.863636,695170.784848,955.940894
+SHANSHAN,corrected,exact lead,36,0.8,native,21,21,16,0.761905,809722.038876,1153.827843
+SHANSHAN,corrected,exact lead,36,0.8,historical,21,21,17,0.809524,1124442.661888,1165.091119
+SHANSHAN,corrected,exact lead,42,0.8,native,21,21,18,0.857143,1094399.083472,1336.384667
+SHANSHAN,corrected,exact lead,42,0.8,historical,21,21,17,0.809524,1463985.816703,1384.926279
+SHANSHAN,corrected,exact lead,48,0.8,native,20,20,14,0.7,1245972.931734,1356.378944
+SHANSHAN,corrected,exact lead,48,0.8,historical,20,20,16,0.8,2155619.21087,1487.890799
+SHANSHAN,corrected,exact lead,54,0.8,native,20,20,12,0.6,1729609.561374,1561.774416
+SHANSHAN,corrected,exact lead,54,0.8,historical,20,20,19,0.95,2778364.245549,1778.18919
+SHANSHAN,corrected,exact lead,60,0.8,native,19,19,13,0.684211,2313711.771617,1866.223617
+SHANSHAN,corrected,exact lead,60,0.8,historical,19,19,18,0.947368,3748281.382926,2314.673559
+SHANSHAN,corrected,exact lead,66,0.8,native,19,19,14,0.736842,2940188.208099,1849.226448
+SHANSHAN,corrected,exact lead,66,0.8,historical,19,19,18,0.947368,4476380.667941,2317.687317
+SHANSHAN,corrected,exact lead,72,0.8,native,18,18,13,0.722222,3605335.881639,2250.154109
+SHANSHAN,corrected,exact lead,72,0.8,historical,18,18,17,0.944444,4982361.374769,2401.489176
+SHANSHAN,corrected,window,24,0.9,native,91,92,84,0.923077,195856.861531,466.345473
+SHANSHAN,corrected,window,24,0.9,historical,91,92,78,0.857143,195221.529215,416.737714
+SHANSHAN,corrected,window,48,0.9,native,175,176,160,0.914286,774972.536516,945.990146
+SHANSHAN,corrected,window,48,0.9,historical,175,176,153,0.874286,1091937.692411,957.197598
+SHANSHAN,corrected,window,72,0.9,native,251,252,225,0.896414,1654956.279453,1334.111735
+SHANSHAN,corrected,window,72,0.9,historical,251,252,226,0.900398,2439807.495667,1454.452256
+SHANSHAN,corrected,exact lead,6,0.9,native,23,24,21,0.913043,21704.241664,167.55361
+SHANSHAN,corrected,exact lead,6,0.9,historical,23,24,20,0.869565,16335.687602,134.029415
+SHANSHAN,corrected,exact lead,12,0.9,native,23,23,21,0.913043,91398.897091,363.850219
+SHANSHAN,corrected,exact lead,12,0.9,historical,23,23,20,0.869565,69008.285584,281.846944
+SHANSHAN,corrected,exact lead,18,0.9,native,23,23,22,0.956522,249374.353172,573.565753
+SHANSHAN,corrected,exact lead,18,0.9,historical,23,23,20,0.869565,191802.998361,459.734773
+SHANSHAN,corrected,exact lead,24,0.9,native,22,22,20,0.909091,431181.45841,773.778987
+SHANSHAN,corrected,exact lead,24,0.9,historical,22,22,18,0.818182,517762.673317,808.367088
+SHANSHAN,corrected,exact lead,30,0.9,native,22,22,20,0.909091,714746.579451,1058.184151
+SHANSHAN,corrected,exact lead,30,0.9,historical,22,22,20,0.909091,1204405.657743,1241.709597
+SHANSHAN,corrected,exact lead,36,0.9,native,21,21,20,0.952381,1403551.359328,1516.918772
+SHANSHAN,corrected,exact lead,36,0.9,historical,21,21,18,0.857143,1535319.238529,1361.837028
+SHANSHAN,corrected,exact lead,42,0.9,native,21,21,20,0.952381,1683842.437785,1668.305254
+SHANSHAN,corrected,exact lead,42,0.9,historical,21,21,19,0.904762,2303371.059472,1734.952033
+SHANSHAN,corrected,exact lead,48,0.9,native,20,20,16,0.8,1861876.250181,1647.054083
+SHANSHAN,corrected,exact lead,48,0.9,historical,20,20,18,0.9,3310725.814251,1861.813317
+SHANSHAN,corrected,exact lead,54,0.9,native,20,20,18,0.9,2770096.850527,1989.156043
+SHANSHAN,corrected,exact lead,54,0.9,historical,20,20,19,0.95,4046400.918763,2159.64755
+SHANSHAN,corrected,exact lead,60,0.9,native,19,19,16,0.842105,3338128.568973,2256.668742
+SHANSHAN,corrected,exact lead,60,0.9,historical,19,19,19,1,4947172.611899,2646.856243
+SHANSHAN,corrected,exact lead,66,0.9,native,19,19,16,0.842105,4129167.090151,2172.143894
+SHANSHAN,corrected,exact lead,66,0.9,historical,19,19,18,0.947368,6820160.782024,2878.829384
+SHANSHAN,corrected,exact lead,72,0.9,native,18,18,15,0.833333,4582959.873253,2521.289389
+SHANSHAN,corrected,exact lead,72,0.9,historical,18,18,17,0.944444,6488624.021148,2743.164366
+SHANSHAN,corrected,window,24,0.95,native,91,92,91,1,428173.084603,762.69171
+SHANSHAN,corrected,window,24,0.95,historical,91,92,87,0.956044,513274.838155,654.700716
+SHANSHAN,corrected,window,48,0.95,native,175,176,173,0.988571,1171280.735076,1232.726035
+SHANSHAN,corrected,window,48,0.95,historical,175,176,169,0.965714,1783559.568741,1278.580228
+SHANSHAN,corrected,window,72,0.95,native,251,252,242,0.964143,2099474.012888,1581.265892
+SHANSHAN,corrected,window,72,0.95,historical,251,252,245,0.976096,4243738.706548,1944.212136
+SHANSHAN,corrected,exact lead,6,0.95,native,23,24,23,1,55059.694843,317.654041
+SHANSHAN,corrected,exact lead,6,0.95,historical,23,24,21,0.913043,44278.920919,212.37792
+SHANSHAN,corrected,exact lead,12,0.95,native,23,23,23,1,190298.552353,653.685949
+SHANSHAN,corrected,exact lead,12,0.95,historical,23,23,23,1,234951.336849,478.900319
+SHANSHAN,corrected,exact lead,18,0.95,native,23,23,23,1,709626.028568,1042.306069
+SHANSHAN,corrected,exact lead,18,0.95,historical,23,23,22,0.956522,639347.741719,771.441093
+SHANSHAN,corrected,exact lead,24,0.95,native,22,22,22,1,772686.925287,1049.594832
+SHANSHAN,corrected,exact lead,24,0.95,historical,22,22,21,0.954545,1162759.831086,1178.873662
+SHANSHAN,corrected,exact lead,30,0.95,native,22,22,21,0.954545,824586.199013,1137.145153
+SHANSHAN,corrected,exact lead,30,0.95,historical,22,22,22,1,2573239.898613,1796.15043
+SHANSHAN,corrected,exact lead,36,0.95,native,21,21,21,1,1811889.586473,1749.407261
+SHANSHAN,corrected,exact lead,36,0.95,historical,21,21,20,0.952381,2404603.781915,1733.54884
+SHANSHAN,corrected,exact lead,42,0.95,native,21,21,20,0.952381,2160865.472565,1904.237887
+SHANSHAN,corrected,exact lead,42,0.95,historical,21,21,20,0.952381,3473413.081976,2157.044443
+SHANSHAN,corrected,exact lead,48,0.95,native,20,20,20,1,3222081.266063,2228.918449
+SHANSHAN,corrected,exact lead,48,0.95,historical,20,20,20,1,4268264.117318,2147.800314
+SHANSHAN,corrected,exact lead,54,0.95,native,20,20,18,0.9,3162657.791844,2118.512977
+SHANSHAN,corrected,exact lead,54,0.95,historical,20,20,20,1,5787295.896753,2603.150727
+SHANSHAN,corrected,exact lead,60,0.95,native,19,19,17,0.894737,3898529.796616,2441.427109
+SHANSHAN,corrected,exact lead,60,0.95,historical,19,19,19,1,8651577.019026,3540.036299
+SHANSHAN,corrected,exact lead,66,0.95,native,19,19,17,0.894737,4642524.47473,2316.833551
+SHANSHAN,corrected,exact lead,66,0.95,historical,19,19,19,1,16035908.972384,4467.605022
+SHANSHAN,corrected,exact lead,72,0.95,native,18,18,17,0.944444,5358925.644677,2688.526147
+SHANSHAN,corrected,exact lead,72,0.95,historical,18,18,18,1,9347074.391222,3335.417039
+YAGI,base,window,24,0.5,native,74,74,50,0.675676,44786.371012,210.770748
+YAGI,base,window,24,0.5,historical,74,74,32,0.432432,26813.41211,148.384421
+YAGI,base,window,48,0.5,native,140,140,105,0.75,231122.298376,491.428238
+YAGI,base,window,48,0.5,historical,140,140,69,0.492857,177786.079111,372.040889
+YAGI,base,window,72,0.5,native,198,198,156,0.787879,561725.010605,765.497871
+YAGI,base,window,72,0.5,historical,198,198,107,0.540404,511069.028202,646.405506
+YAGI,base,exact lead,6,0.5,native,19,19,10,0.526316,3731.112289,68.958337
+YAGI,base,exact lead,6,0.5,historical,19,19,9,0.473684,3987.581307,66.94448
+YAGI,base,exact lead,12,0.5,native,19,19,12,0.631579,20538.107609,159.199184
+YAGI,base,exact lead,12,0.5,historical,19,19,7,0.368421,7257.826373,86.398487
+YAGI,base,exact lead,18,0.5,native,18,18,15,0.833333,63761.535922,272.591817
+YAGI,base,exact lead,18,0.5,historical,18,18,6,0.333333,28779.539594,169.035029
+YAGI,base,exact lead,24,0.5,native,18,18,13,0.722222,94742.70168,353.077208
+YAGI,base,exact lead,24,0.5,historical,18,18,10,0.555556,69583.224307,279.12779
+YAGI,base,exact lead,30,0.5,native,17,17,14,0.823529,225231.348928,576.277357
+YAGI,base,exact lead,30,0.5,historical,17,17,9,0.529412,142877.480714,433.941628
+YAGI,base,exact lead,36,0.5,native,17,17,12,0.705882,327393.124357,700.804396
+YAGI,base,exact lead,36,0.5,historical,17,17,8,0.470588,237673.217908,567.741459
+YAGI,base,exact lead,42,0.5,native,16,16,15,0.9375,539985.617325,903.361187
+YAGI,base,exact lead,42,0.5,historical,16,16,10,0.625,439668.99359,703.367942
+YAGI,base,exact lead,48,0.5,native,16,16,14,0.875,688034.024668,1064.921823
+YAGI,base,exact lead,48,0.5,historical,16,16,10,0.625,587612.050341,801.423616
+YAGI,base,exact lead,54,0.5,native,15,15,14,0.933333,1085572.438065,1323.985262
+YAGI,base,exact lead,54,0.5,historical,15,15,11,0.733333,816366.026556,1054.233752
+YAGI,base,exact lead,60,0.5,native,15,15,13,0.866667,1182557.519334,1338.003417
+YAGI,base,exact lead,60,0.5,historical,15,15,9,0.6,1048988.361227,1202.271653
+YAGI,base,exact lead,66,0.5,native,14,14,12,0.857143,1587028.852932,1543.392672
+YAGI,base,exact lead,66,0.5,historical,14,14,9,0.642857,1592256.962482,1429.436599
+YAGI,base,exact lead,72,0.5,native,14,14,12,0.857143,1616005.501799,1516.52125
+YAGI,base,exact lead,72,0.5,historical,14,14,9,0.642857,1859264.515493,1574.490868
+YAGI,base,window,24,0.67,native,74,74,62,0.837838,66731.830725,259.746755
+YAGI,base,window,24,0.67,historical,74,74,53,0.716216,56926.244435,222.89217
+YAGI,base,window,48,0.67,native,140,140,128,0.914286,349815.571066,606.992198
+YAGI,base,window,48,0.67,historical,140,140,107,0.764286,291903.908564,484.347089
+YAGI,base,window,72,0.67,native,198,198,186,0.939394,950786.926888,992.294595
+YAGI,base,window,72,0.67,historical,198,198,149,0.752525,830904.472217,828.426879
+YAGI,base,exact lead,6,0.67,native,19,19,15,0.789474,7830.880408,99.734389
+YAGI,base,exact lead,6,0.67,historical,19,19,13,0.684211,7816.675845,94.193225
+YAGI,base,exact lead,12,0.67,native,19,19,15,0.789474,31527.597831,198.298258
+YAGI,base,exact lead,12,0.67,historical,19,19,11,0.578947,19928.702796,148.164196
+YAGI,base,exact lead,18,0.67,native,18,18,17,0.944444,96970.008037,333.774458
+YAGI,base,exact lead,18,0.67,historical,18,18,14,0.777778,61492.686115,257.870481
+YAGI,base,exact lead,24,0.67,native,18,18,15,0.833333,135826.902359,419.483294
+YAGI,base,exact lead,24,0.67,historical,18,18,15,0.833333,143250.64133,402.642272
+YAGI,base,exact lead,30,0.67,native,17,17,17,1,345031.96913,711.615367
+YAGI,base,exact lead,30,0.67,historical,17,17,14,0.823529,224578.080434,546.807368
+YAGI,base,exact lead,36,0.67,native,17,17,17,1,500197.554695,870.05525
+YAGI,base,exact lead,36,0.67,historical,17,17,13,0.764706,371414.171286,699.794901
+YAGI,base,exact lead,42,0.67,native,16,16,16,1,822367.174791,1122.69757
+YAGI,base,exact lead,42,0.67,historical,16,16,15,0.9375,667651.810278,871.660327
+YAGI,base,exact lead,48,0.67,native,16,16,16,1,1031827.985868,1306.630394
+YAGI,base,exact lead,48,0.67,historical,16,16,12,0.75,989981.741695,1010.985501
+YAGI,base,exact lead,54,0.67,native,15,15,15,1,1735552.614807,1691.911204
+YAGI,base,exact lead,54,0.67,historical,15,15,11,0.733333,1287217.400361,1301.986216
+YAGI,base,exact lead,60,0.67,native,15,15,15,1,2146625.512919,1823.789632
+YAGI,base,exact lead,60,0.67,historical,15,15,10,0.666667,1794428.725725,1549.75945
+YAGI,base,exact lead,66,0.67,native,14,14,14,1,2887406.558129,2118.282264
+YAGI,base,exact lead,66,0.67,historical,14,14,10,0.714286,2695144.504102,1856.590081
+YAGI,base,exact lead,72,0.67,native,14,14,14,1,2901804.846057,2078.854136
+YAGI,base,exact lead,72,0.67,historical,14,14,11,0.785714,2835415.953657,1960.820258
+YAGI,base,window,24,0.8,native,74,74,67,0.905405,111945.141351,335.000168
+YAGI,base,window,24,0.8,historical,74,74,65,0.878378,93653.150369,290.411056
+YAGI,base,window,48,0.8,native,140,140,133,0.95,518709.764425,759.471619
+YAGI,base,window,48,0.8,historical,140,140,127,0.907143,486703.191057,618.952028
+YAGI,base,window,72,0.8,native,198,198,191,0.964646,1247747.99498,1179.670924
+YAGI,base,window,72,0.8,historical,198,198,179,0.90404,1551857.255971,1106.701005
+YAGI,base,exact lead,6,0.8,native,19,19,16,0.842105,12305.459048,124.648221
+YAGI,base,exact lead,6,0.8,historical,19,19,17,0.894737,13577.685887,125.332875
+YAGI,base,exact lead,12,0.8,native,19,19,17,0.894737,44054.240643,234.904504
+YAGI,base,exact lead,12,0.8,historical,19,19,16,0.842105,40590.343677,214.305159
+YAGI,base,exact lead,18,0.8,native,18,18,17,0.944444,147647.155433,418.252227
+YAGI,base,exact lead,18,0.8,historical,18,18,16,0.888889,98553.264968,324.902996
+YAGI,base,exact lead,24,0.8,native,18,18,17,0.944444,253080.964893,579.442809
+YAGI,base,exact lead,24,0.8,historical,18,18,16,0.888889,229287.877565,510.502308
+YAGI,base,exact lead,30,0.8,native,17,17,17,1,466943.607843,843.805348
+YAGI,base,exact lead,30,0.8,historical,17,17,16,0.941176,313732.973658,652.618527
+YAGI,base,exact lead,36,0.8,native,17,17,17,1,732397.958365,1077.059968
+YAGI,base,exact lead,36,0.8,historical,17,17,16,0.941176,549671.617131,867.144517
+YAGI,base,exact lead,42,0.8,native,16,16,16,1,1211502.032761,1426.41536
+YAGI,base,exact lead,42,0.8,historical,16,16,16,1,1201353.654642,1152.395383
+YAGI,base,exact lead,48,0.8,native,16,16,16,1,1535161.713114,1628.666136
+YAGI,base,exact lead,48,0.8,historical,16,16,14,0.875,1706786.068933,1305.535493
+YAGI,base,exact lead,54,0.8,native,15,15,15,1,2267446.459593,2004.563726
+YAGI,base,exact lead,54,0.8,historical,15,15,15,1,2444494.105641,1738.910243
+YAGI,base,exact lead,60,0.8,native,15,15,15,1,2838938.72948,2154.603245
+YAGI,base,exact lead,60,0.8,historical,15,15,13,0.866667,3735516.134492,2185.721022
+YAGI,base,exact lead,66,0.8,native,14,14,14,1,3499821.146961,2357.467697
+YAGI,base,exact lead,66,0.8,historical,14,14,12,0.857143,5396471.0787,2629.313651
+YAGI,base,exact lead,72,0.8,native,14,14,14,1,3488675.86378,2275.483132
+YAGI,base,exact lead,72,0.8,historical,14,14,12,0.857143,5062752.945038,2628.118217
+YAGI,base,window,24,0.9,native,74,74,70,0.945946,173919.632609,444.674127
+YAGI,base,window,24,0.9,historical,74,74,67,0.905405,168633.442567,397.874139
+YAGI,base,window,48,0.9,native,140,140,136,0.971429,792180.502665,1038.945478
+YAGI,base,window,48,0.9,historical,140,140,133,0.95,825678.544855,827.826388
+YAGI,base,window,72,0.9,native,198,198,194,0.979798,1774872.267519,1559.442602
+YAGI,base,window,72,0.9,historical,198,198,191,0.964646,2398417.324327,1437.879894
+YAGI,base,exact lead,6,0.9,native,19,19,17,0.894737,16209.764003,143.764341
+YAGI,base,exact lead,6,0.9,historical,19,19,17,0.894737,23585.537751,163.61873
+YAGI,base,exact lead,12,0.9,native,19,19,18,0.947368,68312.355366,299.834142
+YAGI,base,exact lead,12,0.9,historical,19,19,17,0.894737,80617.303443,305.744169
+YAGI,base,exact lead,18,0.9,native,18,18,18,1,233730.465659,580.549918
+YAGI,base,exact lead,18,0.9,historical,18,18,17,0.944444,207659.279553,481.186463
+YAGI,base,exact lead,24,0.9,native,18,18,17,0.944444,392054.675735,779.311984
+YAGI,base,exact lead,24,0.9,historical,18,18,16,0.888889,375619.651962,659.079714
+YAGI,base,exact lead,30,0.9,native,17,17,17,1,674927.458428,1090.039267
+YAGI,base,exact lead,30,0.9,historical,17,17,17,1,522614.237551,846.441959
+YAGI,base,exact lead,36,0.9,native,17,17,17,1,1229268.85986,1579.927253
+YAGI,base,exact lead,36,0.9,historical,17,17,17,1,993912.684582,1175.081991
+YAGI,base,exact lead,42,0.9,native,16,16,16,1,1992405.800188,2107.367807
+YAGI,base,exact lead,42,0.9,historical,16,16,16,1,1964731.86978,1498.496162
+YAGI,base,exact lead,48,0.9,native,16,16,16,1,2111586.709131,2089.94786
+YAGI,base,exact lead,48,0.9,historical,16,16,16,1,2868715.871059,1756.947646
+YAGI,base,exact lead,54,0.9,native,15,15,15,1,3427908.405909,2848.246654
+YAGI,base,exact lead,54,0.9,historical,15,15,15,1,3775188.404485,2207.808634
+YAGI,base,exact lead,60,0.9,native,15,15,15,1,3485560.158929,2553.842662
+YAGI,base,exact lead,60,0.9,historical,15,15,15,1,5943343.902139,2942.400313
+YAGI,base,exact lead,66,0.9,native,14,14,14,1,4944925.540773,3097.243982
+YAGI,base,exact lead,66,0.9,historical,14,14,14,1,7213527.436296,3127.903932
+YAGI,base,exact lead,72,0.9,native,14,14,14,1,4827746.610878,2780.322337
+YAGI,base,exact lead,72,0.9,historical,14,14,14,1,8037447.516402,3411.481099
+YAGI,base,window,24,0.95,native,74,74,72,0.972973,244467.862911,529.88499
+YAGI,base,window,24,0.95,historical,74,74,71,0.959459,308585.461137,521.46491
+YAGI,base,window,48,0.95,native,140,140,138,0.985714,1078604.099705,1258.901517
+YAGI,base,window,48,0.95,historical,140,140,137,0.978571,1419202.864523,1110.783351
+YAGI,base,window,72,0.95,native,198,198,196,0.989899,2217350.603451,1817.204879
+YAGI,base,window,72,0.95,historical,198,198,195,0.984848,3642816.56691,1850.006005
+YAGI,base,exact lead,6,0.95,native,19,19,18,0.947368,19272.638455,156.102037
+YAGI,base,exact lead,6,0.95,historical,19,19,18,0.947368,51102.265691,237.433236
+YAGI,base,exact lead,12,0.95,native,19,19,18,0.947368,89261.097752,362.895212
+YAGI,base,exact lead,12,0.95,historical,19,19,18,0.947368,107952.449689,353.542422
+YAGI,base,exact lead,18,0.95,native,18,18,18,1,340441.448251,668.905151
+YAGI,base,exact lead,18,0.95,historical,18,18,17,0.944444,275204.409255,550.785854
+YAGI,base,exact lead,24,0.95,native,18,18,18,1,550029.711054,961.680488
+YAGI,base,exact lead,24,0.95,historical,18,18,18,1,825533.620295,969.206693
+YAGI,base,exact lead,30,0.95,native,17,17,17,1,875865.520165,1346.274305
+YAGI,base,exact lead,30,0.95,historical,17,17,17,1,1058010.744934,1206.179716
+YAGI,base,exact lead,36,0.95,native,17,17,17,1,1773725.759376,1979.986711
+YAGI,base,exact lead,36,0.95,historical,17,17,17,1,2043051.273928,1698.464148
+YAGI,base,exact lead,42,0.95,native,16,16,16,1,2255423.435106,2186.577687
+YAGI,base,exact lead,42,0.95,historical,16,16,16,1,3235663.458388,1982.860354
+YAGI,base,exact lead,48,0.95,native,16,16,16,1,3236507.836839,2843.94018
+YAGI,base,exact lead,48,0.95,historical,16,16,16,1,4460275.453392,2238.534649
+YAGI,base,exact lead,54,0.95,native,15,15,15,1,4735063.275009,3173.067876
+YAGI,base,exact lead,54,0.95,historical,15,15,15,1,6680604.464279,3108.312695
+YAGI,base,exact lead,60,0.95,native,15,15,15,1,4193777.763897,2988.74016
+YAGI,base,exact lead,60,0.95,historical,15,15,15,1,8791643.613993,3657.628155
+YAGI,base,exact lead,66,0.95,native,14,14,14,1,4986674.791756,3097.243982
+YAGI,base,exact lead,66,0.95,historical,14,14,14,1,10466348.971256,3856.608384
+YAGI,base,exact lead,72,0.95,native,14,14,14,1,6020341.632603,3412.272674
+YAGI,base,exact lead,72,0.95,historical,14,14,14,1,10284048.031669,3950.706421
+YAGI,corrected,window,24,0.5,native,74,74,43,0.581081,30029.303631,172.036755
+YAGI,corrected,window,24,0.5,historical,74,74,31,0.418919,25890.747654,148.073271
+YAGI,corrected,window,48,0.5,native,140,140,91,0.65,135209.904243,371.496937
+YAGI,corrected,window,48,0.5,historical,140,140,70,0.5,174399.592573,358.931953
+YAGI,corrected,window,72,0.5,native,198,198,129,0.651515,301286.480972,553.134999
+YAGI,corrected,window,72,0.5,historical,198,198,98,0.494949,474057.457574,605.854892
+YAGI,corrected,exact lead,6,0.5,native,19,19,12,0.631579,5367.7622,80.083537
+YAGI,corrected,exact lead,6,0.5,historical,19,19,8,0.421053,4687.834887,65.477879
+YAGI,corrected,exact lead,12,0.5,native,19,19,12,0.631579,14604.397375,129.951996
+YAGI,corrected,exact lead,12,0.5,historical,19,19,7,0.368421,8943.674628,91.500349
+YAGI,corrected,exact lead,18,0.5,native,18,18,8,0.444444,27793.368014,180.785887
+YAGI,corrected,exact lead,18,0.5,historical,18,18,7,0.388889,27657.485909,161.152312
+YAGI,corrected,exact lead,24,0.5,native,18,18,11,0.611111,74578.711809,304.772156
+YAGI,corrected,exact lead,24,0.5,historical,18,18,9,0.5,64393.438847,281.894119
+YAGI,corrected,exact lead,30,0.5,native,17,17,13,0.764706,131450.722567,426.298888
+YAGI,corrected,exact lead,30,0.5,historical,17,17,7,0.411765,97891.354433,365.542243
+YAGI,corrected,exact lead,36,0.5,native,17,17,12,0.705882,183433.357137,530.774171
+YAGI,corrected,exact lead,36,0.5,historical,17,17,11,0.647059,251268.121981,529.913554
+YAGI,corrected,exact lead,42,0.5,native,16,16,12,0.75,322391.876782,703.40747
+YAGI,corrected,exact lead,42,0.5,historical,16,16,10,0.625,428312.817605,720.448471
+YAGI,corrected,exact lead,48,0.5,native,16,16,11,0.6875,387244.921361,734.630614
+YAGI,corrected,exact lead,48,0.5,historical,16,16,11,0.6875,606956.965816,783.945453
+YAGI,corrected,exact lead,54,0.5,native,15,15,9,0.6,504265.123024,856.050217
+YAGI,corrected,exact lead,54,0.5,historical,15,15,7,0.466667,837642.092581,971.087573
+YAGI,corrected,exact lead,60,0.5,native,15,15,9,0.6,622738.258426,1056.309925
+YAGI,corrected,exact lead,60,0.5,historical,15,15,7,0.466667,913214.268815,1124.402758
+YAGI,corrected,exact lead,66,0.5,native,14,14,11,0.785714,847427.451008,970.847446
+YAGI,corrected,exact lead,66,0.5,historical,14,14,7,0.5,1371273.819603,1355.413661
+YAGI,corrected,exact lead,72,0.5,native,14,14,9,0.642857,854021.543038,1088.135158
+YAGI,corrected,exact lead,72,0.5,historical,14,14,7,0.5,1713339.624572,1378.617791
+YAGI,corrected,window,24,0.67,native,74,74,54,0.72973,45619.913226,213.008765
+YAGI,corrected,window,24,0.67,historical,74,74,51,0.689189,57873.508375,234.058753
+YAGI,corrected,window,48,0.67,native,140,140,110,0.785714,209402.73951,465.88321
+YAGI,corrected,window,48,0.67,historical,140,140,107,0.764286,301559.361626,495.051497
+YAGI,corrected,window,72,0.67,native,198,198,158,0.79798,465927.032629,688.024596
+YAGI,corrected,window,72,0.67,historical,198,198,147,0.742424,848622.862678,821.770283
+YAGI,corrected,exact lead,6,0.67,native,19,19,14,0.736842,8187.440449,98.639511
+YAGI,corrected,exact lead,6,0.67,historical,19,19,11,0.578947,9915.110904,97.346135
+YAGI,corrected,exact lead,12,0.67,native,19,19,14,0.736842,21934.418289,159.733906
+YAGI,corrected,exact lead,12,0.67,historical,19,19,12,0.631579,24660.259517,153.128788
+YAGI,corrected,exact lead,18,0.67,native,18,18,13,0.722222,46483.704566,235.334133
+YAGI,corrected,exact lead,18,0.67,historical,18,18,14,0.777778,64560.272585,266.820642
+YAGI,corrected,exact lead,24,0.67,native,18,18,13,0.722222,109269.532249,367.641071
+YAGI,corrected,exact lead,24,0.67,historical,18,18,14,0.777778,136867.926402,431.030701
+YAGI,corrected,exact lead,30,0.67,native,17,17,14,0.823529,197357.202904,524.890428
+YAGI,corrected,exact lead,30,0.67,historical,17,17,13,0.764706,199714.490851,527.882032
+YAGI,corrected,exact lead,36,0.67,native,17,17,15,0.882353,312841.955203,698.933616
+YAGI,corrected,exact lead,36,0.67,historical,17,17,15,0.882353,438981.672446,720.603978
+YAGI,corrected,exact lead,42,0.67,native,16,16,14,0.875,518629.182341,902.41551
+YAGI,corrected,exact lead,42,0.67,historical,16,16,13,0.8125,692750.403754,935.67741
+YAGI,corrected,exact lead,48,0.67,native,16,16,13,0.8125,560566.084212,888.583996
+YAGI,corrected,exact lead,48,0.67,historical,16,16,15,0.9375,999614.360739,986.985069
+YAGI,corrected,exact lead,54,0.67,native,15,15,13,0.866667,882419.712502,1123.821079
+YAGI,corrected,exact lead,54,0.67,historical,15,15,10,0.666667,1536080.381015,1280.79255
+YAGI,corrected,exact lead,60,0.67,native,15,15,13,0.866667,898985.427609,1251.989612
+YAGI,corrected,exact lead,60,0.67,historical,15,15,10,0.666667,1701616.239913,1525.206444
+YAGI,corrected,exact lead,66,0.67,native,14,14,12,0.857143,1320166.513574,1210.816261
+YAGI,corrected,exact lead,66,0.67,historical,14,14,11,0.785714,2583623.166004,1858.307036
+YAGI,corrected,exact lead,72,0.67,native,14,14,10,0.714286,1266697.188396,1315.473748
+YAGI,corrected,exact lead,72,0.67,historical,14,14,9,0.642857,2933774.467466,1806.930225
+YAGI,corrected,window,24,0.8,native,74,74,62,0.837838,71875.285583,269.174185
+YAGI,corrected,window,24,0.8,historical,74,74,64,0.864865,88650.334816,295.745329
+YAGI,corrected,window,48,0.8,native,140,140,120,0.857143,285086.129308,552.201172
+YAGI,corrected,window,48,0.8,historical,140,140,125,0.892857,493711.340201,636.14302
+YAGI,corrected,window,72,0.8,native,198,198,170,0.858586,664663.499888,826.339778
+YAGI,corrected,window,72,0.8,historical,198,198,179,0.90404,1308831.139579,1038.909823
+YAGI,corrected,exact lead,6,0.8,native,19,19,15,0.789474,12110.997987,121.024573
+YAGI,corrected,exact lead,6,0.8,historical,19,19,16,0.842105,15173.875441,123.280487
+YAGI,corrected,exact lead,12,0.8,native,19,19,16,0.842105,36950.614795,207.80826
+YAGI,corrected,exact lead,12,0.8,historical,19,19,17,0.894737,49018.172994,224.824006
+YAGI,corrected,exact lead,18,0.8,native,18,18,14,0.777778,78918.01439,309.697544
+YAGI,corrected,exact lead,18,0.8,historical,18,18,15,0.833333,113615.669211,350.949323
+YAGI,corrected,exact lead,24,0.8,native,18,18,17,0.944444,164782.01285,449.806114
+YAGI,corrected,exact lead,24,0.8,historical,18,18,16,0.888889,183077.433908,497.448956
+YAGI,corrected,exact lead,30,0.8,native,17,17,15,0.882353,279484.12008,630.092675
+YAGI,corrected,exact lead,30,0.8,historical,17,17,15,0.882353,306950.881628,657.282773
+YAGI,corrected,exact lead,36,0.8,native,17,17,15,0.882353,465968.266706,846.761716
+YAGI,corrected,exact lead,36,0.8,historical,17,17,16,0.941176,829849.370302,987.448521
+YAGI,corrected,exact lead,42,0.8,native,16,16,14,0.875,666637.362922,1031.918733
+YAGI,corrected,exact lead,42,0.8,historical,16,16,15,0.9375,1154035.870225,1213.47273
+YAGI,corrected,exact lead,48,0.8,native,16,16,14,0.875,703399.911741,985.753127
+YAGI,corrected,exact lead,48,0.8,historical,16,16,15,0.9375,1548080.290336,1237.429544
+YAGI,corrected,exact lead,54,0.8,native,15,15,13,0.866667,994005.859957,1199.825759
+YAGI,corrected,exact lead,54,0.8,historical,15,15,15,1,2209658.328607,1571.048381
+YAGI,corrected,exact lead,60,0.8,native,15,15,13,0.866667,1425546.140138,1598.245037
+YAGI,corrected,exact lead,60,0.8,historical,15,15,13,0.866667,2641415.048876,1914.273978
+YAGI,corrected,exact lead,66,0.8,native,14,14,12,0.857143,1805021.764767,1433.325521
+YAGI,corrected,exact lead,66,0.8,historical,14,14,14,1,4220233.397226,2403.867387
+YAGI,corrected,exact lead,72,0.8,native,14,14,12,0.857143,2151980.726177,1733.535192
+YAGI,corrected,exact lead,72,0.8,historical,14,14,12,0.857143,4155686.413214,2193.581676
+YAGI,corrected,window,24,0.9,native,74,74,68,0.918919,117347.052664,342.823383
+YAGI,corrected,window,24,0.9,historical,74,74,68,0.918919,199580.379842,435.779562
+YAGI,corrected,window,48,0.9,native,140,140,132,0.942857,444535.364582,693.373783
+YAGI,corrected,window,48,0.9,historical,140,140,134,0.957143,962290.030369,915.003948
+YAGI,corrected,window,72,0.9,native,198,198,186,0.939394,959416.640932,1006.890794
+YAGI,corrected,window,72,0.9,historical,198,198,192,0.969697,2256010.176494,1424.160852
+YAGI,corrected,exact lead,6,0.9,native,19,19,17,0.894737,15918.469326,138.176975
+YAGI,corrected,exact lead,6,0.9,historical,19,19,18,0.947368,21353.195361,145.631758
+YAGI,corrected,exact lead,12,0.9,native,19,19,17,0.894737,59548.925895,265.030971
+YAGI,corrected,exact lead,12,0.9,historical,19,19,17,0.894737,99786.082085,324.151091
+YAGI,corrected,exact lead,18,0.9,native,18,18,17,0.944444,144866.221805,422.208276
+YAGI,corrected,exact lead,18,0.9,historical,18,18,17,0.944444,244331.167268,528.048122
+YAGI,corrected,exact lead,24,0.9,native,18,18,17,0.944444,257900.521968,561.568354
+YAGI,corrected,exact lead,24,0.9,historical,18,18,16,0.888889,448296.712556,767.60818
+YAGI,corrected,exact lead,30,0.9,native,17,17,16,0.941176,421952.224713,776.741401
+YAGI,corrected,exact lead,30,0.9,historical,17,17,17,1,735054.775909,1009.671597
+YAGI,corrected,exact lead,36,0.9,native,17,17,17,1,800277.158483,1111.537388
+YAGI,corrected,exact lead,36,0.9,historical,17,17,17,1,1439182.628514,1332.98479
+YAGI,corrected,exact lead,42,0.9,native,16,16,16,1,1012103.992182,1273.502447
+YAGI,corrected,exact lead,42,0.9,historical,16,16,16,1,2194186.977274,1715.926412
+YAGI,corrected,exact lead,48,0.9,native,16,16,15,0.9375,1036231.609693,1201.663796
+YAGI,corrected,exact lead,48,0.9,historical,16,16,16,1,2992664.289484,1785.805247
+YAGI,corrected,exact lead,54,0.9,native,15,15,14,0.933333,1564784.755376,1501.357919
+YAGI,corrected,exact lead,54,0.9,historical,15,15,15,1,3548930.698892,2052.338244
+YAGI,corrected,exact lead,60,0.9,native,15,15,14,0.933333,2049765.084455,1916.220673
+YAGI,corrected,exact lead,60,0.9,historical,15,15,15,1,4835130.279762,2701.438518
+YAGI,corrected,exact lead,66,0.9,native,14,14,13,0.928571,2518194.722003,1716.964425
+YAGI,corrected,exact lead,66,0.9,historical,14,14,14,1,6835388.3189,3089.159442
+YAGI,corrected,exact lead,72,0.9,native,14,14,13,0.928571,2732612.154118,1927.919061
+YAGI,corrected,exact lead,72,0.9,historical,14,14,14,1,6465218.539267,2809.172319
+YAGI,corrected,window,24,0.95,native,74,74,72,0.972973,251966.510352,546.736116
+YAGI,corrected,window,24,0.95,historical,74,74,72,0.972973,544214.662655,716.545092
+YAGI,corrected,window,48,0.95,native,140,140,138,0.985714,664801.12938,901.46792
+YAGI,corrected,window,48,0.95,historical,140,140,138,0.985714,1570711.303069,1249.396391
+YAGI,corrected,window,72,0.95,native,198,198,196,0.989899,1213678.564158,1192.251307
+YAGI,corrected,window,72,0.95,historical,198,198,196,0.989899,3640813.982919,1866.632221
+YAGI,corrected,exact lead,6,0.95,native,19,19,18,0.947368,36870.595434,232.694267
+YAGI,corrected,exact lead,6,0.95,historical,19,19,18,0.947368,53278.317631,222.433068
+YAGI,corrected,exact lead,12,0.95,native,19,19,18,0.947368,120470.011306,448.523664
+YAGI,corrected,exact lead,12,0.95,historical,19,19,18,0.947368,286285.678517,532.143589
+YAGI,corrected,exact lead,18,0.95,native,18,18,18,1,412100.024561,773.425088
+YAGI,corrected,exact lead,18,0.95,historical,18,18,18,1,762588.316652,917.928235
+YAGI,corrected,exact lead,24,0.95,native,18,18,18,1,457680.544218,755.204463
+YAGI,corrected,exact lead,24,0.95,historical,18,18,18,1,1116309.967217,1231.370673
+YAGI,corrected,exact lead,30,0.95,native,17,17,17,1,483777.415966,833.245648
+YAGI,corrected,exact lead,30,0.95,historical,17,17,17,1,1939539.087565,1655.783172
+YAGI,corrected,exact lead,36,0.95,native,17,17,17,1,1027896.017384,1290.82469
+YAGI,corrected,exact lead,36,0.95,historical,17,17,17,1,2152264.317079,1653.08945
+YAGI,corrected,exact lead,42,0.95,native,16,16,16,1,1289614.081675,1441.641662
+YAGI,corrected,exact lead,42,0.95,historical,16,16,16,1,3248658.242739,2121.07295
+YAGI,corrected,exact lead,48,0.95,native,16,16,16,1,1755897.667084,1660.723366
+YAGI,corrected,exact lead,48,0.95,historical,16,16,16,1,3630531.726898,1981.447257
+YAGI,corrected,exact lead,54,0.95,native,15,15,15,1,1786014.056168,1607.098458
+YAGI,corrected,exact lead,54,0.95,historical,15,15,15,1,5233057.085653,2504.366252
+YAGI,corrected,exact lead,60,0.95,native,15,15,15,1,2391233.880645,2076.032922
+YAGI,corrected,exact lead,60,0.95,historical,15,15,15,1,7089944.157758,3294.690652
+YAGI,corrected,exact lead,66,0.95,native,14,14,14,1,2833029.433037,1812.760213
+YAGI,corrected,exact lead,66,0.95,historical,14,14,14,1,14450634.391253,4531.964893
+YAGI,corrected,exact lead,72,0.95,native,14,14,14,1,3208219.033962,2088.188303
+YAGI,corrected,exact lead,72,0.95,historical,14,14,14,1,8130549.004262,3160.308792
+KONG-REY,base,window,24,0.5,native,70,70,43,0.614286,98514.300229,258.48751
+KONG-REY,base,window,24,0.5,historical,70,70,41,0.585714,30713.439178,157.023295
+KONG-REY,base,window,48,0.5,native,132,132,89,0.674242,293054.142695,522.561353
+KONG-REY,base,window,48,0.5,historical,132,132,82,0.621212,152519.368825,313.807973
+KONG-REY,base,window,72,0.5,native,186,186,133,0.715054,592116.604239,769.337084
+KONG-REY,base,window,72,0.5,historical,186,186,119,0.639785,480283.369573,553.992342
+KONG-REY,base,exact lead,6,0.5,native,18,18,7,0.388889,6107.276724,70.540216
+KONG-REY,base,exact lead,6,0.5,historical,18,18,8,0.444444,4477.211417,68.391549
+KONG-REY,base,exact lead,12,0.5,native,18,18,13,0.722222,45886.419527,184.927497
+KONG-REY,base,exact lead,12,0.5,historical,18,18,12,0.666667,20437.445533,141.627787
+KONG-REY,base,exact lead,18,0.5,native,17,17,12,0.705882,132416.337641,343.679317
+KONG-REY,base,exact lead,18,0.5,historical,17,17,11,0.647059,36598.678674,178.671991
+KONG-REY,base,exact lead,24,0.5,native,17,17,11,0.647059,218178.631976,450.185793
+KONG-REY,base,exact lead,24,0.5,historical,17,17,10,0.588235,63488.198818,245.521104
+KONG-REY,base,exact lead,30,0.5,native,16,16,12,0.75,323248.856176,622.987202
+KONG-REY,base,exact lead,30,0.5,historical,16,16,10,0.625,117823.429914,351.696985
+KONG-REY,base,exact lead,36,0.5,native,16,16,11,0.6875,473732.860082,770.533666
+KONG-REY,base,exact lead,36,0.5,historical,16,16,10,0.625,205094.64869,447.913001
+KONG-REY,base,exact lead,42,0.5,native,15,15,12,0.8,567799.623343,876.287963
+KONG-REY,base,exact lead,42,0.5,historical,15,15,11,0.733333,379580.617871,553.480629
+KONG-REY,base,exact lead,48,0.5,native,15,15,11,0.733333,701229.600635,1029.554636
+KONG-REY,base,exact lead,48,0.5,historical,15,15,10,0.666667,474814.494447,622.336837
+KONG-REY,base,exact lead,54,0.5,native,14,14,11,0.785714,1114581.874122,1281.337436
+KONG-REY,base,exact lead,54,0.5,historical,14,14,10,0.714286,657562.44331,826.329032
+KONG-REY,base,exact lead,60,0.5,native,14,14,11,0.785714,1204200.791394,1309.305212
+KONG-REY,base,exact lead,60,0.5,historical,14,14,9,0.642857,1036560.017138,1055.418977
+KONG-REY,base,exact lead,66,0.5,native,13,13,11,0.846154,1457382.747336,1437.322497
+KONG-REY,base,exact lead,66,0.5,historical,13,13,9,0.692308,1593814.511849,1266.291011
+KONG-REY,base,exact lead,72,0.5,native,13,13,11,0.846154,1541662.193848,1474.185346
+KONG-REY,base,exact lead,72,0.5,historical,13,13,9,0.692308,1904834.381187,1447.205233
+KONG-REY,base,window,24,0.67,native,70,70,56,0.8,148922.949673,320.794009
+KONG-REY,base,window,24,0.67,historical,70,70,47,0.671429,55098.847168,208.660922
+KONG-REY,base,window,48,0.67,native,132,132,111,0.840909,440829.203297,644.515213
+KONG-REY,base,window,48,0.67,historical,132,132,90,0.681818,267870.701922,417.266347
+KONG-REY,base,window,72,0.67,native,186,186,160,0.860215,946389.587955,972.547396
+KONG-REY,base,window,72,0.67,historical,186,186,131,0.704301,807723.591825,728.863579
+KONG-REY,base,exact lead,6,0.67,native,18,18,13,0.722222,12921.198444,103.910368
+KONG-REY,base,exact lead,6,0.67,historical,18,18,12,0.666667,9336.905628,96.865437
+KONG-REY,base,exact lead,12,0.67,native,18,18,14,0.777778,72696.744561,230.189045
+KONG-REY,base,exact lead,12,0.67,historical,18,18,13,0.722222,35034.292707,182.852165
+KONG-REY,base,exact lead,18,0.67,native,17,17,15,0.882353,206019.262155,424.750929
+KONG-REY,base,exact lead,18,0.67,historical,17,17,11,0.647059,60113.517011,230.325582
+KONG-REY,base,exact lead,24,0.67,native,17,17,14,0.823529,316538.590963,542.413257
+KONG-REY,base,exact lead,24,0.67,historical,17,17,11,0.647059,119782.82015,332.694874
+KONG-REY,base,exact lead,30,0.67,native,16,16,14,0.875,497122.255154,777.888328
+KONG-REY,base,exact lead,30,0.67,historical,16,16,10,0.625,212570.670317,476.146661
+KONG-REY,base,exact lead,36,0.67,native,16,16,15,0.9375,714530.96547,944.151081
+KONG-REY,base,exact lead,36,0.67,historical,16,16,11,0.6875,338233.011413,578.506478
+KONG-REY,base,exact lead,42,0.67,native,15,15,13,0.866667,852791.160374,1085.4517
+KONG-REY,base,exact lead,42,0.67,historical,15,15,11,0.733333,595187.632915,712.636929
+KONG-REY,base,exact lead,48,0.67,native,15,15,13,0.866667,1039101.961502,1252.401426
+KONG-REY,base,exact lead,48,0.67,historical,15,15,11,0.733333,917422.663368,860.592603
+KONG-REY,base,exact lead,54,0.67,native,14,14,13,0.928571,1717995.56104,1604.80611
+KONG-REY,base,exact lead,54,0.67,historical,14,14,11,0.785714,1151903.119814,1120.863446
+KONG-REY,base,exact lead,60,0.67,native,14,14,13,0.928571,2062490.156331,1738.781104
+KONG-REY,base,exact lead,60,0.67,historical,14,14,11,0.785714,1833395.209843,1409.310211
+KONG-REY,base,exact lead,66,0.67,native,13,13,12,0.923077,2454745.525055,1878.475102
+KONG-REY,base,exact lead,66,0.67,historical,13,13,10,0.769231,2749649.912624,1686.231799
+KONG-REY,base,exact lead,72,0.67,native,13,13,11,0.846154,2538501.281188,1891.33925
+KONG-REY,base,exact lead,72,0.67,historical,13,13,9,0.692308,2872156.149721,1780.463333
+KONG-REY,base,window,24,0.8,native,70,70,60,0.857143,251750.495362,422.726297
+KONG-REY,base,window,24,0.8,historical,70,70,55,0.785714,92621.627765,273.399324
+KONG-REY,base,window,48,0.8,native,132,132,117,0.886364,654214.045993,806.362085
+KONG-REY,base,window,48,0.8,historical,132,132,103,0.780303,456246.614407,542.021498
+KONG-REY,base,window,72,0.8,native,186,186,166,0.892473,1239978.651257,1149.96038
+KONG-REY,base,window,72,0.8,historical,186,186,145,0.77957,1497052.860382,968.133068
+KONG-REY,base,exact lead,6,0.8,native,18,18,14,0.777778,20675.334932,130.139864
+KONG-REY,base,exact lead,6,0.8,historical,18,18,14,0.777778,15541.096418,126.246853
+KONG-REY,base,exact lead,12,0.8,native,18,18,16,0.888889,104218.328632,277.088464
+KONG-REY,base,exact lead,12,0.8,historical,18,18,15,0.833333,58475.214193,240.45681
+KONG-REY,base,exact lead,18,0.8,native,17,17,15,0.882353,321793.408512,550.426155
+KONG-REY,base,exact lead,18,0.8,historical,17,17,13,0.764706,92297.18175,286.757258
+KONG-REY,base,exact lead,24,0.8,native,17,17,15,0.882353,582585.928615,759.028601
+KONG-REY,base,exact lead,24,0.8,historical,17,17,13,0.764706,210715.780164,450.730197
+KONG-REY,base,exact lead,30,0.8,native,16,16,14,0.875,666940.059467,923.209237
+KONG-REY,base,exact lead,30,0.8,historical,16,16,12,0.75,306016.33548,582.091898
+KONG-REY,base,exact lead,36,0.8,native,16,16,15,0.9375,1020829.36239,1158.098086
+KONG-REY,base,exact lead,36,0.8,historical,16,16,12,0.75,493118.509118,716.994918
+KONG-REY,base,exact lead,42,0.8,native,15,15,14,0.933333,1255687.367039,1373.255634
+KONG-REY,base,exact lead,42,0.8,historical,15,15,13,0.866667,1130592.626845,976.912055
+KONG-REY,base,exact lead,48,0.8,native,15,15,14,0.933333,1526273.209363,1529.946851
+KONG-REY,base,exact lead,48,0.8,historical,15,15,11,0.733333,1599732.816132,1131.321014
+KONG-REY,base,exact lead,54,0.8,native,14,14,13,0.928571,2204332.365923,1845.446169
+KONG-REY,base,exact lead,54,0.8,historical,14,14,11,0.785714,2213323.477741,1508.493084
+KONG-REY,base,exact lead,60,0.8,native,14,14,13,0.928571,2635285.765321,1994.674316
+KONG-REY,base,exact lead,60,0.8,historical,14,14,11,0.785714,3799783.717864,1964.091301
+KONG-REY,base,exact lead,66,0.8,native,13,13,12,0.923077,2909050.176175,2080.799488
+KONG-REY,base,exact lead,66,0.8,historical,13,13,10,0.769231,5355409.385421,2306.140342
+KONG-REY,base,exact lead,72,0.8,native,13,13,11,0.846154,2977497.610385,2049.288871
+KONG-REY,base,exact lead,72,0.8,historical,13,13,10,0.769231,4955650.475409,2302.30054
+KONG-REY,base,window,24,0.9,native,70,70,62,0.885714,387654.910958,587.879302
+KONG-REY,base,window,24,0.9,historical,70,70,59,0.842857,165938.723854,375.805494
+KONG-REY,base,window,48,0.9,native,132,132,120,0.909091,971009.513753,1041.826649
+KONG-REY,base,window,48,0.9,historical,132,132,110,0.833333,722692.859602,697.367498
+KONG-REY,base,window,72,0.9,native,186,186,172,0.924731,1703327.938032,1421.136048
+KONG-REY,base,window,72,0.9,historical,186,186,154,0.827957,2133614.417472,1199.587459
+KONG-REY,base,exact lead,6,0.9,native,18,18,15,0.833333,27477.491957,149.477624
+KONG-REY,base,exact lead,6,0.9,historical,18,18,16,0.888889,32166.196708,185.184221
+KONG-REY,base,exact lead,12,0.9,native,18,18,16,0.888889,164783.553121,357.463661
+KONG-REY,base,exact lead,12,0.9,historical,18,18,15,0.833333,124085.559535,346.703336
+KONG-REY,base,exact lead,18,0.9,native,17,17,15,0.882353,517431.699838,849.494842
+KONG-REY,base,exact lead,18,0.9,historical,17,17,14,0.823529,188286.135041,407.161374
+KONG-REY,base,exact lead,24,0.9,native,17,17,16,0.941176,875223.88579,1034.423275
+KONG-REY,base,exact lead,24,0.9,historical,17,17,14,0.823529,329547.927161,577.097953
+KONG-REY,base,exact lead,30,0.9,native,16,16,15,0.9375,955654.964227,1192.379102
+KONG-REY,base,exact lead,30,0.9,historical,16,16,14,0.875,472733.598525,730.776623
+KONG-REY,base,exact lead,36,0.9,native,16,16,15,0.9375,1641932.079034,1530.887288
+KONG-REY,base,exact lead,36,0.9,historical,16,16,12,0.75,761893.33191,885.98598
+KONG-REY,base,exact lead,42,0.9,native,15,15,14,0.933333,1912884.620846,1685.607763
+KONG-REY,base,exact lead,42,0.9,historical,15,15,13,0.866667,1748748.777138,1223.131955
+KONG-REY,base,exact lead,48,0.9,native,15,15,14,0.933333,2052183.336232,1834.212527
+KONG-REY,base,exact lead,48,0.9,historical,15,15,12,0.8,2519632.283571,1435.396282
+KONG-REY,base,exact lead,54,0.9,native,14,14,14,1,3072382.807602,2188.24832
+KONG-REY,base,exact lead,54,0.9,historical,14,14,11,0.785714,3309482.438759,1846.793522
+KONG-REY,base,exact lead,60,0.9,native,14,14,13,0.928571,3151070.263876,2240.076668
+KONG-REY,base,exact lead,60,0.9,historical,14,14,11,0.785714,5225227.537394,2387.17389
+KONG-REY,base,exact lead,66,0.9,native,13,13,13,1,3891826.358034,2491.579864
+KONG-REY,base,exact lead,66,0.9,historical,13,13,11,0.846154,6586849.072984,2605.982587
+KONG-REY,base,exact lead,72,0.9,native,13,13,12,0.923077,3917204.23103,2494.084547
+KONG-REY,base,exact lead,72,0.9,historical,13,13,11,0.846154,7410911.27442,2916.726172
+KONG-REY,base,window,24,0.95,native,70,70,65,0.928571,540175.821017,675.853905
+KONG-REY,base,window,24,0.95,historical,70,70,62,0.885714,339930.376453,517.049323
+KONG-REY,base,window,48,0.95,native,132,132,124,0.939394,1253586.602466,1160.853245
+KONG-REY,base,window,48,0.95,historical,132,132,116,0.878788,1282478.670351,974.444631
+KONG-REY,base,window,72,0.95,native,186,186,177,0.951613,2053388.220224,1547.807835
+KONG-REY,base,window,72,0.95,historical,186,186,166,0.892473,3252762.860132,1603.473802
+KONG-REY,base,exact lead,6,0.95,native,18,18,15,0.833333,33079.110965,163.983194
+KONG-REY,base,exact lead,6,0.95,historical,18,18,16,0.888889,58638.276349,248.420869
+KONG-REY,base,exact lead,12,0.95,native,18,18,16,0.888889,209221.466079,430.819919
+KONG-REY,base,exact lead,12,0.95,historical,18,18,17,0.944444,198724.720889,424.974517
+KONG-REY,base,exact lead,18,0.95,native,17,17,17,1,804263.642219,974.376902
+KONG-REY,base,exact lead,18,0.95,historical,17,17,15,0.882353,352996.653081,539.863828
+KONG-REY,base,exact lead,24,0.95,native,17,17,17,1,1163436.186273,1178.759411
+KONG-REY,base,exact lead,24,0.95,historical,17,17,14,0.823529,774214.664651,876.155918
+KONG-REY,base,exact lead,30,0.95,native,16,16,15,0.9375,1199537.853449,1297.734278
+KONG-REY,base,exact lead,30,0.95,historical,16,16,14,0.875,921348.682332,1019.533357
+KONG-REY,base,exact lead,36,0.95,native,16,16,15,0.9375,2163908.580379,1715.248018
+KONG-REY,base,exact lead,36,0.95,historical,16,16,13,0.8125,1800679.399622,1395.728474
+KONG-REY,base,exact lead,42,0.95,native,15,15,14,0.933333,2113971.820804,1747.707839
+KONG-REY,base,exact lead,42,0.95,historical,15,15,13,0.866667,2869613.663752,1664.47866
+KONG-REY,base,exact lead,48,0.95,native,15,15,15,1,2809093.58674,2099.968044
+KONG-REY,base,exact lead,48,0.95,historical,15,15,14,0.933333,3926360.257806,1921.457963
+KONG-REY,base,exact lead,54,0.95,native,14,14,14,1,3890595.327113,2421.774554
+KONG-REY,base,exact lead,54,0.95,historical,14,14,13,0.928571,5568615.640764,2605.094123
+KONG-REY,base,exact lead,60,0.95,native,14,14,14,1,3615951.593796,2363.990999
+KONG-REY,base,exact lead,60,0.95,historical,14,14,13,0.928571,7964462.596412,3197.749792
+KONG-REY,base,exact lead,66,0.95,native,13,13,13,1,3915240.416042,2496.844908
+KONG-REY,base,exact lead,66,0.95,historical,13,13,12,0.923077,9587448.106386,3368.707213
+KONG-REY,base,exact lead,72,0.95,native,13,13,12,0.923077,4651307.318067,2707.686726
+KONG-REY,base,exact lead,72,0.95,historical,13,13,12,0.923077,9355906.676517,3429.725176
+KONG-REY,corrected,window,24,0.5,native,70,70,45,0.642857,48292.673686,215.454981
+KONG-REY,corrected,window,24,0.5,historical,70,70,37,0.528571,29682.397506,155.844708
+KONG-REY,corrected,window,48,0.5,native,132,132,85,0.643939,162691.10049,401.698046
+KONG-REY,corrected,window,48,0.5,historical,132,132,79,0.598485,176421.60713,338.832715
+KONG-REY,corrected,window,72,0.5,native,186,186,122,0.655914,314036.932647,561.967337
+KONG-REY,corrected,window,72,0.5,historical,186,186,116,0.623656,465642.772318,551.359635
+KONG-REY,corrected,exact lead,6,0.5,native,18,18,11,0.611111,8202.869707,93.932101
+KONG-REY,corrected,exact lead,6,0.5,historical,18,18,7,0.388889,5494.000311,69.326978
+KONG-REY,corrected,exact lead,12,0.5,native,18,18,12,0.666667,23530.910969,163.41666
+KONG-REY,corrected,exact lead,12,0.5,historical,18,18,9,0.5,16836.977764,128.088104
+KONG-REY,corrected,exact lead,18,0.5,native,17,17,11,0.647059,45752.52012,231.589281
+KONG-REY,corrected,exact lead,18,0.5,historical,17,17,10,0.588235,31613.874571,159.471586
+KONG-REY,corrected,exact lead,24,0.5,native,17,17,11,0.647059,119499.19199,383.091364
+KONG-REY,corrected,exact lead,24,0.5,historical,17,17,11,0.647059,66963.197199,273.214184
+KONG-REY,corrected,exact lead,30,0.5,native,16,16,11,0.6875,172929.767441,483.522024
+KONG-REY,corrected,exact lead,30,0.5,historical,16,16,10,0.625,96152.869712,333.971642
+KONG-REY,corrected,exact lead,36,0.5,native,16,16,9,0.5625,242575.915015,553.92434
+KONG-REY,corrected,exact lead,36,0.5,historical,16,16,10,0.625,263733.659739,503.002956
+KONG-REY,corrected,exact lead,42,0.5,native,15,15,10,0.666667,337311.239914,657.314506
+KONG-REY,corrected,exact lead,42,0.5,historical,15,15,11,0.733333,437565.677146,660.857234
+KONG-REY,corrected,exact lead,48,0.5,native,15,15,10,0.666667,425798.572574,765.562263
+KONG-REY,corrected,exact lead,48,0.5,historical,15,15,11,0.733333,592547.645819,700.82245
+KONG-REY,corrected,exact lead,54,0.5,native,14,14,10,0.714286,509206.668199,850.205783
+KONG-REY,corrected,exact lead,54,0.5,historical,14,14,10,0.714286,800689.875529,853.031187
+KONG-REY,corrected,exact lead,60,0.5,native,14,14,10,0.714286,609627.532785,955.713342
+KONG-REY,corrected,exact lead,60,0.5,historical,14,14,9,0.642857,949696.932761,1004.494906
+KONG-REY,corrected,exact lead,66,0.5,native,13,13,11,0.846154,784932.908144,1005.084676
+KONG-REY,corrected,exact lead,66,0.5,historical,13,13,9,0.692308,1237840.571118,1164.549298
+KONG-REY,corrected,exact lead,72,0.5,native,13,13,6,0.461538,851372.122154,1011.754931
+KONG-REY,corrected,exact lead,72,0.5,historical,13,13,9,0.692308,1748043.136104,1283.266736
+KONG-REY,corrected,window,24,0.67,native,70,70,52,0.742857,74105.59937,270.845417
+KONG-REY,corrected,window,24,0.67,historical,70,70,47,0.671429,59020.1913,219.399053
+KONG-REY,corrected,window,48,0.67,native,132,132,100,0.757576,252604.106977,505.207057
+KONG-REY,corrected,window,48,0.67,historical,132,132,92,0.69697,300750.42852,453.001526
+KONG-REY,corrected,window,72,0.67,native,186,186,144,0.774194,485011.154607,704.615774
+KONG-REY,corrected,window,72,0.67,historical,186,186,134,0.72043,840396.672436,744.320533
+KONG-REY,corrected,exact lead,6,0.67,native,18,18,12,0.666667,12915.80703,117.429509
+KONG-REY,corrected,exact lead,6,0.67,historical,18,18,12,0.666667,10767.960756,95.379786
+KONG-REY,corrected,exact lead,12,0.67,native,18,18,14,0.777778,36263.590137,200.331969
+KONG-REY,corrected,exact lead,12,0.67,historical,18,18,12,0.666667,34123.956548,176.897835
+KONG-REY,corrected,exact lead,18,0.67,native,17,17,13,0.764706,77031.873912,306.166371
+KONG-REY,corrected,exact lead,18,0.67,historical,17,17,12,0.705882,62492.631991,230.609061
+KONG-REY,corrected,exact lead,24,0.67,native,17,17,13,0.764706,176036.526496,472.626135
+KONG-REY,corrected,exact lead,24,0.67,historical,17,17,11,0.647059,132999.066804,384.504851
+KONG-REY,corrected,exact lead,30,0.67,native,16,16,12,0.75,256889.113375,584.926848
+KONG-REY,corrected,exact lead,30,0.67,historical,16,16,11,0.6875,212557.734548,495.773552
+KONG-REY,corrected,exact lead,36,0.67,native,16,16,13,0.8125,418396.568546,734.226352
+KONG-REY,corrected,exact lead,36,0.67,historical,16,16,12,0.75,401096.333386,631.079267
+KONG-REY,corrected,exact lead,42,0.67,native,15,15,12,0.8,543718.784072,850.116615
+KONG-REY,corrected,exact lead,42,0.67,historical,15,15,11,0.733333,690907.941348,847.399467
+KONG-REY,corrected,exact lead,48,0.67,native,15,15,11,0.733333,613066.499544,924.663455
+KONG-REY,corrected,exact lead,48,0.67,historical,15,15,11,0.733333,1025703.931098,913.175379
+KONG-REY,corrected,exact lead,54,0.67,native,14,14,11,0.785714,881678.296817,1119.656977
+KONG-REY,corrected,exact lead,54,0.67,historical,14,14,11,0.785714,1614963.612595,1213.941588
+KONG-REY,corrected,exact lead,60,0.67,native,14,14,11,0.785714,877828.178287,1133.837265
+KONG-REY,corrected,exact lead,60,0.67,historical,14,14,11,0.785714,1747581.015784,1341.835397
+KONG-REY,corrected,exact lead,66,0.67,native,13,13,11,0.846154,1225315.584898,1278.869278
+KONG-REY,corrected,exact lead,66,0.67,historical,13,13,10,0.769231,2350900.622803,1606.547017
+KONG-REY,corrected,exact lead,72,0.67,native,13,13,11,0.846154,1254318.413915,1245.921737
+KONG-REY,corrected,exact lead,72,0.67,historical,13,13,10,0.769231,2998260.893438,1690.879129
+KONG-REY,corrected,window,24,0.8,native,70,70,57,0.814286,117526.803984,346.259009
+KONG-REY,corrected,window,24,0.8,historical,70,70,52,0.742857,93866.731649,279.678242
+KONG-REY,corrected,window,48,0.8,native,132,132,109,0.825758,349662.136496,602.879435
+KONG-REY,corrected,window,48,0.8,historical,132,132,98,0.742424,484132.197575,580.774394
+KONG-REY,corrected,window,72,0.8,native,186,186,153,0.822581,689831.388675,842.566834
+KONG-REY,corrected,window,72,0.8,historical,186,186,141,0.758065,1229424.286379,915.82411
+KONG-REY,corrected,exact lead,6,0.8,native,18,18,14,0.777778,20007.340686,146.823707
+KONG-REY,corrected,exact lead,6,0.8,historical,18,18,13,0.722222,16768.198629,120.411852
+KONG-REY,corrected,exact lead,12,0.8,native,18,18,15,0.833333,63644.07589,270.823032
+KONG-REY,corrected,exact lead,12,0.8,historical,18,18,14,0.777778,48379.000501,214.113081
+KONG-REY,corrected,exact lead,18,0.8,native,17,17,14,0.823529,132522.336772,409.705538
+KONG-REY,corrected,exact lead,18,0.8,historical,17,17,13,0.764706,106093.322913,299.553486
+KONG-REY,corrected,exact lead,24,0.8,native,17,17,14,0.823529,262839.473845,573.852658
+KONG-REY,corrected,exact lead,24,0.8,historical,17,17,12,0.705882,211437.361267,497.859934
+KONG-REY,corrected,exact lead,30,0.8,native,16,16,14,0.875,364662.210057,697.388982
+KONG-REY,corrected,exact lead,30,0.8,historical,16,16,12,0.75,347314.453483,643.037873
+KONG-REY,corrected,exact lead,36,0.8,native,16,16,14,0.875,621686.930016,891.054557
+KONG-REY,corrected,exact lead,36,0.8,historical,16,16,12,0.75,753011.341205,846.827168
+KONG-REY,corrected,exact lead,42,0.8,native,15,15,13,0.866667,703811.84393,962.18778
+KONG-REY,corrected,exact lead,42,0.8,historical,15,15,11,0.733333,1122268.553739,1087.427136
+KONG-REY,corrected,exact lead,48,0.8,native,15,15,11,0.733333,772650.789236,1032.936097
+KONG-REY,corrected,exact lead,48,0.8,historical,15,15,11,0.733333,1526369.189558,1129.033023
+KONG-REY,corrected,exact lead,54,0.8,native,14,14,11,0.785714,1001300.903569,1190.28604
+KONG-REY,corrected,exact lead,54,0.8,historical,14,14,11,0.785714,2121815.596938,1407.929043
+KONG-REY,corrected,exact lead,60,0.8,native,14,14,11,0.785714,1380572.246332,1439.229996
+KONG-REY,corrected,exact lead,60,0.8,historical,14,14,11,0.785714,2640822.352254,1655.403433
+KONG-REY,corrected,exact lead,66,0.8,native,13,13,11,0.846154,1665766.014709,1505.839014
+KONG-REY,corrected,exact lead,66,0.8,historical,13,13,10,0.769231,3576283.687626,1958.482507
+KONG-REY,corrected,exact lead,72,0.8,native,13,13,11,0.846154,2088619.537402,1596.016468
+KONG-REY,corrected,exact lead,72,0.8,historical,13,13,11,0.846154,3969142.150674,1948.779786
+KONG-REY,corrected,window,24,0.9,native,70,70,59,0.842857,194868.947415,446.675675
+KONG-REY,corrected,window,24,0.9,historical,70,70,59,0.842857,176651.348933,391.719883
+KONG-REY,corrected,window,48,0.9,native,132,132,117,0.886364,550448.48198,762.53686
+KONG-REY,corrected,window,48,0.9,historical,132,132,110,0.833333,791179.20327,766.222053
+KONG-REY,corrected,window,72,0.9,native,186,186,161,0.865591,1002426.114027,1032.915444
+KONG-REY,corrected,window,72,0.9,historical,186,186,153,0.822581,1829612.993041,1153.575749
+KONG-REY,corrected,exact lead,6,0.9,native,18,18,15,0.833333,27254.982299,172.451613
+KONG-REY,corrected,exact lead,6,0.9,historical,18,18,15,0.833333,35568.76552,179.286413
+KONG-REY,corrected,exact lead,12,0.9,native,18,18,15,0.833333,105911.725251,352.401765
+KONG-REY,corrected,exact lead,12,0.9,historical,18,18,16,0.888889,92786.821576,307.129182
+KONG-REY,corrected,exact lead,18,0.9,native,17,17,15,0.882353,247466.49875,564.452775
+KONG-REY,corrected,exact lead,18,0.9,historical,17,17,14,0.823529,173009.653155,393.226086
+KONG-REY,corrected,exact lead,24,0.9,native,17,17,14,0.823529,413935.006144,719.072899
+KONG-REY,corrected,exact lead,24,0.9,historical,17,17,14,0.823529,418472.338468,704.709863
+KONG-REY,corrected,exact lead,30,0.9,native,16,16,15,0.9375,550047.974872,862.044352
+KONG-REY,corrected,exact lead,30,0.9,historical,16,16,14,0.875,720356.427753,918.814362
+KONG-REY,corrected,exact lead,36,0.9,native,16,16,15,0.9375,1069767.843458,1176.970516
+KONG-REY,corrected,exact lead,36,0.9,historical,16,16,13,0.8125,1131457.976315,1063.075298
+KONG-REY,corrected,exact lead,42,0.9,native,15,15,14,0.933333,1067907.584269,1191.138077
+KONG-REY,corrected,exact lead,42,0.9,historical,15,15,13,0.866667,1766215.884777,1373.231488
+KONG-REY,corrected,exact lead,48,0.9,native,15,15,14,0.933333,1138847.096332,1259.750611
+KONG-REY,corrected,exact lead,48,0.9,historical,15,15,11,0.733333,2396519.444643,1427.48082
+KONG-REY,corrected,exact lead,54,0.9,native,14,14,11,0.785714,1570695.612956,1483.63559
+KONG-REY,corrected,exact lead,54,0.9,historical,14,14,11,0.785714,2915524.762028,1656.712097
+KONG-REY,corrected,exact lead,60,0.9,native,14,14,11,0.785714,1965189.594955,1725.100393
+KONG-REY,corrected,exact lead,60,0.9,historical,14,14,11,0.785714,3889504.451396,2043.743971
+KONG-REY,corrected,exact lead,66,0.9,native,13,13,11,0.846154,2311554.561276,1766.523299
+KONG-REY,corrected,exact lead,66,0.9,historical,13,13,10,0.769231,5299035.456392,2385.485328
+KONG-REY,corrected,exact lead,72,0.9,native,13,13,11,0.846154,2633804.260026,1813.86926
+KONG-REY,corrected,exact lead,72,0.9,historical,13,13,11,0.846154,5516499.380999,2354.314167
+KONG-REY,corrected,window,24,0.95,native,70,70,65,0.928571,421103.173759,738.850748
+KONG-REY,corrected,window,24,0.95,historical,70,70,60,0.857143,525280.167101,660.918679
+KONG-REY,corrected,window,48,0.95,native,132,132,123,0.931818,839388.841985,1017.755717
+KONG-REY,corrected,window,48,0.95,historical,132,132,115,0.871212,1419467.524631,1112.072039
+KONG-REY,corrected,window,72,0.95,native,186,186,169,0.908602,1298426.533835,1251.201504
+KONG-REY,corrected,window,72,0.95,historical,186,186,165,0.887097,3291353.880859,1655.432777
+KONG-REY,corrected,exact lead,6,0.95,native,18,18,16,0.888889,71763.768017,343.486173
+KONG-REY,corrected,exact lead,6,0.95,historical,18,18,16,0.888889,69655.603044,250.769744
+KONG-REY,corrected,exact lead,12,0.95,native,18,18,17,0.944444,218589.445533,599.832857
+KONG-REY,corrected,exact lead,12,0.95,historical,18,18,16,0.888889,334112.775438,560.786373
+KONG-REY,corrected,exact lead,18,0.95,native,17,17,17,1,694696.721142,1064.17511
+KONG-REY,corrected,exact lead,18,0.95,historical,17,17,14,0.823529,730330.007997,773.617947
+KONG-REY,corrected,exact lead,24,0.95,native,17,17,15,0.882353,731824.7094,979.343116
+KONG-REY,corrected,exact lead,24,0.95,historical,17,17,14,0.823529,1005068.867554,1088.517197
+KONG-REY,corrected,exact lead,30,0.95,native,16,16,15,0.9375,634633.513576,928.501453
+KONG-REY,corrected,exact lead,30,0.95,historical,16,16,14,0.875,1821551.022725,1467.983697
+KONG-REY,corrected,exact lead,36,0.95,native,16,16,15,0.9375,1371085.048251,1354.126715
+KONG-REY,corrected,exact lead,36,0.95,historical,16,16,14,0.875,1838605.264168,1415.228536
+KONG-REY,corrected,exact lead,42,0.95,native,15,15,14,0.933333,1362724.659187,1349.551356
+KONG-REY,corrected,exact lead,42,0.95,historical,15,15,13,0.866667,2860284.976221,1851.541454
+KONG-REY,corrected,exact lead,48,0.95,native,15,15,14,0.933333,1919315.873461,1723.925416
+KONG-REY,corrected,exact lead,48,0.95,historical,15,15,14,0.933333,3275555.088042,1774.978937
+KONG-REY,corrected,exact lead,54,0.95,native,14,14,13,0.928571,1782213.061643,1589.514188
+KONG-REY,corrected,exact lead,54,0.95,historical,14,14,13,0.928571,4881036.022202,2293.135994
+KONG-REY,corrected,exact lead,60,0.95,native,14,14,11,0.785714,2288375.857485,1864.172719
+KONG-REY,corrected,exact lead,60,0.95,historical,14,14,13,0.928571,6992721.950929,2939.89062
+KONG-REY,corrected,exact lead,66,0.95,native,13,13,11,0.846154,2596720.737887,1895.509174
+KONG-REY,corrected,exact lead,66,0.95,historical,13,13,13,1,12300957.659405,3891.606462
+KONG-REY,corrected,exact lead,72,0.95,native,13,13,11,0.846154,3074030.283922,1952.806856
+KONG-REY,corrected,exact lead,72,0.95,historical,13,13,11,0.846154,7590542.107107,2866.440829
