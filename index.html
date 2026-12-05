@@ -142,6 +142,8 @@ body[data-page=methodology] .left,body[data-page=methodology] .right,body[data-p
 body[data-page=forecast] #deskTitle{display:none}
 body[data-page=forecast] .case-controls{display:grid;grid-template-columns:1fr 1.35fr;gap:7px}
 .case-controls label{display:block;font-size:11px;color:#b5cedc}
+body[data-page=forecast] #pathCaseControls{margin:0}
+body[data-page=forecast] #forecastWindowControls{margin:5px 0}
 body[data-page=forecast] #pathCaseControls>select,body[data-page=forecast] #stormSelect{margin:3px 0 6px;font-size:11px}
 body[data-page=forecast] #otherWindows summary{padding:3px 0}
 #forecastDiscussion p{margin:4px 0 6px}
@@ -155,7 +157,7 @@ body[data-page=forecast] #otherWindows summary{padding:3px 0}
 .direction-head h2{margin:0!important}
 .direction-head select{width:auto;margin:0;padding:3px 6px;font-size:11px}
 #directionChart{display:flex;align-items:center;gap:5px;background:#08212d;border:1px solid #2d546b;padding:4px 7px 4px 3px;border-radius:8px;margin-top:6px}
-#directionChart svg{display:block;flex:none;width:49%;max-height:115px}
+#directionChart svg{display:block;flex:none;width:46%;max-height:95px}
 #directionChart p{margin:2px 0;font-size:10px}
 .direction-caption strong{font-size:12px;color:#9af2f2}
 .direction-caption span{color:#b0cdde}
@@ -192,6 +194,7 @@ body[data-page=uncertainty] #mapLegend,body[data-page=models] #mapLegend{bottom:
 .scientific-dialog section{border-top:1px solid #335365;padding:9px 0}
 .scientific-dialog-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px}
 #mobileControls{display:none}
+@media(min-width:1051px){body[data-page=forecast] .right{width:296px;padding:15px}}
 @media(max-width:760px){
  header .wordmark h1{font-size:16px}header .wordmark .subtitle{display:none}
  header .mode{padding:3px;gap:2px;max-width:75%}header .mode button{font-size:10px;padding:4px 5px}
