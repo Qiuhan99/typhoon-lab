@@ -51,13 +51,13 @@ body.performanceMode .left,body.performanceMode .right,body.performanceMode #vie
 #performancePanel{position:absolute;z-index:5;inset:100px 22px 22px;padding:26px 30px;overflow:auto;scrollbar-width:thin;background:#071522f7;font-size:16px;line-height:1.5}
 .performance-top{display:flex;align-items:start;justify-content:space-between;gap:24px}.performance-top h2{line-height:1.2;font-size:clamp(24px,2.4vw,32px);font-weight:550;margin:4px 0 8px;letter-spacing:-.02em}.performance-top p{font-size:14px;margin:0;color:#a9c3d3;max-width:800px}.performance-top>div:last-child{display:grid;gap:7px;min-width:210px}.performance-top label{font-size:14px;color:#a9c3d3}.performance-top select,.performance-top button{font-size:14px}
 .performance-cards{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:14px;margin:16px 0}.performance-cards>div{border:1px solid #8cbed52b;background:#0d2332;padding:16px 20px;border-radius:9px}.performance-cards span{display:block;color:#aac3d3;font-size:14px}.performance-cards strong{line-height:1.2;display:block;font-size:clamp(22px,2.5vw,32px);font-weight:500;margin:4px 0;font-variant-numeric:tabular-nums}.performance-cards i{font-style:normal}.performance-cards small{font-size:13px;color:#adc4d3;font-weight:400}
-.performance-plots{display:grid;grid-template-columns:1fr 1fr;gap:18px}.performance-chart{border:1px solid #8cbed526;background:#0a1d2b;border-radius:10px;padding:17px 18px}.performance-chart h3,.performance-bottom h3{font-size:16px;letter-spacing:0;text-transform:none;margin:0 0 8px}.performance-chart p{font-size:13px;margin:0;color:#a9c3d3;min-height:23px}.performance-chart svg{display:block;width:100%;height:auto;min-height:180px}.performance-chart g[role=button]{cursor:pointer;outline:none}.performance-chart g[role=button]:focus rect:last-of-type{stroke:#eaf4ff;stroke-width:1;fill:#35d9ed12}
+.performance-plots{display:grid;grid-template-columns:1fr 1fr;gap:18px}.performance-chart{border:1px solid #8cbed526;background:#0a1d2b;border-radius:10px;padding:17px 18px}.performance-chart h3{font-size:16px;letter-spacing:0;text-transform:none;margin:0 0 8px}.performance-chart p{font-size:13px;margin:0;color:#a9c3d3;min-height:23px}.performance-chart svg{display:block;width:100%;height:auto;min-height:180px}.performance-chart g[role=button]{cursor:pointer;outline:none}.performance-chart g[role=button]:focus rect:last-of-type{stroke:#eaf4ff;stroke-width:1;fill:#35d9ed12}
 .chart-legend{display:flex;gap:22px;font-size:14px;min-height:23px}.chart-legend span{display:flex;align-items:center;gap:7px}.chart-legend i{display:inline-block;width:22px;height:3px}
-.performance-scope{font-size:13px;color:#a0bccc;margin:14px 0 22px}.performance-bottom{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(260px,1fr);gap:22px}.performance-bottom .row{align-items:center}.performance-bottom .row span{font-size:13px}.performance-table{overflow-x:auto}#performancePanel table{font-size:14px;font-variant-numeric:tabular-nums}#performancePanel td,#performancePanel th{padding:8px 10px}#performancePanel th[scope=row]{font-weight:500;color:#d1e2ed}#performanceRows button{font-size:14px;min-width:72px;padding:4px 8px}#performanceRows tr.selected{background:#12394380}#performanceRows button[aria-pressed=true]{border-color:#35d9ed;color:#9befed}
+.performance-scope{font-size:13px;color:#a0bccc;margin:14px 0 22px}.performance-table{overflow-x:auto}#performancePanel table{font-size:14px;font-variant-numeric:tabular-nums}#performancePanel td,#performancePanel th{padding:8px 10px}#performancePanel th[scope=row]{font-weight:500;color:#d1e2ed}#performanceRows button{font-size:14px;min-width:72px;padding:4px 8px}#performanceRows tr.selected{background:#12394380}#performanceRows button[aria-pressed=true]{border-color:#35d9ed;color:#9befed}
 #performanceDetail{background:#0e2735;border:1px solid #57b3b839;padding:22px;border-radius:10px;align-self:start;font-size:14px}#performanceDetail h3{font-size:21px;margin:9px 0}#performanceDetail .eyebrow{font-size:12px}#performanceDetail p{margin:8px 0 14px}#performanceDetail button{font-size:14px;width:100%;margin:8px 0}.performance-lead-gain{font-size:36px;font-weight:500}#performanceDetail dl{margin:18px 0}#performanceDetail dl>div{display:flex;justify-content:space-between;border-bottom:1px solid #8cbed522;padding:6px 0}#performanceDetail dd{margin:0;font-variant-numeric:tabular-nums}#performanceOverview{margin-top:20px;border-top:1px solid #8cbed52b}#performanceOverview summary{font-size:14px;color:#c1d8e7}
 .statgrid>div{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center}.statgrid span{max-width:none}.statgrid small{grid-column:1/-1}.gain-label{line-height:1.5}.gain.bad{color:#e5a68e}
-@media(max-width:1000px){#performancePanel{padding:20px;inset:104px 14px 14px}.performance-top{gap:15px}.performance-top>div:last-child{min-width:170px}.performance-cards{gap:10px}.performance-cards>div{padding:12px}.performance-plots{gap:12px}.performance-chart{padding:12px}.performance-bottom{gap:14px;grid-template-columns:minmax(0,1.6fr) minmax(240px,1fr)}}
-@media(max-width:760px){header .mode{display:flex;flex-direction:row;flex-wrap:wrap;max-width:65%;justify-content:end}.mode button{padding:6px 9px;font-size:12px}#performancePanel{inset:110px 10px 10px;padding:16px}.performance-top{flex-direction:column;gap:12px}.performance-top>div:last-child{display:flex;align-items:center;flex-wrap:wrap;width:100%;min-width:0;gap:8px}.performance-top h2{font-size:24px}.performance-cards{grid-template-columns:1fr}.performance-cards>div{padding:12px 16px}.performance-cards strong{font-size:26px}.performance-plots,.performance-bottom{grid-template-columns:1fr}.performance-chart svg{min-height:0}.performance-top p{font-size:14px}#performancePanel table{font-size:13px}#performancePanel td,#performancePanel th{padding:7px 5px}}
+@media(max-width:1000px){#performancePanel{padding:20px;inset:104px 14px 14px}.performance-top{gap:15px}.performance-top>div:last-child{min-width:170px}.performance-cards{gap:10px}.performance-cards>div{padding:12px}.performance-plots{gap:12px}.performance-chart{padding:12px}}
+@media(max-width:760px){header .mode{display:flex;flex-direction:row;flex-wrap:wrap;max-width:65%;justify-content:end}.mode button{padding:6px 9px;font-size:12px}#performancePanel{inset:110px 10px 10px;padding:16px}.performance-top{flex-direction:column;gap:12px}.performance-top>div:last-child{display:flex;align-items:center;flex-wrap:wrap;width:100%;min-width:0;gap:8px}.performance-top h2{font-size:24px}.performance-cards{grid-template-columns:1fr}.performance-cards>div{padding:12px 16px}.performance-cards strong{font-size:26px}.performance-plots{grid-template-columns:1fr}.performance-chart svg{min-height:0}.performance-top p{font-size:14px}#performancePanel table{font-size:13px}#performancePanel td,#performancePanel th{padding:7px 5px}}
 #observationsDialog{width:min(720px,calc(100vw - 28px));max-height:calc(100dvh - 30px);overflow:auto;color:var(--ink);padding:24px;background:#0b1c2b;font-size:15px;line-height:1.5}
 #observationsDialog::backdrop{background:#020c16ba}
 #observationsDialog h2{font-size:28px;font-weight:600;margin:0 0 12px}
@@ -137,9 +137,9 @@ body[data-page=methodology] .left,body[data-page=methodology] .right,body[data-p
 #insightsLink,#bulletinOpen{border-color:#417e8e;background:#143441;font-size:11px;padding:4px 8px}
 #forecastDiscussion{border-top:1px solid #3555688c;padding-top:10px;margin-top:12px}
 body[data-page=forecast] #deskTitle{display:none}
-body[data-page=forecast] .case-controls{display:grid;grid-template-columns:1fr 1.35fr;gap:7px}
+body:is([data-page=forecast],[data-page=insights]) .case-controls{display:grid;grid-template-columns:1fr 1.35fr;gap:7px}
 .case-controls label{display:block;font-size:11px;color:#b5cedc}
-body[data-page=forecast] #pathCaseControls{margin:0}
+body:is([data-page=forecast],[data-page=insights]) #pathCaseControls{margin:0}
 body[data-page=forecast] #forecastWindowControls{margin:5px 0}
 body[data-page=forecast] #pathCaseControls>select,body[data-page=forecast] #stormSelect{margin:3px 0 6px;font-size:11px}
 body[data-page=forecast] #otherWindows summary{padding:3px 0}
@@ -227,14 +227,36 @@ body[data-page=methodology] #guidanceLabels,body.performanceMode #guidanceLabels
 #forecastScenario table{margin-bottom:5px;font-variant-numeric:tabular-nums}
 #forecastScenario td,#forecastScenario th{padding:3px 1px}#forecastScenario td{color:#e1f8fc}
 @media(max-width:850px){#forecastScenario{left:auto;right:12px;top:auto;bottom:115px;max-height:min(52dvh,500px);padding:12px}}
+#insightArchivePanel{margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid #395969;color:#d6eaf1}
+#insightArchivePanel h2,#insightArchiveInline h3{margin:0 0 5px;font-size:15px;font-weight:700}
+#insightArchivePanel h3,#insightArchiveInline h3:not(:first-child){margin:10px 0 3px;font-size:12px;letter-spacing:0}
+#insightArchiveInline{display:none}
+.archive-insight-stats{display:grid;gap:5px;margin:8px 0}.archive-insight-stats>div{padding:6px 8px;background:#0e2a39;border:1px solid #42657978;border-radius:6px}
+.archive-insight-stats dt,.performance-summary dt{color:#b2c9d6;font-size:10px}
+.archive-insight-stats dd,.performance-summary dd{margin:1px 0;color:#e0f5fa;font-size:15px;font-weight:680;font-variant-numeric:tabular-nums}
+.archive-insight-storms{min-width:0!important}.archive-insight-storms th,.archive-insight-storms td{padding:3px 4px}
+.archive-insight-storms td{text-align:right}.archive-insight-storms th[scope=col]:not(:first-child){text-align:right}
+.archive-insight-storms .current-storm{background:#437d8b24}
+.performance-summary{margin:6px 0;display:grid;gap:5px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.performance-summary>div{padding:6px 8px;background:#0d2d3b;border:1px solid #537c8c65;border-radius:5px}
+#caseInsights .neutral,#insightArchivePanel .neutral,#performancePanel .neutral{color:#aebdc9}
+#caseInsights .good,#insightArchivePanel .good,#performancePanel .good{color:#7ee4eb}
+#insightSummary>h4{margin:8px 0 0;font-size:11px;color:#a8cbd5}
+#insightLeadDetail{background:#122b39;border:1px solid #4d8798;border-radius:7px;padding:9px;margin:7px 0}
+#insightOverall,#performanceOverall{font-size:11px;padding:4px 7px}
+#insightLens:disabled+span{opacity:.65}
+#performanceSummaryBlock{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(245px,1fr);gap:16px;margin:12px 0}
+#performanceSummaryBlock .performance-cards{grid-template-columns:1fr 1fr;margin:0;gap:8px}
+#performanceSummaryBlock .performance-cards>div{padding:12px}
+#performanceSummaryBlock .performance-cards strong{font-size:22px}
+#performancePanel .benchmark-detail{border-top:1px solid #3555688c;margin-top:12px}
+#performancePanel .benchmark-detail summary{color:#c2dbe6}
+@media(max-width:1050px){#insightArchivePanel{display:none}#insightArchiveInline{display:block}}
+@media(max-width:760px){#performanceSummaryBlock{grid-template-columns:1fr}#performanceSummaryBlock .performance-cards strong{font-size:17px}}
 #caseInsights>section{border-bottom:1px solid #47718655;padding:9px 0}
 #caseInsights>section h3{font-size:13px;margin:0 0 6px;letter-spacing:0}
-#caseInsights .row{gap:6px;align-items:center}#insightLead{width:auto}
+#caseInsights .row{gap:6px;align-items:center}
 #caseInsights details,#fullBenchmark{margin-top:9px}
-.insight-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
-.insight-cards>div{padding:7px;display:grid;gap:4px;background:#0d2d3b;border:1px solid #537c8c65;border-radius:5px}
-.insight-cards strong{color:#bbf4fc;font-size:13px}.insight-cards span{font-size:9px;color:#a9c5d4}
-.insight-cards strong.negative{color:#efad8e}
 #insightErrors svg,#insightSkill svg{display:block;width:100%;overflow:visible}
 #insightErrors g:focus,#insightSkill g:focus{outline:none;filter:brightness(1.25)}
 .efficiency-bars{display:grid;gap:5px}.efficiency-bars>div{display:grid;grid-template-columns:1fr auto;gap:4px;font-size:11px}
@@ -288,6 +310,7 @@ body[data-page=models] #mapLegend{bottom:195px}
 </header>
 <div id="mobileControls" aria-label="Map panels"><button id="mobileStatus" type="button" aria-pressed="false">Storm status</button><button id="mobileDiscussion" type="button" aria-pressed="false">Forecast details</button></div>
 <aside class="panel left">
+ <section id="insightArchivePanel" aria-labelledby="insightArchiveTitle" hidden><h2 id="insightArchiveTitle">Research Highlights</h2><div id="insightArchive"></div></section>
  <section id="scientificStatus" aria-labelledby="statusTitle">
   <h2 id="statusTitle" class="eyebrow">Current storm status</h2>
   <div class="storm-title"><h3 id="statusName">CHAMPI</h3><span id="caseKind"></span></div>
@@ -324,14 +347,21 @@ body[data-page=models] #mapLegend{bottom:195px}
 </section>
 <section id="caseInsights" aria-labelledby="caseInsightsTitle" hidden>
  <h2 id="caseInsightsTitle">Scientific Performance Dashboard</h2>
- <p class="mini muted" id="insightScope"></p>
- <section><h3>Research Highlights</h3><div id="insightHighlights" class="insight-cards"></div></section>
- <section><h3>Error Growth Analysis</h3><div class="chart-legend"><span><i style="background:#f4a261"></i>Base</span><span><i style="background:#35d9ed"></i>R-ICL</span></div><div id="insightErrors"></div></section>
- <section><h3>Forecast Skill</h3><p class="mini muted">Positive bars indicate lower position error with R-ICL.</p><div id="insightSkill"></div></section>
- <section><h3>Residual Correction Lens</h3><div class="row"><label><input id="insightLens" type="checkbox"> Show arrow on map</label><select id="insightLead" aria-label="Correction lead"></select></div>
+ <section id="insightArchiveInline"><h3>Research Highlights</h3><div id="insightArchiveCompact"></div></section>
+ <section id="insightSummary" aria-labelledby="insightSummaryTitle">
+  <h3 id="insightSummaryTitle">Forecast Performance Summary</h3>
+  <p class="mini muted" id="insightScope"></p><dl id="insightHighlights" class="performance-summary"></dl>
+  <h4>Scientific Interpretation</h4><p id="insightInterpretation" class="mini"></p>
+ </section>
+ <section id="insightLeadDetail" aria-labelledby="insightLeadTitle" hidden>
+  <div class="row"><h3 id="insightLeadTitle">Selected Forecast Lead</h3><button id="insightOverall" type="button">Return to Overall Performance</button></div>
+  <div id="insightLeadSummary"></div>
+ </section>
+ <section><h3>Base vs R-ICL Error Growth Curve</h3><div class="chart-legend"><span><i style="background:#f4a261"></i>Base</span><span><i style="background:#35d9ed"></i>R-ICL</span></div><div id="insightErrors"></div></section>
+ <section><h3>Forecast Skill</h3><p class="mini muted">Select a lead for details. Bars below zero indicate higher position error with R-ICL.</p><div id="insightSkill"></div></section>
+ <section><h3>Residual Correction Lens</h3><label><input id="insightLens" type="checkbox"> <span>Show selected lead’s correction on the map</span></label>
  <p id="insightCorrection" class="mini muted"></p></section>
- <section><h3>Conformal Efficiency</h3><div id="efficiencyChart"></div></section>
- <section><h3>Scientific Interpretation</h3><p id="insightInterpretation" class="mini"></p></section>
+ <section><h3>Conformal Efficiency Comparison</h3><div id="efficiencyChart"></div></section>
  <details id="multiModelDetails"><summary>Same-issue model comparison</summary>
  <p id="caseComparisonScope" class="mini muted"></p>
  <div class="performance-table"><table aria-label="Model scores on common verifying targets">
@@ -419,16 +449,20 @@ body[data-page=models] #mapLegend{bottom:195px}
  <p id="archiveLand"></p>
  <p class="muted">Coastline check: forecast center-line connectors against the 1:50m map. This does not describe wind or rain impacts.</p>
 </dialog><section id="performancePanel" class="panel" aria-labelledby="performanceTitle" hidden>
- <div class="performance-top"><div><div class="eyebrow">SCIENTIFIC ANALYSIS · ALL AVAILABLE ISSUES</div><h2 id="performanceTitle">How R-ICL changes forecast accuracy</h2><p>Full Benchmark compares Base and R-ICL on matching forecasts, including cases where the correction increases error.</p></div><div><label for="performanceStorm">Cyclone</label><select id="performanceStorm"></select><button id="performancePath" type="button">Return to current forecast</button></div></div>
- <div class="row"><label>Evaluation cohort <select id="performanceStrategy"><option value="archive">Archived issues · all origins</option><option value="fixed">Fixed Origin · one issue</option></select></label><button id="modelMode" type="button">Compare current case</button><button id="archivedFeatured" type="button">23 Oct improvement archive</button><button id="archivedLater" type="button">26–29 Oct forecast archive</button><a id="residualAuditDownload" href="./residual-distribution-audit.csv" download>Residual distribution audit · CSV</a></div>
- <div id="performanceCards" class="performance-cards"></div>
- <div class="performance-plots"><article class="performance-chart"><h3>Mean position error by forecast lead</h3><div class="chart-legend"><span><i style="background:#f4a261"></i>Base</span><span><i style="background:#35d9ed"></i>R-ICL</span></div><div id="performanceErrors"></div></article><article class="performance-chart"><h3>Error reduction from R-ICL</h3><p>Positive values mean lower error. Negative values mean higher error.</p><div id="performanceChanges"></div></article></div>
+ <div class="performance-top"><div><div class="eyebrow">SCIENTIFIC ANALYSIS · PAIRED FORECASTS</div><h2 id="performanceTitle">Full Benchmark &amp; Research Archive</h2><p>Full Benchmark compares Base and R-ICL on matching forecasts, including cases where the correction increases error.</p></div><div><label for="performanceStorm">Cyclone</label><select id="performanceStorm"></select><button id="performancePath" type="button">Return to current forecast</button></div></div>
+ <div class="row"><label>Evaluation cohort <select id="performanceStrategy"><option value="archive">Archived issues · all origins</option><option value="fixed">Fixed Origin · one issue</option></select></label><label>Forecast window <select id="performanceWindow"><option value="24">24 h</option><option value="48">48 h</option><option value="72" selected>72 h</option></select></label><button id="modelMode" type="button">Current case in Model Insights</button><button id="archivedFeatured" type="button">23 Oct improvement archive</button><button id="archivedLater" type="button">26–29 Oct forecast archive</button><a id="residualAuditDownload" href="./residual-distribution-audit.csv" download>Residual distribution audit · CSV</a></div>
+ <section id="performanceSummaryBlock" aria-label="Forecast Performance Summary">
+  <dl id="performanceCards" class="performance-cards performance-summary"></dl><aside id="performanceDetail"></aside>
+ </section>
+ <div class="performance-plots"><article class="performance-chart"><h3>Base vs R-ICL Error Growth Curve</h3><div class="chart-legend"><span><i style="background:#f4a261"></i>Base</span><span><i style="background:#35d9ed"></i>R-ICL</span></div><div id="performanceErrors"></div></article><article class="performance-chart"><h3>Forecast Skill</h3><p>Positive values mean lower error. Negative values mean higher error.</p><div id="performanceChanges"></div></article></div>
  <p id="performanceScope" class="performance-scope"></p>
  <p class="performance-scope"><a href="./conditional-cone-comparison.csv" download>Paired cone validation and historical ablations · CSV</a><br>
  <a href="./champi-cone-diagnosis.csv" download>CHAMPI six-hour cone diagnostics · CSV</a><br>
  <a href="./paper-cone-calibration.csv" download>Historical calibration audit · CSV</a></p>
- <div class="performance-bottom"><article><div class="row"><h3>All forecast leads</h3><span class="muted">Select a lead to inspect</span></div><div class="performance-table"><table><thead><tr><th scope="col">Lead</th><th scope="col">Paired N</th><th scope="col">Base · km</th><th scope="col">R-ICL · km</th><th scope="col">Error reduction</th></tr></thead><tbody id="performanceRows"></tbody></table></div></article><aside id="performanceDetail"></aside></div>
- <details class="benchmark-node"><summary>Current case · detailed node diagnostic</summary>
+ <details id="performanceLeadTable" class="benchmark-detail"><summary>Full Benchmark Details · all forecast leads</summary>
+  <p class="performance-scope">Select a lead to inspect its paired errors.</p><div class="performance-table"><table><thead><tr><th scope="col">Lead</th><th scope="col">Paired N</th><th scope="col">Base · km</th><th scope="col">R-ICL · km</th><th scope="col">Error reduction</th></tr></thead><tbody id="performanceRows"></tbody></table></div>
+ </details>
+<details class="benchmark-node" id="performanceNodeDetails" hidden><summary id="performanceNodeScope">Matched issue · detailed node diagnostic</summary>
  <section id="turnVerification" aria-labelledby="turnTitle">
   <h2 id="turnTitle">Motion Regime Analysis</h2><p id="caseVerification"></p>
   <div class="performance-table"><table aria-label="Track heading and recurvature diagnostics">
@@ -437,7 +471,7 @@ body[data-page=models] #mapLegend{bottom:195px}
   <p class="mini muted">Turn compares the two incoming 6 h segments. Onset lag uses the 12 h dwell sensitivity rule for a westward-to-northward transition. Negative lag means early. AT / CT is relative to observed motion, positive ahead / right.</p>
  </section>
 </details>
-<details id="performanceOverview"><summary>Four-storm overview · all archived leads</summary><div class="performance-table"><table><thead><tr><th>Storm</th><th>Paired N</th><th>Base · km</th><th>R-ICL · km</th><th>Error reduction</th></tr></thead><tbody id="performanceStormRows"></tbody></table></div></details>
+<details id="performanceOverview"><summary>Cross-storm Performance · archived issues</summary><p id="performanceOverviewScope" class="mini muted"></p><div class="performance-table"><table><thead><tr><th>Storm</th><th>Paired N</th><th>Base · km</th><th>R-ICL · km</th><th>Error reduction</th></tr></thead><tbody id="performanceStormRows"></tbody></table></div></details>
 </section><div id="mapLabels"></div><div id="fieldLabels" aria-hidden="true"></div><div id="guidanceLabels"></div><aside class="panel" id="forecastScenario" role="dialog" aria-labelledby="scenarioTitle" hidden><header><h2 id="scenarioTitle">Forecast Scenario</h2><button id="scenarioClose" type="button" aria-label="Close forecast scenario">×</button></header><div id="scenarioContent" aria-live="polite"></div></aside><div class="panel evidence" id="evidence"><div class="row"><span class="eyebrow">Paired position error · every archived node</span><button id="hideEvidence">Show chart</button></div><div id="evidencePlot" hidden></div><div id="evidenceNote" hidden class="mini muted"></div></div>
 <div class="panel metrics" id="metrics">
  <div class="row"><h3>MULTI-MODEL COMMON SAMPLE</h3><button id="closeMetrics" aria-label="Close scientific analysis" style="padding:0 7px">×</button></div>
@@ -446,4 +480,4 @@ body[data-page=models] #mapLegend{bottom:195px}
 </div>
 <div class="help">Drag to orbit · Scroll to zoom · Right-drag to pan · Select a forecast point or probability band</div><div id="fps"></div><div id="regionBadge"></div><button id="introSkip">Skip introduction</button><div id="tooltip"></div><div class="panel timeline"><div class="top"><button id="play" aria-label="Play timeline">▶</button><button id="resetTime">↤</button><select id="speed"><option value="3">3 h/s</option><option value="6" selected>6 h/s</option><option value="12">12 h/s</option></select><span id="clock"></span><span class="badge" id="leadBadge"></span><span id="forecastClockScope" class="muted mini" style="margin-left:auto">ARCHIVED FORECAST · UTC</span></div><input id="time" aria-label="Forecast lead time" type="range" min="0" max="72" step="0.1" value="72"><div class="ticks" id="ticks"></div></div>
 
-<script type="module" src="./assets/app.mjs?v=d692682e7926"></script></body></html>
+<script type="module" src="./assets/app.mjs?v=7718dbe16703"></script></body></html>

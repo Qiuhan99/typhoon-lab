@@ -201,7 +201,7 @@ class ForecastViews {
   return result;
  }
  static paperCases(cases,storm){
-  return cases.filter(c=>c.storm===storm&&c.mode==='paper'&&c.experiment==='paper_raw_coordinates'&&!c.replay);
+  return cases.filter(c=>(storm==null||c.storm===storm)&&c.mode==='paper'&&c.experiment==='paper_raw_coordinates'&&!c.replay);
  }
  static evaluationCases(cases,storm,strategy,issue){
   if(strategy==='refit')return this.cycleCases(cases,storm).filter(c=>c.experiment===rollingExperiment);
@@ -210,24 +210,26 @@ class ForecastViews {
   const fixed=paper.find(c=>c.issue===issue)||paper.find(c=>c.paperFigure)||paper.find(c=>c.showcase)||paper[0];
   return fixed?[fixed]:[];
  }
- static performance(cases,storm,strategy='archive',issue) {
+ static performance(cases,storm,strategy='archive',issue,window=72) {
+  window=forecastWindowLimit(window);
   const originals=this.evaluationCases(cases,storm,strategy,issue);
   const pairs=new Map(),key=p=>[p.issuedAt,p.time,p.forecastLead].join('|');
   for(const c of originals){
    const a=c.paths.find(p=>p.id==='base'),b=c.paths.find(p=>p.id==='corrected');
    const byKey=new Map((b?.points??[]).filter(p=>p.truth).map(p=>[key(p),p]));
    for(const p of a?.points??[]){const q=byKey.get(key(p));
-    if(!p.truth||!q||p.truth.some((v,i)=>v!==q.truth[i]))continue;
+    if(!(p.forecastLead>0&&p.forecastLead<=window)||!p.truth||!q||p.truth.some((v,i)=>v!==q.truth[i]))continue;
     const truth={lat:p.truth[0],lon:p.truth[1]};
-    pairs.set(key(p),{lead:p.forecastLead,issue:p.issuedAt,time:p.time,base:GeoProjection.distance(p,truth),feedback:GeoProjection.distance(q,truth)});
+    pairs.set(c.stormId+'|'+key(p),{lead:p.forecastLead,issue:p.issuedAt,stormId:c.stormId,time:p.time,base:GeoProjection.distance(p,truth),feedback:GeoProjection.distance(q,truth)});
    }
   }
   const rows=[...pairs.values()];
   const summarize=rr=>{
-   const n=rr.length,base=n?rr.reduce((s,p)=>s+p.base,0)/n:null,feedback=n?rr.reduce((s,p)=>s+p.feedback,0)/n:null,times=rr.map(p=>p.time).sort();
-   return {n,base,feedback,reduction:base>0?(1-feedback/base)*100:null,improved:rr.filter(p=>p.feedback<p.base).length,issues:new Set(rr.map(p=>p.issue)).size,validFrom:times[0],validUntil:times.at(-1)};
+   const times=rr.map(p=>p.time).sort();
+   return {...pairedAccuracy(rr),improved:rr.filter(p=>p.feedback<p.base).length,
+    issues:new Set(rr.map(p=>p.stormId+'|'+p.issue)).size,validFrom:times[0],validUntil:times.at(-1)};
   };
-  const summary={storm,...summarize(rows),leads:[...new Set(rows.map(p=>p.lead))].sort((a,b)=>a-b).map(lead=>({lead,...summarize(rows.filter(p=>p.lead===lead))}))};
+  const summary={storm,window,...summarize(rows),leads:[...new Set(rows.map(p=>p.lead))].sort((a,b)=>a-b).map(lead=>({lead,...summarize(rows.filter(p=>p.lead===lead))}))};
   if(strategy!=='archive')summary.strategy=strategy;
   return summary;
  }
@@ -2494,9 +2496,98 @@ function currentCasePairs(c,level){
  });
 }
 
+const evaluationWindows=[24,48,72];
+const forecastWindowLimit=window=>Number.isFinite(+window)&&+window>0?+window:72;
+
+function pairedAccuracy(rows){
+ const n=rows.reduce((sum,row)=>sum+(row.n??1),0);
+ const mean=field=>n?rows.reduce((sum,row)=>sum+row[field]*(row.n??1),0)/n:null;
+ const base=mean('base'),feedback=mean('feedback');
+ return {n,base,feedback,reduction:base>0?100*(1-feedback/base):null};
+}
+
+function pairedConformal(pairs){
+ const shared=pairs.filter(({regions})=>regions.every(r=>r.covered!=null&&Number.isFinite(r.area)));
+ const surface=[0,1].map(i=>shared.reduce((sum,row)=>sum+row.regions[i].area,0));
+ return {shared,area:surface.map(total=>shared.length?total/shared.length:null),
+  areaReduction:surface[0]>0?100*(1-surface[1]/surface[0]):null,
+  coverage:[0,1].map(i=>shared.length?shared.filter(row=>row.regions[i].covered).length/shared.length:null)};
+}
+
+const archiveMetricCache=new WeakMap();
+function archiveInsights(cases,window,level){
+ const cache=archiveMetricCache.get(cases)??new Map();
+ archiveMetricCache.set(cases,cache);
+ const key=[window,level].join('|');
+ if(cache.has(key))return cache.get(key);
+ const paper=cases.filter(c=>c.mode==='paper'&&c.experiment==='paper_raw_coordinates'&&!c.replay);
+ const storms=[...new Set(paper.map(c=>c.storm))];
+ const allPairs=paper.flatMap(c=>currentCasePairs(ForecastViews.window(c,window),level));
+ const stats={window,level,overall:ForecastViews.performance(cases,null,'archive',null,window),
+  conformal:pairedConformal(allPairs),storms:storms.map(storm=>ForecastViews.performance(cases,storm,'archive',null,window))};
+ cache.set(key,stats);
+ return stats;
+}
+
+const performanceMeasure=value=>value==null?'Unavailable':guidePercent(value);
+
+function performanceSummary(data){
+ const one=PerformanceCharts;
+ const horizons=data.leads.filter(row=>row.reduction!=null);
+ const improved=horizons.filter(row=>row.reduction>0).length;
+ return [
+  ['Base → R-ICL mean error',data.n?one.number(data.base,1)+' → '+one.number(data.feedback,1)+' km':'Unavailable'],
+  ['Overall error reduction',one.change(data.reduction),data.reduction<0?'neutral':'good'],
+  ['Improved forecast horizons',improved+' / '+horizons.length],
+  ['Paired sample size',data.n.toLocaleString('en-US')]
+ ].map(([label,value,tone=''])=>'<div><dt>'+label+'</dt><dd class="'+tone+'">'+value+'</dd></div>').join('');
+}
+
+function performanceInterpretation(data,conformal,shift){
+ if(!data.n)return 'Paired position verification is unavailable in this evaluation window.';
+ const change=PerformanceCharts.change,dataLeads=data.leads.filter(r=>r.reduction!=null);
+ const gained=dataLeads.filter(r=>r.reduction>0).length;
+ const trend=data.reduction==null?'Relative error change is undefined for this window.':
+  (data.reduction>=0?'R-ICL lowered':'R-ICL increased')+' the paired mean error by '+Math.abs(data.reduction).toFixed(1)+'%.';
+ const phases=[[6,24],[30,48],[54,72]].flatMap(([lo,hi])=>{
+  const rows=dataLeads.filter(r=>r.lead>=lo&&r.lead<=hi),group=pairedAccuracy(rows);
+  return group.reduction==null?[]:['+'+rows[0].lead+(rows.length>1?'–'+rows.at(-1).lead:'')+' h '+change(group.reduction)];
+ });
+ const late=dataLeads.filter(row=>row.lead>=48&&row.reduction<0);
+ const limiting=late.length?late.reduce((a,b)=>b.reduction<a.reduction?b:a):null;
+ return [
+  trend+' Mean error improved at '+gained+' of '+dataLeads.length+' comparable horizons.',
+  phases.length>1?'By lead band, '+phases.join(', ')+'.':'',
+  limiting?'Longer-lead limitation · +'+limiting.lead+' h had '+Math.abs(limiting.reduction).toFixed(1)+'% higher error (N='+limiting.n+').':'',
+  shift!=null?'The mean Base-to-R-ICL correction was '+oneDecimal(shift)+' km.':'',
+  conformal?.shared.length?'At '+percent(conformal.level??.67)+' nominal coverage, the paired mean local region was '+
+   Math.abs(conformal.areaReduction).toFixed(1)+'% '+(conformal.areaReduction>=0?'smaller':'larger')+
+   ', with observed coverage '+conformal.coverage.map(performanceMeasure).join(' → ')+' (N='+conformal.shared.length+').':''
+ ].filter(Boolean).join(' ');
+}
+
+function archiveHighlights(report,selectedStorm){
+ const {overall,conformal,storms,window,level}=report;
+ const change=PerformanceCharts.change;
+ const stats=[
+  ['Overall Position Error Reduction',change(overall.reduction),overall.reduction<0],
+  ['Prediction Region Area Reduction',change(conformal.areaReduction),conformal.areaReduction<0],
+  ['Empirical Coverage',conformal.coverage.map(performanceMeasure).join(' → ')],
+ ];
+ return '<p class="mini muted">Four-storm paper-coordinate archive · +6 to +'+window+
+  ' h · '+overall.n+' paired positions</p><dl class="archive-insight-stats">'+stats.map(([label,value,negative])=>
+   '<div><dt>'+label+'</dt><dd class="'+(negative?'neutral':'good')+'">'+value+'</dd></div>').join('')+
+  '</dl><p class="mini muted">'+percent(level)+' nominal · Base → R-ICL coverage · '+conformal.shared.length+
+  ' matched verification positions for the cone statistics</p><h3>Cross-storm Performance</h3>'+
+  '<table class="archive-insight-storms"><thead><tr><th scope="col">Storm</th><th scope="col">Paired N</th><th scope="col">Error reduction</th></tr></thead><tbody>'+
+  storms.map(row=>'<tr'+(row.storm===selectedStorm?' class="current-storm"':'')+'><th scope="row">'+safeText(row.storm)+
+   '</th><td>'+row.n+'</td><td class="'+(row.reduction<0?'neutral':'good')+'">'+change(row.reduction)+'</td></tr>').join('')+
+  '</tbody></table>';
+}
+
 function caseScience(c,level){
  const pairs=currentCasePairs(c,level);
- const shared=pairs.filter(({regions})=>regions.every(r=>r.covered!=null&&Number.isFinite(r.area)));
+ const conformal={...pairedConformal(pairs),level};
  const leads=pairs.map(({p,error:[base,feedback]})=>({lead:p.forecastLead,base,feedback,n:1,
   reduction:base>0?100*(1-feedback/base):null}));
  const mean=(rows,fn)=>rows.length?rows.reduce((sum,row)=>sum+fn(row),0)/rows.length:null;
@@ -2510,21 +2601,12 @@ function caseScience(c,level){
   const base=mean(rows,p=>p.error[0]);
   return base>0?100*(1-mean(rows,p=>p.error[1])/base):null;
  };
- const phases=[[6,24],[30,48],[54,72]].flatMap(([lo,hi])=>{
-  const rows=pairs.filter(({p})=>p.forecastLead>=lo&&p.forecastLead<=hi);
-  const delta=change(rows);
-  return delta==null?[]:['+'+lo+'–'+Math.min(hi,rows.at(-1).p.forecastLead)+' h '+PerformanceCharts.change(delta)+' (N='+rows.length+')'];
- });
  const motionText=turning.length>=2&&steady.length>=2?
   'For forecast turns of 20° or more in 6 h, paired error reduction was '+PerformanceCharts.change(change(turning))+
    ' (N='+turning.length+'), versus '+PerformanceCharts.change(change(steady))+' during smaller heading changes (N='+steady.length+').':'';
- return {pairs,shared,leads,improved,shifts:mean(pairs,r=>geographicOffset(r.b,r.p)[0]),
-  area:[0,1].map(i=>mean(shared,r=>r.regions[i].area)),
-  coverage:[0,1].map(i=>mean(shared,r=>Number(r.regions[i].covered))),
-  interpretation:pairs.length?[
-   'R-ICL reduced position error at '+improved+' of '+pairs.length+' verified leads in this issue.',
-   phases.length?'Paired reduction by window was '+phases.join(' · ')+'.':'',motionText
-  ].filter(Boolean).join(' '):'Paired verification is unavailable for this issue and window.'};
+ const overall={...pairedAccuracy(leads),leads},shifts=mean(pairs,r=>geographicOffset(r.b,r.p)[0]);
+ return {pairs,...conformal,leads,improved,shifts,overall,
+  interpretation:[performanceInterpretation(overall,conformal,shifts),motionText].filter(Boolean).join(' ')};
 }
 
 function efficiencyBars(study,level){
@@ -2584,16 +2666,22 @@ class ScientificDashboard{
   };
   const inspectLead=lead=>{
    const point=issuedTrack(app.current,'corrected').find(p=>p.forecastLead===Number(lead));
-   this.insightLead=point?.h??null;
-   if(point)this.ui.inspectForecastNode(point);
-   else this.update(app.current,app.currentForecast,true);
+   if(!point)return;
+   this.insightLead=point.h;
+   this.ui.inspectForecastNode(point);
+   $('insightLeadDetail').scrollIntoView({block:'nearest'});
   };
-  $('insightLead').onchange=()=>inspectLead($('insightLead').value);
+  $('insightOverall').onclick=()=>{
+   this.insightLead=null;
+   $('correctionLens').checked=false;
+   app.changed(false);
+   $('insightSummary').scrollIntoView({block:'nearest'});
+  };
   $('insightLens').onchange=()=>{
    $('correctionLens').checked=$('insightLens').checked;
-   if($('insightLens').checked&&!this.insightLead){
-    const track=issuedTrack(app.current,'corrected');
-    inspectLead(track.find(p=>p.forecastLead===24)?.forecastLead??track[0]?.forecastLead);
+   if($('insightLens').checked&&this.insightLead!=null){
+    const point=issuedTrack(app.current,'corrected').find(p=>p.h===this.insightLead);
+    if(point){this.ui.inspectForecastNode(point);return}
    }
    app.changed(false);
   };
@@ -2692,43 +2780,53 @@ class ScientificDashboard{
   }
  }
  renderInsights(c,level){
+  const window=forecastWindowLimit(c.windowLead??$('forecastWindow').value);
+  const archive=archiveInsights(app.cases,window,level);
+  if(this.archiveStudy!==archive||this.archiveSelection!==c.storm){
+   this.archiveStudy=archive;this.archiveSelection=c.storm;
+   const highlights=archiveHighlights(archive,c.storm);
+   $('insightArchive').innerHTML=$('insightArchiveCompact').innerHTML=highlights;
+  }
   if(this.insightCase!==c||this.insightCoverage!==level){
-   if(this.insightCase!==c)this.insightLead=null;
+   if(this.insightCase!==c){
+    if(this.insightLead!=null)$('correctionLens').checked=false;
+    this.insightLead=null;
+   }
    this.insightCase=c;this.insightCoverage=level;
-   const study=this.study=caseScience(c,level),report=forecastHighlights(c,level);
-   $('insightScope').textContent='Current Case · '+c.storm+' · '+utcLabel(c.issue)+' · '+study.pairs.length+' paired targets';
-   const stats=[
-    ['Mean Error Reduction',PerformanceCharts.change(report?.error),report?.error<0],
-    ['Region Area Reduction',PerformanceCharts.change(report?.area),report?.area<0],
-    ['R-ICL Empirical Coverage',report?.coverage!=null?guidePercent(report.coverage):'Unavailable']
-   ];
-   $('insightHighlights').innerHTML=stats.map(([label,value,negative])=>'<div><strong'+(negative?' class="negative"':'')+'>'+value+'</strong><span>'+label+'</span></div>').join('');
+   const study=this.study=caseScience(c,level);
+   const cohort=c.experiment==='paper_raw_coordinates'?'Paper-coordinate issue':'Selected forecast experiment';
+   $('insightScope').textContent='Overall Performance · Current Storm '+c.storm+' · Current Forecast Window +6 to +'+
+    window+' h · '+cohort+' · Issued '+utcLabel(c.issue);
+   $('insightHighlights').innerHTML=performanceSummary(study.overall);
    $('efficiencyChart').innerHTML=efficiencyBars(study,level);
    $('insightInterpretation').textContent=study.interpretation;
-   const leadSelect=$('insightLead');leadSelect.replaceChildren();
-   leadSelect.add(new Option('All displayed leads',''));
-   for(const p of issuedTrack(c,'corrected'))leadSelect.add(new Option('+'+p.forecastLead+' h',p.forecastLead));
-   const paper=c.paperSummary;
+   const paper=c.paperSummary??ForecastViews.paperCases(app.cases,c.storm).find(row=>row.paperSummary)?.paperSummary;
    $('paperInsights').hidden=!paper;
-   if(paper)$('paperInsightsText').textContent=paper.scope+' · '+paper.method+' · '+paper.base.n+
+   if(paper)$('paperInsightsText').textContent=c.storm+' · '+paper.scope+' · '+paper.method+' · '+paper.base.n+
     ' paired positions. Mean position error '+oneDecimal(paper.base.error)+' → '+oneDecimal(paper.corrected.error)+
     ' km. Observed coverage '+guidePercent(paper.base.coverage)+' → '+guidePercent(paper.corrected.coverage)+'.';
   }
-  const study=this.study,h=this.insightLead;
-  if(this.insightChartLead!==h||this.insightChartStudy!==study){
-   this.insightChartLead=h;this.insightChartStudy=study;
-   $('insightErrors').innerHTML=study.leads.length?PerformanceCharts.plot(study.leads,h,false,false,true):'<p class="mini muted">No paired verification in this window.</p>';
+  const study=this.study,selected=study.pairs.find(row=>row.p.h===this.insightLead),lead=selected?.p.forecastLead;
+  if(this.insightChartLead!==lead||this.insightChartStudy!==study){
+   this.insightChartLead=lead;this.insightChartStudy=study;
+   $('insightErrors').innerHTML=study.leads.length?PerformanceCharts.plot(study.leads,lead,false,false,true):'<p class="mini muted">No paired verification in this window.</p>';
    const skill=study.leads.filter(row=>row.reduction!=null);
-   $('insightSkill').innerHTML=skill.length?PerformanceCharts.plot(skill,h,true,false,true):'<p class="mini muted">Relative skill is unavailable in this window.</p>';
+   $('insightSkill').innerHTML=skill.length?PerformanceCharts.plot(skill,lead,true,false,true):'<p class="mini muted">Relative skill is unavailable in this window.</p>';
   }
-  $('insightLead').value=h??'';
-  $('insightLens').checked=$('correctionLens').checked;
-  const comparison=h?correctionAt(c,h):null,verification=correctionVerification(c,comparison);
-  $('insightCorrection').textContent=comparison?refinementText(comparison)+(verification?
-   ' Observed position error '+oneDecimal(verification.base)+' → '+oneDecimal(verification.corrected)+' km.':
-   ' Verification is unavailable at this lead.'):
-   study.shifts!=null?'Mean correction across '+study.pairs.length+' paired positions was '+oneDecimal(study.shifts)+
-    ' km. Position error improved at '+study.improved+' of those leads.':'Choose a lead to see the issued correction.';
+  $('insightLeadDetail').hidden=!selected;
+  const lens=$('insightLens');
+  lens.disabled=!selected;
+  lens.checked=Boolean(selected&&$('correctionLens').checked);
+  if(selected){
+   const accuracy=study.leads.find(row=>row.lead===lead);
+   $('insightLeadSummary').innerHTML='<p class="mini muted">+'+lead+' h · '+safeText(utcLabel(selected.p.time))+'</p>'+
+    '<p>Position error <b>'+oneDecimal(accuracy.base)+' → '+oneDecimal(accuracy.feedback)+' km</b> · '+
+    '<strong class="'+(accuracy.reduction<0?'neutral':'good')+'">'+PerformanceCharts.change(accuracy.reduction)+'</strong></p>';
+  }else $('insightLeadSummary').replaceChildren();
+  const correction=selected?correctionAt(c,selected.p.h):null;
+  $('insightCorrection').textContent=correction?refinementText(correction):
+   study.shifts!=null?'Mean correction was '+oneDecimal(study.shifts)+' km across '+study.pairs.length+
+    ' verified pairs. Select a skill bar to inspect a correction.':'Paired verification is unavailable in this window.';
  }
  renderCaseComparison(c){
   const level=+$('level').value||.67,key=level+'|'+this.ui.coneModel;
@@ -3196,7 +3294,7 @@ class PerformanceCharts {
   if(changes){lo=Math.min(0,...rows.map(r=>r.reduction))*1.18;hi=Math.max(0,...rows.map(r=>r.reduction))*1.18;if(hi-lo<1){lo=-1;hi=1}}
   else hi=Math.max(1,...rows.flatMap(r=>[r.base,r.feedback]))*1.14;
   const y=v=>top+(hi-v)/(hi-lo)*height;
-  let out=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${changes?'Percentage error reduction':'Mean forecast error in kilometers'} by forecast lead"><text x="${left}" y="14" fill="#96b2c5" font-size="13">${changes?'Error reduction · %':'Position error · km'}</text>`;
+  let out=`<svg viewBox="0 0 ${W} ${H}" role="${changes?'group':'img'}" aria-label="${changes?'Percentage error reduction':'Mean forecast error in kilometers'} by forecast lead"><text x="${left}" y="14" fill="#96b2c5" font-size="13">${changes?'Error reduction · %':'Position error · km'}</text>`;
   for(let i=0;i<=4;i++){const value=lo+(hi-lo)*i/4,yy=y(value);out+=`<line x1="${left}" x2="${W-right}" y1="${yy}" y2="${yy}" stroke="#8cbed51c"/><text x="${left-10}" y="${yy+4}" text-anchor="end" fill="#a9c3d3" font-size="13">${changes?value.toFixed(0):Math.round(value)}</text>`}
   if(changes)out+=`<line x1="${left}" x2="${W-right}" y1="${y(0)}" y2="${y(0)}" stroke="#c3d7e4" stroke-width="1.3"/>`;
   if(!changes)for(const [field,color] of [['base',COL.base],['feedback',COL.corrected]]){
@@ -3206,8 +3304,9 @@ class PerformanceCharts {
    for(const points of chunks)out+=`<polyline points="${points.map(r=>`${x(r.lead)},${y(r[field])}`).join(' ')}" fill="none" stroke="${color}" stroke-width="3"/>`;
   }
   for(const row of rows){
-   const xx=x(row.lead),active=row.lead===selected,color=row.reduction>=0?COL.corrected:'#efad8e';
-   out+=`<g data-performance-lead="${row.lead}" role="button" tabindex="0" aria-label="Inspect ${row.lead} hour lead, ${row.n} paired forecasts, ${this.change(row.reduction)} error reduction"><title>+${row.lead} h · N=${row.n} · Base ${this.number(row.base)} km · R-ICL ${this.number(row.feedback)} km · ${this.change(row.reduction)}</title>`;
+   const xx=x(row.lead),active=row.lead===selected,color=row.reduction>=0?COL.corrected:'#a4b1be';
+   const action=changes?` data-performance-lead="${row.lead}" role="button" tabindex="0" aria-pressed="${active}" aria-label="Inspect ${row.lead} hour lead, ${row.n} paired forecasts, ${this.change(row.reduction)} error reduction"`:'';
+   out+=`<g${action}><title>+${row.lead} h · N=${row.n} · Base ${this.number(row.base)} km · R-ICL ${this.number(row.feedback)} km · ${this.change(row.reduction)}</title>`;
    if(changes){const yy=y(row.reduction),zero=y(0),barWidth=compact?Math.min(19,.72*width*6/span):27;out+=`<rect x="${xx-barWidth/2}" y="${Math.min(yy,zero)}" width="${barWidth}" height="${Math.max(1,Math.abs(yy-zero))}" rx="3" fill="${color}" opacity="${active?1:.78}" stroke="${active?'#eaf4ff':'none'}" stroke-width="2"/>`}
    else{
     if(active)out+=`<line x1="${xx}" x2="${xx}" y1="${top}" y2="${H-bottom}" stroke="#afd8e3" stroke-dasharray="4 4" opacity=".5"/>`;
@@ -3219,18 +3318,24 @@ class PerformanceCharts {
   }
   return out+`<text x="${left+width/2}" y="${H-5}" text-anchor="middle" fill="#a9c3d3" font-size="13">Forecast lead · hours</text></svg>`;
  }
- static render(data,selected){
+ static render(data,selected,conformal){
   const num=(v,d=2)=>this.number(v,d),change=v=>this.change(v);
-  if(!data.n){$('performanceCards').textContent='No paired forecasts in this evaluation cohort.';for(const id of ['performanceErrors','performanceChanges','performanceRows','performanceDetail','performanceScope'])$(id).replaceChildren();return}
-  const sign=data.reduction>=0?'good':'bad';
-  $('performanceCards').innerHTML=`<div><span>Mean error · available leads</span><strong><i style="color:${COL.base}">${num(data.base)}</i> → <i style="color:${COL.corrected}">${num(data.feedback)}</i><small> km</small></strong></div><div><span>Overall error reduction</span><strong class="${sign}">${change(data.reduction)}</strong><small>Paired mean across available leads</small></div><div><span>Evaluation sample</span><strong>${data.n}<small> paired predictions</small></strong><small>${data.issues} original issue times · paper experiment</small></div>`;
-  $('performanceErrors').innerHTML=this.plot(data.leads,selected,false,data.strategy==='refit');
-  $('performanceChanges').innerHTML=this.plot(data.leads,selected,true);
-  $('performanceRows').innerHTML=data.leads.map(row=>`<tr class="${row.lead===selected?'selected':''}"><th scope="row"><button type="button" data-performance-lead="${row.lead}" aria-pressed="${row.lead===selected}">+${row.lead} h</button></th><td>${row.n}</td><td>${num(row.base)}</td><td>${num(row.feedback)}</td><td class="${row.reduction>=0?'good':'bad'}">${change(row.reduction)}</td></tr>`).join('');
-  const improved=data.leads.filter(row=>row.reduction>0).length;
-  $('performanceScope').textContent=`Lower mean error at ${improved} of ${data.leads.length} archived leads. Each lead uses its own paired sample; N can decrease at longer leads. Targets from different issues may overlap. These are descriptive archived results, not independent trials or a guarantee for new storms.`;
-  const row=data.leads.find(row=>row.lead===selected)||data.leads.at(-1),fmt=t=>t.slice(0,16).replace('T',' ')+' UTC';
-  $('performanceDetail').innerHTML=`<div class="eyebrow">SELECTED FORECAST LEAD</div><h3>+${row.lead} h across ${row.issues} issues</h3><div class="performance-lead-gain ${row.reduction>=0?'good':'bad'}">${change(row.reduction)}</div><p>${row.reduction>=0?'Lower':'Higher'} paired mean error with R-ICL.</p><dl><div><dt>Base</dt><dd>${num(row.base)} km</dd></div><div><dt>R-ICL</dt><dd>${num(row.feedback)} km</dd></div><div><dt>Paired N</dt><dd>${row.n}</dd></div><div><dt>Improved positions</dt><dd>${row.improved} / ${row.n}</dd></div></dl><p class="muted">Valid ${fmt(row.validFrom)} – ${fmt(row.validUntil)}.</p><button type="button" data-inspect-lead="${row.lead}">Inspect +${row.lead} h on map</button><p class="muted">The diagnostic map shows one fixed-lead endpoint from each issue. Dots from different issues are separate forecasts.</p>`;
+  $('performanceCards').innerHTML=performanceSummary(data);
+  $('performanceErrors').innerHTML=data.leads.length?this.plot(data.leads,selected,false,data.strategy==='refit'):'';
+  const skill=data.leads.filter(row=>row.reduction!=null);
+  $('performanceChanges').innerHTML=skill.length?this.plot(skill,selected,true):'';
+  $('performanceRows').innerHTML=data.leads.map(row=>`<tr class="${row.lead===selected?'selected':''}"><th scope="row"><button type="button" data-performance-lead="${row.lead}" aria-pressed="${row.lead===selected}">+${row.lead} h</button></th><td>${row.n}</td><td>${num(row.base)}</td><td>${num(row.feedback)}</td><td class="${row.reduction>=0?'good':'neutral'}">${change(row.reduction)}</td></tr>`).join('');
+  const fixed=data.strategy==='fixed';
+  const label=fixed?'Fixed Origin · '+utcLabel(data.fixedIssue):'Archived issues · paper-coordinate experiment';
+  $('performanceScope').textContent=label+' · '+data.issues+(data.issues===1?' issue':' issues')+' · forecast leads through +'+data.window+
+   ' h. Each horizon uses its available paired positions.'+(fixed?'':' Valid times can repeat across different issues.');
+  const row=data.leads.find(row=>row.lead===selected);
+  if(!row){
+   $('performanceDetail').innerHTML='<div class="eyebrow">Overall Performance</div><h3>Forecast Performance Summary</h3>'+
+    '<p>'+safeText(performanceInterpretation(data,conformal))+'</p>';
+   return;
+  }
+  $('performanceDetail').innerHTML=`<div class="eyebrow">Selected Forecast Lead</div><h3>+${row.lead} h · ${row.issues} issues</h3><div class="performance-lead-gain ${row.reduction>=0?'good':'neutral'}">${change(row.reduction)}</div><dl><div><dt>Base</dt><dd>${num(row.base)} km</dd></div><div><dt>R-ICL</dt><dd>${num(row.feedback)} km</dd></div><div><dt>Paired N</dt><dd>${row.n}</dd></div><div><dt>Improved positions</dt><dd>${row.improved} / ${row.n}</dd></div></dl><p class="muted">Valid ${utcLabel(row.validFrom)} – ${utcLabel(row.validUntil)}.</p><button type="button" data-inspect-lead="${row.lead}">Inspect +${row.lead} h on a matching forecast</button><button id="performanceOverall" type="button" data-performance-overall>Return to Overall Performance</button>`;
  }
  static fanPairs(cases){
   const byLead=new Map();
@@ -3306,9 +3411,17 @@ class UIController{constructor(){
  $('archivedFeatured').onclick=()=>this.openResearchArchive('showcase');
  $('archivedLater').onclick=()=>this.openResearchArchive('later');
  $('performanceBack').onclick=() =>this.showPerformance();$('performancePath').onclick=()=>this.openDesk('forecast');
- $('performanceStorm').onchange=()=>{$('stormSelect').value=$('performanceStorm').value;this.renderPerformance()};
- $('performanceStrategy').onchange=()=>this.renderPerformance();
- const performanceAction=e=>{const target=e.target.closest('[data-inspect-lead],[data-performance-lead]');if(!target)return;if(target.dataset.inspectLead)this.inspectPerformanceLead(+target.dataset.inspectLead);else{this.performanceLead=+target.dataset.performanceLead;this.renderPerformance()}};
+ for(const id of ['performanceStorm','performanceStrategy','performanceWindow'])$(id).onchange=()=>{
+  this.performanceLead=null;this.renderPerformance();
+ };
+ const performanceAction=e=>{
+  const target=e.target.closest('[data-inspect-lead],[data-performance-lead],[data-performance-overall]');
+  if(!target)return;
+  if(target.dataset.inspectLead){this.inspectPerformanceLead(+target.dataset.inspectLead);return}
+  this.performanceLead=target.hasAttribute('data-performance-overall')?null:+target.dataset.performanceLead;
+  this.renderPerformance();
+  $('performanceDetail').scrollIntoView({block:'nearest'});
+ };
  $('performancePanel').onclick=performanceAction;$('performancePanel').onkeydown=e=>{if(['Enter',' '].includes(e.key)&&e.target.matches('g[data-performance-lead]')){e.preventDefault();performanceAction(e)}};
  $('level').onchange=()=>{this.updateConeChoices(app.current);app.changed();app.frame()};
  $('regionModel').onchange=()=>this.selectCone($('regionModel').value);
@@ -3398,7 +3511,7 @@ setDesk(desk){
  }
  this.desk=desk;document.body.dataset.page=desk;
  $('methodologyPanel').hidden=desk!=='methodology';
- $('caseInsights').hidden=desk!=='insights';
+ $('caseInsights').hidden=$('insightArchivePanel').hidden=desk!=='insights';
  $('deskTitle').textContent=desk==='uncertainty'?'Uncertainty':desk==='models'||desk==='insights'?'Model Insights':'Forecast';
  const primary={forecast:'path',performance:'performance',models:'performance',insights:'performance',uncertainty:'uncertainty',methodology:'methodology'}[desk];
  for(const button of document.querySelectorAll('[data-primary-view]')){
@@ -3411,6 +3524,7 @@ closeDeskPanels(){
  document.body.classList.remove('performanceMode');$('performancePanel').hidden=true;
 }
 openDesk(desk){
+ if(desk==='insights'&&this.desk!==desk&&this.dashboard)this.dashboard.insightLead=null;
  this.closeDeskPanels();
  this.setDesk(desk);
  app.timeline.play=false;app.timeline.render();
@@ -3448,32 +3562,53 @@ showPerformance(){
  const select=$('performanceStorm'),storm=$('stormSelect').value;select.replaceChildren();
  for(const name of new Set(app.cases.filter(c=>c.mode==='paper').map(c=>c.storm)))select.add(new Option(name,name));
  if([...select.options].some(o=>o.value===storm))select.value=storm;
+ this.performanceLead=null;
+ $('performanceLeadTable').open=false;
+ const window=forecastWindowLimit($('forecastWindow').value);
+ $('performanceWindow').value=evaluationWindows.includes(window)?window:72;
  this.renderPerformance();
- this.dashboard?.renderNodeDiagnostics(app.current,app.timeline.h);
  for(const button of document.querySelectorAll('[data-primary-view]')){const active=button.dataset.primaryView==='performance';button.classList.toggle('active',active);button.setAttribute('aria-pressed',String(active))}
 }
 renderPerformance(){
  const storm=$('performanceStorm').value,strategy=$('performanceStrategy').value||'archive';
- const issue=this.pathState?.storm===storm?this.pathState.issue:null;
- const data=ForecastViews.performance(app.cases,storm,strategy,issue);
- if(!data.leads.some(row=>row.lead===this.performanceLead))this.performanceLead=data.leads.at(-1)?.lead;
+ const issue=this.pathState?.storm===storm?this.pathState.issue:null,window=forecastWindowLimit($('performanceWindow').value);
+ const level=+$('level').value||.67,evaluation=ForecastViews.evaluationCases(app.cases,storm,strategy,issue);
+ const data=ForecastViews.performance(app.cases,storm,strategy,issue,window);
+ const conformal={...pairedConformal(evaluation.flatMap(c=>currentCasePairs(ForecastViews.window(c,window),level))),level};
+ if(strategy==='fixed')data.fixedIssue=evaluation[0]?.issue;
+ if(!data.leads.some(row=>row.lead===this.performanceLead))this.performanceLead=null;
  $('archivedFeatured').hidden=$('archivedLater').hidden=storm!=='CHAMPI';
- $('performanceTitle').textContent=`${storm} · accuracy across forecast leads`;
- PerformanceCharts.render(data,this.performanceLead);
- $('performanceStormRows').innerHTML=[...new Set(app.cases.filter(c=>c.mode==='paper').map(c=>c.storm))].map(name=>{
-  const q=ForecastViews.performance(app.cases,name);return `<tr><th scope="row">${q.storm}</th><td>${q.n}</td><td>${PerformanceCharts.number(q.base)}</td><td>${PerformanceCharts.number(q.feedback)}</td><td class="${q.reduction>=0?'good':'bad'}">${PerformanceCharts.change(q.reduction)}</td></tr>`;
- }).join('');
+ $('performanceTitle').textContent=storm+' · Full Benchmark & Research Archive';
+ PerformanceCharts.render(data,this.performanceLead,conformal);
+ const diagnostic=this.performanceLead==null?null:this.performanceExample(evaluation,storm,this.performanceLead,issue,window);
+ $('performanceNodeDetails').hidden=!diagnostic;
+ if(!diagnostic)$('performanceNodeDetails').open=false;
+ if(diagnostic){
+  $('performanceNodeScope').textContent='Matched issue · +'+this.performanceLead+' h node diagnostic · '+utcLabel(diagnostic.issue);
+  this.dashboard?.renderNodeDiagnostics(diagnostic,this.performanceLead);
+ }
+ const {overall,storms}=archiveInsights(app.cases,window,level);
+ $('performanceOverviewScope').textContent='Four-storm archive · all original issues · through +'+window+' h. The pooled row weights each matched position equally.';
+ $('performanceStormRows').innerHTML=[...storms,{...overall,storm:'All four storms'}].map(q=>
+  `<tr><th scope="row">${safeText(q.storm)}</th><td>${q.n}</td><td>${PerformanceCharts.number(q.base)}</td><td>${PerformanceCharts.number(q.feedback)}</td><td class="${q.reduction>=0?'good':'neutral'}">${PerformanceCharts.change(q.reduction)}</td></tr>`).join('');
+}
+performanceExample(evaluation,storm,lead,saved,window){
+ const cases=evaluation.filter(c=>ForecastViews.performance([c],storm,'fixed',c.issue,window).leads.some(row=>row.lead===lead));
+ return cases.find(c=>c.issue===saved)??cases.find(c=>c.paperFigure)??cases.find(c=>c.showcase)??cases[0];
 }
 inspectPerformanceLead(lead){
  const strategy=$('performanceStrategy').value||'archive',storm=$('performanceStorm').value;
- const data=ForecastViews.performance(app.cases,storm,strategy,this.pathState?.issue);
- if(!data.leads.some(row=>row.lead===lead))return;
- $('stormSelect').value=$('performanceStorm').value;this.performanceLead=lead;
- this.navigate('path',this.pathState?.storm===storm?this.pathState.issue:null);
- if(app.timeline.max<lead){$('forecastWindow').value='all';app.load(+$('issueSelect').value)}
+ const saved=this.pathState?.storm===storm?this.pathState.issue:null;
+ const window=forecastWindowLimit($('performanceWindow').value);
+ const evaluation=ForecastViews.evaluationCases(app.cases,storm,strategy,saved);
+ const example=this.performanceExample(evaluation,storm,lead,saved,window);
+ if(!example)return;
+ $('stormSelect').value=storm;this.performanceLead=lead;
+ $('forecastWindow').value=window;
+ this.navigate(example.paperFigure?'reference':example.showcase?'showcase':'issue',example.issue);
  $('performanceBack').hidden=false;
- const point=activePlaybackPoint(app.current,lead);
- if(point){app.timeline.h=point.h;app.timeline.render();app.changed(false)}
+ const point=app.current.paths.find(p=>p.id==='corrected')?.points.find(p=>p.forecastLead===lead);
+ if(point)this.inspectForecastNode(point);
 }
 navigate(view,issue){
  const previous=app.currentSource,storm=$('stormSelect').value;let preserveH=null;
@@ -3890,7 +4025,8 @@ class Application{async init(){await stage(0,'Loading forecast archive');const [
  const selected=ps.filter(p=>p.h<=this.timeline.h+.001).at(-1),p=selected||(!this.current.replay?this.current.forecastOrigin:null)||ps[0];
  this.currentPosition=p;this.currentForecast=selected;
  this.ui.dashboard?.update(this.current,selected);
- this.track.guide(this.current,h,this.ui.visible,$('correctionLens').checked);
+ this.track.guide(this.current,h,this.ui.visible,$('correctionLens').checked&&
+  (this.ui.desk!=='insights'||h!=null&&this.ui.dashboard?.insightLead===h));
  const displayedRegion=this.region.cones.find(cone=>cone.geometry);
  $('legendRegion').hidden=!displayedRegion;
  if(displayedRegion)$('coneSwatch').style.borderColor=this.ui.colors[displayedRegion.id];
