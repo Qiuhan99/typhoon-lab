@@ -202,6 +202,31 @@ body[data-page=methodology] #mapReference,body.performanceMode #mapReference,#ma
 #guidancePanel h3{margin:0;font-size:13px}
 #guidanceInterpretation,#guidanceDiscussion{font-size:11px;line-height:1.45;color:#c2e4ed}
 body[data-page=methodology] #guidanceLabels,body.performanceMode #guidanceLabels{display:none}
+.guidance-label{pointer-events:auto;cursor:pointer;padding:3px 8px;touch-action:manipulation}
+.guidance-label[aria-pressed=true]{background:#0b5366;border-color:#b1f5ff;box-shadow:0 0 0 2px #55d7eb4a;color:#effeff}
+@media(pointer:coarse){.guidance-label{min-height:34px;min-width:48px}}
+#probabilityColorLegend{display:inline-flex;align-items:center;gap:5px;font-variant-numeric:tabular-nums}
+#probabilityColorLegend[hidden]{display:none}
+#mapLegend #probabilityColorRamp{display:inline-block;width:54px;height:8px;border:1px solid #a6e7ec50;border-radius:8px}
+#forecastScenario{position:absolute;left:22px;top:106px;z-index:7;width:min(335px,calc(100% - 32px));padding:16px;
+ max-height:min(calc(100dvh - 220px),560px);overflow:auto;scrollbar-width:thin;background:#0b202e;border-color:#4c8093;
+ box-shadow:0 14px 40px #010a1290;font-size:12px;color:#c9e2eb}
+#forecastScenario[hidden]{display:none}
+#forecastScenario header{position:static;display:flex;margin:0 0 10px;align-items:center;pointer-events:auto}
+#forecastScenario h2{font-size:17px;font-weight:700;margin:0;color:#e2f9fd}
+#scenarioClose{padding:1px 8px;font-size:18px;line-height:1.3;color:#c9e9f0}
+.scenario-mass{display:flex;justify-content:space-between;gap:6px;background:#103344;border:1px solid #4d88995d;border-radius:7px;padding:9px}
+.scenario-mass>div:last-child{text-align:right}
+.scenario-mass strong{color:#d8f8fd;font-size:13px}.scenario-mass b{color:#9deefa;font-size:20px;line-height:1.05;font-variant-numeric:tabular-nums}
+.scenario-mass small{display:block;font-size:10px;line-height:1.45}
+.scenario-grid{margin:10px 0 0;display:grid;grid-template-columns:1fr 1fr;gap:6px 8px}
+.scenario-grid>div{padding:3px 2px;border-bottom:1px solid #42657555}.scenario-grid dt{font-size:10px;color:#a4c0cd}
+.scenario-grid dd{margin:0;color:#e1f4f6;font-variant-numeric:tabular-nums}
+#forecastScenario section{margin-top:10px}#forecastScenario h4{margin:0 0 3px;color:#9edde8;font-size:11px}
+#forecastScenario p{margin:0;color:#bbd4dd;font-size:11px;line-height:1.45}
+#forecastScenario table{margin-bottom:5px;font-variant-numeric:tabular-nums}
+#forecastScenario td,#forecastScenario th{padding:3px 1px}#forecastScenario td{color:#e1f8fc}
+@media(max-width:850px){#forecastScenario{left:auto;right:12px;top:auto;bottom:115px;max-height:min(52dvh,500px);padding:12px}}
 #caseInsights>section{border-bottom:1px solid #47718655;padding:9px 0}
 #caseInsights>section h3{font-size:13px;margin:0 0 6px;letter-spacing:0}
 #caseInsights .row{gap:6px;align-items:center}#insightLead{width:auto}
@@ -275,7 +300,7 @@ body[data-page=models] #mapLegend{bottom:195px}
  <div id="legacyDiagnostics"><h2 id="stormName">CHAMPI</h2><div id="position" class="position"></div><div id="currentTime" class="muted mini"></div><div id="branch"></div><div id="stormSummary"></div><div id="detail"></div></div>
 </aside>
 <div id="mapLegend" aria-label="Map legend">
- <span><i class="legend-r"></i>R-ICL forecast</span><span><i class="legend-b"></i>TabPFN Base</span><span><i class="legend-o"></i>Observed</span><span id="guidanceLegend" hidden>Model probability</span><span id="windLegend" hidden>Observed wind radii</span><span id="legendRegion"><i class="legend-c" id="coneSwatch"></i><span id="legendRegionText">Centre uncertainty</span></span>
+ <span><i class="legend-r"></i>R-ICL forecast</span><span><i class="legend-b"></i>TabPFN Base</span><span><i class="legend-o"></i>Observed</span><span id="guidanceLegend" hidden>Model probability</span><span id="probabilityColorLegend" hidden aria-label="Probability color scale, zero to fifty percent and above"><span>0%</span><i id="probabilityColorRamp"></i><span>50%+</span></span><span id="windLegend" hidden>Observed wind radii</span><span id="legendRegion"><i class="legend-c" id="coneSwatch"></i><span id="legendRegionText">Centre uncertainty</span></span>
 </div>
 <div id="mapReference" data-available="false" role="img" aria-label="Local map scale and geographic north">
  <div id="mapNorth"><span>N</span><span id="compassNeedle">▲</span></div>
@@ -413,12 +438,12 @@ body[data-page=models] #mapLegend{bottom:195px}
  </section>
 </details>
 <details id="performanceOverview"><summary>Four-storm overview · all archived leads</summary><div class="performance-table"><table><thead><tr><th>Storm</th><th>Paired N</th><th>Base · km</th><th>R-ICL · km</th><th>Error reduction</th></tr></thead><tbody id="performanceStormRows"></tbody></table></div></details>
-</section><div id="mapLabels"></div><div id="fieldLabels" aria-hidden="true"></div><div id="guidanceLabels" aria-hidden="true"></div><div class="panel evidence" id="evidence"><div class="row"><span class="eyebrow">Paired position error · every archived node</span><button id="hideEvidence">Show chart</button></div><div id="evidencePlot" hidden></div><div id="evidenceNote" hidden class="mini muted"></div></div>
+</section><div id="mapLabels"></div><div id="fieldLabels" aria-hidden="true"></div><div id="guidanceLabels"></div><aside class="panel" id="forecastScenario" role="dialog" aria-labelledby="scenarioTitle" hidden><header><h2 id="scenarioTitle">Forecast Scenario</h2><button id="scenarioClose" type="button" aria-label="Close forecast scenario">×</button></header><div id="scenarioContent" aria-live="polite"></div></aside><div class="panel evidence" id="evidence"><div class="row"><span class="eyebrow">Paired position error · every archived node</span><button id="hideEvidence">Show chart</button></div><div id="evidencePlot" hidden></div><div id="evidenceNote" hidden class="mini muted"></div></div>
 <div class="panel metrics" id="metrics">
  <div class="row"><h3>MULTI-MODEL COMMON SAMPLE</h3><button id="closeMetrics" aria-label="Close scientific analysis" style="padding:0 7px">×</button></div>
  <table><thead><tr><th>Model</th><th>Error · km</th><th>Coverage</th><th>Area · km²</th></tr></thead><tbody id="metricRows"></tbody></table>
  <div id="metricNote" class="mini muted"></div>
 </div>
-<div class="help">Drag to orbit · Scroll to zoom · Right-drag to pan · Select a forecast point</div><div id="fps"></div><div id="regionBadge"></div><button id="introSkip">Skip introduction</button><div id="tooltip"></div><div class="panel timeline"><div class="top"><button id="play" aria-label="Play timeline">▶</button><button id="resetTime">↤</button><select id="speed"><option value="3">3 h/s</option><option value="6" selected>6 h/s</option><option value="12">12 h/s</option></select><span id="clock"></span><span class="badge" id="leadBadge"></span><span id="forecastClockScope" class="muted mini" style="margin-left:auto">ARCHIVED FORECAST · UTC</span></div><input id="time" aria-label="Forecast lead time" type="range" min="0" max="72" step="0.1" value="72"><div class="ticks" id="ticks"></div></div>
+<div class="help">Drag to orbit · Scroll to zoom · Right-drag to pan · Select a forecast point or probability band</div><div id="fps"></div><div id="regionBadge"></div><button id="introSkip">Skip introduction</button><div id="tooltip"></div><div class="panel timeline"><div class="top"><button id="play" aria-label="Play timeline">▶</button><button id="resetTime">↤</button><select id="speed"><option value="3">3 h/s</option><option value="6" selected>6 h/s</option><option value="12">12 h/s</option></select><span id="clock"></span><span class="badge" id="leadBadge"></span><span id="forecastClockScope" class="muted mini" style="margin-left:auto">ARCHIVED FORECAST · UTC</span></div><input id="time" aria-label="Forecast lead time" type="range" min="0" max="72" step="0.1" value="72"><div class="ticks" id="ticks"></div></div>
 
-<script type="module" src="./assets/app.mjs?v=f1fb81a5a345"></script></body></html>
+<script type="module" src="./assets/app.mjs?v=d692682e7926"></script></body></html>

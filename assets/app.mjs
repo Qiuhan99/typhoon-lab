@@ -1975,8 +1975,8 @@ function probabilityTrack(origin,regions){
   return {a,b,dx,dy,squared:dx*dx+dy*dy};
  });
  return {project:projection.toPlane,nodes,at(x,y){
-  let best=Infinity,left=nodes[0],right=left,fraction=0;
-  let cross=x-left.center[0],width=left.width,total=0,weightedOffset=0,weightedWidth=0;
+  const left=nodes[0];
+  let cross=x-left.center[0],width=left.width,total=0,weightedOffset=0,weightedWidth=0,weightedLead=0;
   for(const {a,b,dx,dy,squared} of segments){
    if(!squared)continue;
    const ax=x-a.center[0],ay=y-a.center[1];
@@ -1986,13 +1986,14 @@ function probabilityTrack(origin,regions){
    const span=a.width+f*(b.width-a.width);
    // Local inverse-distance weights remove hard seams at bends while leaving the centreline at zero.
    const weight=1/((distance+.001)*(distance+1600));
+   const h=a.point.forecastLead??0,next=b.point.forecastLead??h;
    total+=weight;weightedOffset+=offset*weight;weightedWidth+=span*weight;
-   if(distance<best){best=distance;left=a;right=b;fraction=f;cross=offset;width=span}
+   weightedLead+=(h+f*(next-h))*weight;
   }
   if(total){cross=weightedOffset/total;width=weightedWidth/total}
   else cross=(x-left.center[0])*left.normal[0]+(y-left.center[1])*left.normal[1];
   cross/=Math.max(.02,width);
-  return {cross,index:cross < -guideCut?0:cross > guideCut?2:1,left,right,fraction};
+  return {cross,index:cross < -guideCut?0:cross > guideCut?2:1,lead:total?weightedLead/total:nodes[0].point.forecastLead??0};
  }};
 }
 
@@ -2105,6 +2106,141 @@ function probabilityGuidance(point,level,track){
   sharedTargets:current.levels,track};
  cached.set(point,result);
  return result;
+}
+
+const scenarioComparisons=new WeakMap();
+const sphereJacobian=distance=>distance?Math.sin(distance/R)/(distance/R):1;
+
+function scenarioProbabilityShift(c,guide,zone,modelId){
+ const otherId=modelId==='base'?'corrected':'base',{point,region,track}=guide;
+ const other=issuedTrack(c,otherId).find(p=>p.forecastLead===point.forecastLead&&
+  Date.parse(p.issuedAt)===Date.parse(point.issuedAt)&&Date.parse(p.time)===Date.parse(point.time));
+ if(!other?.conditionalDistribution||!['base','corrected'].includes(modelId))return null;
+ const stored=scenarioComparisons.get(guide)??new Map();
+ scenarioComparisons.set(guide,stored);
+ if(stored.has(zone.index))return stored.get(zone.index);
+ const info=other.conditionalDistribution,grid=probabilityGrid(info),model=probabilityShells(other);
+ const center=GeoProjection.v(other.lat,other.lon),bearing=info.node.bearing;
+ const otherPlace=guidancePosition(other,bearing),place=guidancePosition(point,region.bearing);
+ const along=otherPlace(Math.PI*R/2,0),right=otherPlace(0,Math.PI*R/2),vector=new THREE.Vector3();
+ const frames=model?.shells.map(shell=>{
+  const rotation=bearing-shell.region.bearing;
+  return {shell,cos:Math.cos(rotation),sin:Math.sin(rotation)};
+ })??[];
+ const own=probabilityShells(point);
+ const components=own.shells.slice(0,own.shells.findIndex(shell=>shell.levels.includes(guide.sharedTargets[0]))+1);
+ if(!components.length)return null;
+ let raw=0,mass=0,censored=0,partial=false;
+ for(const component of components)component.integrate([192,48],(x,y,unused,cell)=>{
+  place(x,y,vector);
+  if(track.at(...track.project(vector)).index!==zone.index)return;
+  const u=vector.dot(along),v=vector.dot(right),length=Math.hypot(u,v);
+  const distance=R*Math.atan2(length,vector.dot(center)),scale=length?distance/length:R;
+  const a=u*scale,b=v*scale,value=grid.at(a,b);
+  if(!value){partial=true;return}
+  const weight=cell*sphereJacobian(Math.hypot(x,y))/sphereJacobian(distance);
+  const contribution=value[0]*weight;
+  raw+=contribution;
+  censored+=value[1]*weight;
+  if(model?.usable){
+   const frame=frames.find(({shell,cos,sin})=>Math.hypot(
+    (a*cos-b*sin)/shell.region.at,(a*sin+b*cos)/shell.region.ct)<=1);
+   mass+=contribution*(frame?.shell.factor??model.outside.factor);
+  }
+ });
+ const otherUnresolved=censored+(partial?grid.tailBound:0);
+ const result=raw<=1.005&&mass<=1.005?{
+  raw:modelId==='base'?[zone.raw,raw]:[raw,zone.raw],
+  assigned:guide.assigned&&model?.usable&&!partial&&censored<.005?
+   (modelId==='base'?[zone.mass,mass]:[mass,zone.mass]):null,
+  unresolved:otherUnresolved+(guide.rawRange[1]-guide.rawRange[0]),
+  partial:partial||!guide.gridSupported
+ }:null;
+ stored.set(zone.index,result);
+ return result;
+}
+
+const coastDistanceCache=new WeakMap();
+function scenarioCoastDistance(point,rings){
+ if(!rings?.length)return null;
+ let edges=coastDistanceCache.get(rings);
+ if(!edges){
+  edges=rings.flatMap(ring=>{
+   const nodes=ring.map(([lon,lat])=>GeoProjection.v(lat,lon));
+   return nodes.flatMap((from,i)=>{
+    const to=nodes[(i+1)%nodes.length],cos=from.dot(to);
+    if(1-Math.abs(cos)<1e-12)return [];
+    return [{from,to,along:to.clone().addScaledVector(from,-cos).normalize(),length:Math.acos(cos)}];
+   });
+  });
+  coastDistanceCache.set(rings,edges);
+ }
+ const vector=GeoProjection.v(point.lat,point.lon);
+ let best=-1;
+ for(const {from,to,along,length} of edges){
+  const x=from.dot(vector),y=along.dot(vector),angle=Math.atan2(y,x);
+  best=Math.max(best,x,to.dot(vector));
+  if(angle>=0&&angle<=length)best=Math.max(best,Math.hypot(x,y));
+ }
+ return edges.length?R*Math.acos(Math.min(1,best)):null;
+}
+
+const scenarioIslands=[
+ ['Taiwan',23.7,121],['Luzon',16,121],['Batan Island',20.45,121.98],['Okinawa',26.21,127.68],
+ ['Jeju Island',33.34,126.54],['Hainan',19.2,109.7],['Kyushu',32.3,130.7],['Amami Ōshima',28.38,129.49]
+];
+const scenarioSeas=[
+ ['Taiwan Strait',24,119.4],['East China Sea',28,124.5],['Philippine Sea',20,133],
+ ['South China Sea',17.2,114.2],['Yellow Sea',35,123.7],['Luzon Strait',20.5,122.4],
+ ['Northwestern Pacific',32.5,142],['Sea of Japan',38.5,135]
+];
+function forecastScenario(c,guide,index,modelId,rings){
+ const {point,region,zones,assigned}=guide,zone=zones[index];
+ if(!(zone?.mass>0))return null;
+ const along=zone.atMoment/zone.mass,cross=zone.ctMoment/zone.mass;
+ const center=fromVector(tangentPosition(point,region.bearing,along,cross));
+ const origin=issuedOrigin(c),motion=origin?trackMotion(origin,center,point.forecastLead):null;
+ const nearest=places=>places.map(([name,lat,lon])=>({name,km:geographicOffset(center,{lat,lon})[0]}))
+  .reduce((best,place)=>place.km<best.km?place:best);
+ const city=nearest(regionalReference.filter(([name])=>!['Batan Island','Amami Ōshima','Jeju Island'].includes(name)));
+ const island=nearest(scenarioIslands),sea=nearest(scenarioSeas),coast=scenarioCoastDistance(center,rings);
+ const ahead=along<0?'behind':'ahead of',side=cross<0?'left':'right';
+ const interpretation='At +'+point.forecastLead+' h, the representative centre is '+Math.round(Math.abs(along))+
+  ' km '+ahead+' the '+(modelId==='base'?'Base':'R-ICL')+' point forecast and '+Math.round(Math.abs(cross))+' km to the '+side+
+  '. This scenario describes a position at one valid time.';
+ return {zone,point,center,motion,assigned,along,cross,city,island,sea,coast,interpretation,
+  shift:scenarioProbabilityShift(c,guide,zone,modelId),reference:modelId==='base'?'Base':'R-ICL'};
+}
+
+function scenarioMarkup(scenario){
+ const {zone,point,center,motion,assigned,along,cross,city,island,sea,coast,interpretation,shift,reference}=scenario;
+ const km=value=>Math.round(value)+' km';
+ const values=[
+  ['Weighted centre',coordinateText(center)],['Net bearing',compassHeading(motion)],
+  ['Net displacement',motion?km(motion.distance):'Unavailable'],['Implied mean speed',motion?oneDecimal(motion.speed)+' km/h':'Unavailable'],
+  ['Along-track deviation',signedKm(along)+' km'],['Cross-track deviation',signedKm(cross)+' km']
+ ];
+ const shiftRow=(name,[base,corrected])=>'<tr><th scope="row">'+name+'</th><td>'+guidePercent(base)+'</td><td>'+
+  guidePercent(corrected)+'</td><td>'+signedKm(100*(corrected-base))+' pp</td></tr>';
+ const change=shift?.raw[1]-shift?.raw[0];
+ const resolved=shift&&Math.abs(change)>Math.max(.01,shift.unresolved);
+ return '<div class="scenario-mass"><div><strong>'+safeText(zone.name)+'</strong><small>'+reference+' partition · +'+point.forecastLead+
+  ' h · '+safeText(utcLabel(point.time))+'</small></div><div><b>'+guidePercent(zone.mass)+'</b><small>'+
+  (assigned?'Assigned mass':'Raw probability')+'</small></div></div>'+
+  '<dl class="scenario-grid">'+values.map(([label,value])=>'<div><dt>'+label+'</dt><dd>'+safeText(value)+'</dd></div>').join('')+'</dl>'+
+  '<section><h4>Base vs R-ICL Probability Shift</h4>'+(shift?
+   '<table><thead><tr><th scope="col">Mass</th><th scope="col">Base</th><th scope="col">R-ICL</th>'+
+   '<th scope="col">Shift</th></tr></thead><tbody>'+shiftRow('Raw',shift.raw)+
+   (shift.assigned?shiftRow('Assigned',shift.assigned):'')+'</tbody></table><p>'+
+   (resolved?'R-ICL '+(change>0?'adds ':'removes ')+oneDecimal(Math.abs(change)*100)+' pp of raw mass '+
+    (change>0?'in':'from')+' this same geographic zone.':'The resolved raw probabilities are close at this precision.')+
+   (shift.partial?' Estimates use the resolved grid density.':'')+
+   (shift.assigned?' Assigned mass uses each model’s conformal weights.':'')+'</p>':
+   '<p>Matched conditional fields are unavailable for this issue and lead.</p>')+'</section>'+
+  '<section><h4>Regional Outlook</h4><p>'+safeText(city.name)+' '+km(city.km)+' · '+safeText(island.name)+' '+km(island.km)+
+  '. Nearby basin reference: '+safeText(sea.name)+'. '+(coast==null?'Coast distance unavailable.':
+  'About '+km(coast)+' from the mapped coastline.')+'</p></section>'+
+  '<section><h4>Scenario Interpretation</h4><p>'+safeText(interpretation)+'</p></section>';
 }
 
 function guidanceInterpretation(guide,motion){
@@ -2774,14 +2910,27 @@ function activePlaybackPoint(c,h){
  const primary=c.paths.find(p=>p.id==='corrected')||c.paths[0];
  return primary?.points.filter(p=>p.h<=h+.001).at(-1);
 }
+const probabilityColorStops=['#82c9db','#29adcb','#026d99'].map(color=>new THREE.Color(color));
+function probabilityBandColor(mass,out){
+ const t=Math.max(0,Math.min(1,mass/.5)),stop=t<.5?0:1;
+ return {color:out.copy(probabilityColorStops[stop]).lerp(probabilityColorStops[stop+1],t*2-stop),alpha:.22+.49*t};
+}
+function probabilityBandWeights(cross){
+ const smooth=cut=>{
+  const t=Math.max(0,Math.min(1,(cross-cut+.04)/.08));
+  return t*t*(3-2*t);
+ };
+ const a=smooth(-guideCut),b=smooth(guideCut);
+ return [1-a,a-b,b];
+}
 class ConformalRegionRenderer{
  constructor(scene){
   this.group=new THREE.Group();scene.add(this.group);
-  this.cones=[];this.labels=[];this.guidanceLabels=[];this.guide=null;
+  this.cones=[];this.labels=[];this.guidanceLabels=[];this.guide=null;this.guideTrack=null;
   this.probabilitySurface=new THREE.Sphere(new THREE.Vector3(),1.0042);
  }
  clear(){
-  disposeGroup(this.group);$('fieldLabels').replaceChildren();$('guidanceLabels').replaceChildren();this.guidanceLabels=[];this.guide=null;
+  disposeGroup(this.group);$('fieldLabels').replaceChildren();$('guidanceLabels').replaceChildren();this.guidanceLabels=[];this.guide=null;this.guideTrack=null;
   this.cones=[];this.labels=[];
  }
  load(c,level,selection='corrected'){
@@ -2824,23 +2973,27 @@ class ConformalRegionRenderer{
  }
  setProbability(c,point,level,enabled){
   const primary=this.cones[0];
-  const track=this.guideTrack=enabled&&primary?.fill&&point?.conditionalDistribution?
+  const track=this.guideTrack=enabled&&primary?.fill?
    this.prepareProbability(c,primary,level):null;
   const result=this.guide=track?probabilityGuidance(point,level,track):null;
-  if(primary?.fill&&Boolean(primary.fill.material.vertexColors)!==Boolean(result)){
-   primary.fill.material.vertexColors=Boolean(result);
-   primary.fill.material.color.set(result?'#ffffff':primary.color);
-   primary.fill.material.opacity=result?1:.22;
+  if(primary?.fill&&Boolean(primary.fill.material.vertexColors)!==Boolean(track)){
+   primary.fill.material.vertexColors=Boolean(track);
+   primary.fill.material.color.set(track?'#ffffff':primary.color);
+   primary.fill.material.opacity=track?1:.22;
    primary.fill.material.needsUpdate=true;
   }
   $('guidanceLabels').replaceChildren();this.guidanceLabels=[];
   if(!result)return null;
   const {region,zones,mostLikely,distinct}=result,place=guidancePosition(point,region.bearing);
   for(const zone of zones){
-   const node=document.createElement('div'),leader=document.createElement('div'),anchors=[];
+   const node=document.createElement('button'),leader=document.createElement('div'),anchors=[];
+   node.type='button';
    node.className='field-label guidance-label'+(zone===mostLikely&&distinct?' likely':'');
    leader.className='map-leader guidance-leader';
    node.textContent=guideProbabilityText(zone.range);
+   node.setAttribute('aria-label','Inspect '+zone.name+' · '+node.textContent+' · +'+point.forecastLead+' h');
+   node.setAttribute('aria-pressed','false');
+   node.onclick=()=>app.ui.openScenario(zone.index,node);
    $('guidanceLabels').append(leader,node);
    for(const along of [.08,.28,-.13,.45,-.32,.61,-.51]){
     for(const side of zone.index===1?[0,-.14,.14]:zone.index===0?[-.55,-.72,-.37]:[.55,.72,.37]){
@@ -2849,54 +3002,101 @@ class ConformalRegionRenderer{
      if(track.at(...track.project(v)).index===zone.index){anchors.push(v.multiplyScalar(1.005));break}
     }
    }
-   this.guidanceLabels.push({node,leader,probability:true,points:anchors});
+   this.guidanceLabels.push({node,leader,probability:true,points:anchors,index:zone.index});
   }
   return result;
  }
  prepareProbability(c,primary,level){
   if(primary.probabilityTrack)return primary.probabilityTrack;
   const path=c.paths.find(path=>path.id===primary.id);
-  if(!path)return null;
+  if(!path?.points.some(point=>point.conditionalDistribution))return null;
   const track=probabilityTrack(c.forecastOrigin,observatoryCone(c,path,level).regions);
   if(!track)return null;
-  const bands=new Map(track.nodes.map(({point})=>{
+  const bands=track.nodes.flatMap(({point})=>{
    const guide=probabilityGuidance(point,level,track);
-   return [point,guide?.zones.map(z=>z.mass/guide.inside[0])];
-  }));
-  const positions=primary.geometry.fill,colors=new Float32Array(positions.length/3*4);
-  const vector=new THREE.Vector3(),measured=new Map();
-  const smooth=(x,a,b)=>{
-   const t=Math.max(0,Math.min(1,(x-a)/(b-a)));
-   return t*t*(3-2*t);
-  };
-  const tint=(left,right,f)=>left.map((value,i)=>value+(right[i]-value)*f);
+   return guide?[{lead:point.forecastLead,mass:guide.zones.map(zone=>zone.mass)}]:[];
+  });
+  if(!bands.length)return null;
+  const positions=primary.geometry.fill,n=positions.length/3,colors=new Float32Array(n*4);
+  const alpha=new Float32Array(n),lead=new Float32Array(n),crossing=new Float32Array(n);
+  const vector=new THREE.Vector3(),measured=new Map(),tintColor=new THREE.Color();
   const shade=(x,y,z)=>{
    const key=[x,y,z].join(',');
    if(measured.has(key))return measured.get(key);
    vector.set(x,y,z).normalize();
-   const {cross,left,right,fraction}=track.at(...track.project(vector));
-   const a=bands.get(left.point),b=bands.get(right.point),lo=a??b,hi=b??a;
-   const mix=lo&&hi?tint(lo,hi,fraction):null;
-   const first=smooth(cross,-guideCut-.035,-guideCut+.035),last=smooth(cross,guideCut-.035,guideCut+.035);
-   const mass=mix?mix[0]*(1-first)+mix[1]*(first-last)+mix[2]*last:1/3;
-   const accent=Math.min(1,Math.max(0,(mass-.19)*2.65));
-   const divider=(1-smooth(Math.min(Math.abs(cross-guideCut),Math.abs(cross+guideCut)),.006,.04))*.085;
-   const color=[.065+accent*.18,.59+accent*.23,.72+accent*.21,.18+accent*.36+divider];
-   measured.set(key,color);
-   return color;
+   const {cross,lead}=track.at(...track.project(vector));
+   const lo=bands.findLast(band=>band.lead<=lead)??bands[0];
+   const hi=bands.find(band=>band.lead>=lead)??bands.at(-1);
+   const time=hi&&lo&&hi!==lo?(lead-lo.lead)/(hi.lead-lo.lead):0;
+   const weights=probabilityBandWeights(cross);
+   const at=band=>band?weights.reduce((sum,weight,i)=>sum+weight*band.mass[i],0):0;
+   const mass=at(lo)*(1-time)+at(hi)*time;
+   const {color,alpha}=probabilityBandColor(mass,tintColor);
+   const value={rgba:[color.r,color.g,color.b,alpha],lead,cross};
+   measured.set(key,value);
+   return value;
   };
-  for(let i=0;i<positions.length;i+=3)colors.set(shade(positions[i],positions[i+1],positions[i+2]),i/3*4);
-  primary.fill.geometry.setAttribute('color',new THREE.BufferAttribute(colors,4));
+  for(let i=0;i<n;i++){
+   const {rgba,lead:time,cross}=shade(positions[3*i],positions[3*i+1],positions[3*i+2]);
+   colors.set(rgba,4*i);alpha[i]=rgba[3];lead[i]=time;crossing[i]=cross;
+  }
+  const attribute=new THREE.BufferAttribute(colors,4).setUsage(THREE.DynamicDrawUsage);
+  primary.fill.geometry.setAttribute('color',attribute);
+  primary.bandVisual={attribute,alpha,lead,crossing};
   return primary.probabilityTrack=track;
+ }
+ zoneAtLocation(vector){
+  const {point,region,zones,track}=this.guide;
+  const location=fromVector(vector),[at,ct]=fieldCoordinates(point,region.bearing,location);
+  if(Math.hypot(at/region.at,ct/region.ct)>1)return null;
+  return {location,zone:zones[track.at(...track.project(vector)).index]};
+ }
+ pickProbability(raycaster){
+  const primary=this.cones[0],guide=this.guide,track=this.guideTrack;
+  if(!track||!primary?.fill)return null;
+  const hit=raycaster.ray.intersectSphere(this.probabilitySurface,new THREE.Vector3());
+  if(!hit)return null;
+  const vector=hit.normalize(),current=guide&&this.zoneAtLocation(vector);
+  if(current)return {point:guide.point,index:current.zone.index};
+  const surface=raycaster.intersectObject(primary.fill,false).find(hit=>
+   hit.point.clone().normalize().dot(raycaster.ray.direction)<0);
+  if(!surface)return null;
+  const location=fromVector(surface.point.clone().normalize());
+  const candidates=primary.data.regions.flatMap(r=>{
+   if(!r.point?.conditionalDistribution||!hasConeRegion(r))return [];
+   const [at,ct]=fieldCoordinates(r.point,r.bearing,location);
+   return [{r,contains:Math.hypot(at/r.at,ct/r.ct)<=1,distance:Math.hypot(at,ct)}];
+  });
+  const nearest=candidates.sort((a,b)=>Number(b.contains)-Number(a.contains)||a.distance-b.distance)[0];
+  if(!nearest)return null;
+  return {point:nearest.r.point,index:track.at(...track.project(vector)).index};
+ }
+ highlightProbability(index=null){
+  const primary=this.cones[0],guide=this.guide;
+  if(!primary?.bandVisual)return;
+  const active=index!=null&&guide,key=active?guide.point.forecastLead+'|'+index:'';
+  if(primary.bandKey===key)return;
+  primary.bandKey=key;
+  const {attribute,alpha,lead,crossing}=primary.bandVisual;
+  for(let i=0;i<alpha.length;i++){
+   let opacity=alpha[i];
+   if(active){
+    const distance=(lead[i]-guide.point.forecastLead)/12;
+    const focus=Math.exp(-distance*distance/2);
+    const amount=probabilityBandWeights(crossing[i])[index];
+    opacity+=focus*((1-opacity)*amount*.19-opacity*(1-amount)*.48);
+   }
+   attribute.array[4*i+3]=opacity;
+  }
+  attribute.needsUpdate=true;
+  for(const label of this.guidanceLabels)label.node.setAttribute('aria-pressed',String(active&&index===label.index));
  }
  hoverProbability(ray){
   if(!this.guide)return '';
   const hit=ray.intersectSphere(this.probabilitySurface,new THREE.Vector3());
-  if(!hit)return '';
-  const {point,region,zones,track,assigned}=this.guide,vector=hit.normalize(),location=fromVector(vector);
-  const [at,ct]=fieldCoordinates(point,region.bearing,location);
-  if(Math.hypot(at/region.at,ct/region.ct)>1)return '';
-  const zone=zones[track.at(...track.project(vector)).index];
+  const match=hit&&this.zoneAtLocation(hit.normalize());
+  if(!match)return '';
+  const {point,region,assigned}=this.guide,{zone,location}=match;
   return zone.name+' · '+guideProbabilityText(zone.range)+(assigned?' assigned probability mass':' raw model probability')+'\n'+
    '+'+point.forecastLead+' h · '+utcLabel(point.time)+'\n'+coordinateText(location)+'\n'+
    'Track direction '+compassHeading({bearing:region.bearing});
@@ -3129,10 +3329,28 @@ class UIController{constructor(){
   a.href=url;a.download='champi-observations-example.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
  };
  this.observationIntake=new ObservationIntake(this,localToken);
- $('import').onclick=()=>$('file').click();$('export').onclick=()=>{let a=document.createElement('a'),url=URL.createObjectURL(new Blob([JSON.stringify(app.currentSource,null,2)],{type:'application/json'}));a.href=url;a.download='typhoon-lab-case.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};this.ray=new THREE.Raycaster();this.mouse=new THREE.Vector2();app.manager.renderer.domElement.addEventListener('pointermove',e=>this.hit(e,false));
- app.manager.renderer.domElement.addEventListener('pointerleave',()=>{
-  $('tooltip').style.display='none';
- });app.manager.renderer.domElement.addEventListener('click',e=>this.hit(e,true))}setView(mode){document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===mode));app.camera.go(mode,mode==='close'&&app.currentPosition?app.currentPosition:app.focus())}analysis(v){if(v)this.showPerformance();else this.navigate('path')}populate(storm){
+ $('import').onclick=()=>$('file').click();$('export').onclick=()=>{let a=document.createElement('a'),url=URL.createObjectURL(new Blob([JSON.stringify(app.currentSource,null,2)],{type:'application/json'}));a.href=url;a.download='typhoon-lab-case.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};this.ray=new THREE.Raycaster();this.mouse=new THREE.Vector2();
+ const map=app.manager.renderer.domElement;
+ map.addEventListener('pointerdown',e=>{
+  if(e.isPrimary)this.mapPress={x:e.clientX,y:e.clientY,moved:false};
+  else if(this.mapPress)this.mapPress.moved=true;
+ });
+ map.addEventListener('pointermove',e=>{
+  if(this.mapPress&&Math.hypot(e.clientX-this.mapPress.x,e.clientY-this.mapPress.y)>8)this.mapPress.moved=true;
+  if(e.pointerType!=='touch')this.hit(e,false);
+ });
+ map.addEventListener('pointercancel',()=>{this.mapPress=null});
+ map.addEventListener('pointerleave',()=>{$('tooltip').style.display='none'});
+ map.addEventListener('click',e=>{
+  const moved=this.mapPress?.moved;this.mapPress=null;
+  if(!moved)this.hit(e,true);
+ });
+ $('scenarioClose').onclick=()=>this.closeScenario(true);
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&this.scenario)this.closeScenario(true)});
+ $('probabilityColorRamp').style.background='linear-gradient(90deg,'+
+  [0,.25,.5].map(mass=>{const {color,alpha}=probabilityBandColor(mass,new THREE.Color());
+   return color.getStyle().replace('rgb','rgba').replace(')',','+alpha+')');}).join(',')+')';
+ }setView(mode){document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===mode));app.camera.go(mode,mode==='close'&&app.currentPosition?app.currentPosition:app.focus())}analysis(v){if(v)this.showPerformance();else this.navigate('path')}populate(storm){
  let select=$('stormSelect');select.replaceChildren();
  for(const name of new Set(app.cases.map(c=>c.storm)))select.add(new Option(name,name));
  if(storm)select.value=storm;
@@ -3504,12 +3722,45 @@ evidence(){
  errors.forEach(([x,y],i)=>{const px=left+i*dx+dx*.15;svg+=`<rect x="${px}" y="${77-x/max*60}" width="${Math.max(2,dx*.26)}" height="${x/max*60}" rx="1" fill="${COL.base}"/><rect x="${px+dx*.3}" y="${77-y/max*60}" width="${Math.max(2,dx*.26)}" height="${y/max*60}" rx="1" fill="${COL.corrected}"/>`;if(!c.replay||i%Math.max(1,Math.ceil(pairs.length/8))===0)svg+=`<text x="${px}" y="94" fill="#9bb5c5" font-size="9">${c.replay?pairs[i][0].time.slice(5,10):'+'+pairs[i][0].forecastLead}</text>`;});out.innerHTML=svg+'</svg>';
  const wins=errors.filter(([x,y])=>y<x).length;$('evidenceNote').textContent=`Orange = Base · cyan = R-ICL · ${wins}/${errors.length} positions improve. ${c.replay?'Every valid-time dot is scored separately.':pairs.length<(a?.points.length??0)?'Only leads with matching observations are scored.':c.windowLead?'Only shown leads included; original predictions unchanged.':'All archived leads included; chart values use original predictions.'}`;
 }
+openScenario(index,trigger=null){
+ const guide=app.region.guide;
+ if(!guide)return;
+ const modelId=app.region.cones[0]?.id;
+ const details=forecastScenario(app.current,guide,index,modelId,app.earth.coastRings);
+ if(!details){this.closeScenario();return}
+ this.scenario={index,trigger:trigger??this.scenario?.trigger,context:this.scenarioContext};
+ $('scenarioContent').innerHTML=scenarioMarkup(details);
+ $('forecastScenario').hidden=false;
+ app.region.highlightProbability(index);
+ $('tooltip').style.display='none';
+ if(trigger)$('scenarioClose').focus({preventScroll:true});
+}
+closeScenario(restoreFocus=false){
+ const trigger=this.scenario?.trigger;
+ this.scenario=null;$('forecastScenario').hidden=true;
+ app.region.highlightProbability();
+ if(restoreFocus&&trigger?.isConnected)trigger.focus({preventScroll:true});
+}
 hit(e,click){
  this.mouse.set(e.clientX/innerWidth*2-1,-e.clientY/innerHeight*2+1);
  this.ray.setFromCamera(this.mouse,app.manager.camera);
  const hit=this.ray.intersectObjects(app.track.nodes.filter(node=>node.visible))
   .find(hit=>hit.point.clone().normalize().dot(app.manager.camera.position.clone().sub(hit.point))>0);
- const tip=$('tooltip'),guidance=hit?'':app.region.hoverProbability(this.ray.ray);
+ const tip=$('tooltip');
+ if(click){
+  if(hit&&hit.object.userData.id!=='observed'){
+   this.inspectForecastNode(hit.object.userData.p);
+   return;
+  }
+  const selected=app.region.pickProbability(this.ray);
+  if(selected){
+   if(selected.point.h!==app.timeline.h)this.inspectForecastNode(selected.point);
+   this.openScenario(selected.index);
+  }else this.closeScenario();
+  return;
+ }
+ const guidance=hit?'':app.region.hoverProbability(this.ray.ray);
+ app.manager.renderer.domElement.style.cursor=hit||guidance?'pointer':'';
  tip.style.display=hit||guidance?'block':'none';
  tip.style.whiteSpace='pre-line';tip.style.left=Math.max(8,Math.min(innerWidth-270,e.clientX+14))+'px';
  tip.style.top=Math.max(8,Math.min(innerHeight-125,e.clientY+14))+'px';
@@ -3525,7 +3776,6 @@ hit(e,click){
  tip.textContent=`${path?this.label(path):'Observed'} · ${utcLabel(p.time)}
 ${coordinateText(p)}
 ${motionText(motion)}${detail?'\n'+detail:''}`;
- if(click&&id!=='observed')this.inspectForecastNode(p);
 }
 update(){
  let camera=app.manager.camera;
@@ -3626,8 +3876,13 @@ class Application{async init(){await stage(0,'Loading forecast archive');const [
   $('guidanceInterpretation').textContent=explanation;$('guidanceNarrative').hidden=!explanation;
   $('guidanceDiscussion').textContent=guide?explanation+' Inside '+guideProbabilityText(guide.inside)+' · outside '+guideProbabilityText(guide.outside)+'.':'';
   $('guidanceDiscussion').hidden=!explanation;
-  $('guidanceLegend').hidden=!guide;
-  $('guidanceLegend').textContent=guide?(guide.assigned?'Assigned mass':'Raw probability')+' · +'+guide.point.forecastLead+' h':'';
+  $('guidanceLegend').hidden=!this.region.guideTrack;$('probabilityColorLegend').hidden=!this.region.guideTrack;
+  this.ui.scenarioContext=[this.current.stormId,this.current.issue,this.current.branch,model,level,this.ui.desk].join('|');
+  if(this.ui.scenario){
+   if(guide&&!this.timeline.play&&this.ui.scenario.context===this.ui.scenarioContext)this.ui.openScenario(this.ui.scenario.index);
+   else this.ui.closeScenario();
+  }
+  $('guidanceLegend').textContent=guide?(guide.assigned?'Assigned mass':'Raw probability')+' · +'+guide.point.forecastLead+' h':'Probability bands';
  }
 
  if(metrics)this.ui.metrics();
