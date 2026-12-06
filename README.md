@@ -17,6 +17,8 @@ The forecast map restores the short-lead storm-adaptive calibration from `b428a9
 
 Full Benchmark retains the conditional-distribution and track-aligned calibration studies. The [paired comparison CSV](conditional-cone-comparison.csv) covers four storms, individual leads and the 24, 48 and 72-hour windows. The [CHAMPI diagnostic](champi-cone-diagnosis.csv) reports scales, ranks, sample counts, cross-track widths and area by six-hour lead. Total areas are numerical spherical-projection unions.
 
+At the selected lead, **Probability Guidance** integrates the conditional density over three approximately equal-area portions of the displayed local ellipse. Zone percentages use the full model probability scale. Finite grid tails and capped density cells are tracked separately. **Model Insights** pairs forecasts within the current issue and window. Paper Results and Full Benchmark retain their own evaluation scopes.
+
 ## Source and preview
 
 The site runs in a browser with WebGL. It is static and is served from the repository root by GitHub Pages. To preview it locally, run `python3 -m http.server 8000` from this directory and open `http://127.0.0.1:8000/`.

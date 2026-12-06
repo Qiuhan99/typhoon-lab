@@ -186,6 +186,36 @@ body[data-page=methodology] #mapReference,body.performanceMode #mapReference,#ma
 .map-intensity{background:#d4eaf0;color:#103140;border-radius:5px;padding:1px 4px;margin-right:5px;font-weight:700}
 #coneExplanation{font-size:11px;line-height:1.45;color:#a9c6d7}
 @media(max-width:1050px){#mapReference,body[data-page=insights] #mapReference{right:10px;top:155px}}
+#guidanceLabels{position:absolute;inset:0;pointer-events:none;z-index:1}
+.guidance-label{color:#c7f7ff;background:#09252def;border-color:#57bed080;font-variant-numeric:tabular-nums;font-weight:720;white-space:nowrap;font-size:12px}
+.guidance-label.likely{color:#e5feff;border-color:#a2f5ff;background:#104456}
+.guidance-leader{background:#9ce4ef9e}
+.guidance-caption{font-size:11px;color:#91b4c4;margin:5px 0}
+.guidance-values{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0}
+.guidance-values>div{padding:6px;background:#0d2f40;border:1px solid #477b8b70;border-radius:5px}
+.guidance-values dt{font-size:10px;color:#adcfdb}
+.guidance-values dd{font-weight:720;margin:2px 0 0;color:#b9f6fe;font-variant-numeric:tabular-nums}
+.guidance-zones{list-style:none;margin:3px 0 8px;padding:0;font-size:11px}
+.guidance-zones li{display:flex;justify-content:space-between;gap:4px;padding:4px 0;border-bottom:1px solid #4264714a}
+.guidance-zones li.likely{color:#aaf5ff}.guidance-zones small{display:block;font-size:9px;color:#8fb9c7}
+#guidancePanel{margin-top:12px;border-top:1px solid #4b6274;padding-top:9px}
+#guidancePanel h3{margin:0;font-size:13px}
+#guidanceInterpretation,#guidanceDiscussion{font-size:11px;line-height:1.45;color:#c2e4ed}
+body[data-page=methodology] #guidanceLabels,body.performanceMode #guidanceLabels{display:none}
+#caseInsights>section{border-bottom:1px solid #47718655;padding:9px 0}
+#caseInsights>section h3{font-size:13px;margin:0 0 6px;letter-spacing:0}
+#caseInsights .row{gap:6px;align-items:center}#insightLead{width:auto}
+#caseInsights details,#fullBenchmark{margin-top:9px}
+.insight-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+.insight-cards>div{padding:7px;display:grid;gap:4px;background:#0d2d3b;border:1px solid #537c8c65;border-radius:5px}
+.insight-cards strong{color:#bbf4fc;font-size:13px}.insight-cards span{font-size:9px;color:#a9c5d4}
+.insight-cards strong.negative{color:#efad8e}
+#insightErrors svg,#insightSkill svg{display:block;width:100%;overflow:visible}
+#insightErrors g:focus,#insightSkill g:focus{outline:none;filter:brightness(1.25)}
+.efficiency-bars{display:grid;gap:5px}.efficiency-bars>div{display:grid;grid-template-columns:1fr auto;gap:4px;font-size:11px}
+.efficiency-bars i{height:4px;border-radius:3px;grid-column:1/-1}
+.efficiency-bars small{grid-column:1/-1;color:#a4becd}
+.benchmark-node{margin:12px 0}
 #mapLegend span{display:flex;align-items:center;gap:5px}
 #mapLegend [hidden]{display:none}
 #mapLegend i{display:inline-block;width:15px;height:3px}
@@ -245,7 +275,7 @@ body[data-page=models] #mapLegend{bottom:195px}
  <div id="legacyDiagnostics"><h2 id="stormName">CHAMPI</h2><div id="position" class="position"></div><div id="currentTime" class="muted mini"></div><div id="branch"></div><div id="stormSummary"></div><div id="detail"></div></div>
 </aside>
 <div id="mapLegend" aria-label="Map legend">
- <span><i class="legend-r"></i>R-ICL forecast</span><span><i class="legend-b"></i>TabPFN Base</span><span><i class="legend-o"></i>Observed</span><span id="windLegend" hidden>Observed wind radii</span><span id="legendRegion"><i class="legend-c" id="coneSwatch"></i><span id="legendRegionText">Centre uncertainty</span></span>
+ <span><i class="legend-r"></i>R-ICL forecast</span><span><i class="legend-b"></i>TabPFN Base</span><span><i class="legend-o"></i>Observed</span><span id="guidanceLegend" hidden>Model probability</span><span id="windLegend" hidden>Observed wind radii</span><span id="legendRegion"><i class="legend-c" id="coneSwatch"></i><span id="legendRegionText">Centre uncertainty</span></span>
 </div>
 <div id="mapReference" data-available="false" role="img" aria-label="Local map scale and geographic north">
  <div id="mapNorth"><span>N</span><span id="compassNeedle">▲</span></div>
@@ -256,7 +286,7 @@ body[data-page=models] #mapLegend{bottom:195px}
  <h2 id="discussionTitle">Forecast Discussion</h2>
  <h3 class="section-subtitle">Key Messages</h3>
  <ul class="key-messages" aria-label="Key Messages"><li id="primaryDiscussion"></li>
- <li id="outlookDiscussion"></li><li id="turnDiscussion" class="forecast-tendency"></li><li id="longDiscussion"></li><li id="uncertaintyDiscussion"></li></ul>
+ <li id="outlookDiscussion"></li><li id="turnDiscussion" class="forecast-tendency"></li><li id="longDiscussion"></li><li id="uncertaintyDiscussion"></li><li id="guidanceDiscussion" hidden></li></ul>
  <details id="regionalDiscussion"><summary>Regional Outlook</summary><ul id="regionalMessages"></ul></details>
  <details id="positionDiscussion"><summary>Forecast Positions</summary><div id="forecastPositions"></div></details>
  <button id="bulletinOpen" type="button">Read forecast bulletin</button>
@@ -268,20 +298,24 @@ body[data-page=models] #mapLegend{bottom:195px}
  <p id="featuredNote" class="mini muted"></p><button id="showFeatured" type="button" hidden>Return to the paper case</button>
 </section>
 <section id="caseInsights" aria-labelledby="caseInsightsTitle" hidden>
- <h2 id="caseInsightsTitle">Same-issue model comparison</h2>
+ <h2 id="caseInsightsTitle">Scientific Performance Dashboard</h2>
+ <p class="mini muted" id="insightScope"></p>
+ <section><h3>Research Highlights</h3><div id="insightHighlights" class="insight-cards"></div></section>
+ <section><h3>Error Growth Analysis</h3><div class="chart-legend"><span><i style="background:#f4a261"></i>Base</span><span><i style="background:#35d9ed"></i>R-ICL</span></div><div id="insightErrors"></div></section>
+ <section><h3>Forecast Skill</h3><p class="mini muted">Positive bars indicate lower position error with R-ICL.</p><div id="insightSkill"></div></section>
+ <section><h3>Residual Correction Lens</h3><div class="row"><label><input id="insightLens" type="checkbox"> Show arrow on map</label><select id="insightLead" aria-label="Correction lead"></select></div>
+ <p id="insightCorrection" class="mini muted"></p></section>
+ <section><h3>Conformal Efficiency</h3><div id="efficiencyChart"></div></section>
+ <section><h3>Scientific Interpretation</h3><p id="insightInterpretation" class="mini"></p></section>
+ <details id="multiModelDetails"><summary>Same-issue model comparison</summary>
  <p id="caseComparisonScope" class="mini muted"></p>
  <div class="performance-table"><table aria-label="Model scores on common verifying targets">
   <thead><tr><th>Model / cone</th><th>Position<br>km</th><th>Heading<br>°</th><th>Coverage</th><th>Mean area<br>km²</th><th>Paired<br>N</th></tr></thead>
   <tbody id="caseComparisonRows"></tbody></table></div>
  <p id="caseNotesSource" class="mini muted"></p>
  <button id="compareCones" type="button">Compare Base and R-ICL cones</button>
- <section id="turnVerification" aria-labelledby="turnTitle">
-  <h2 id="turnTitle">Motion Regime Analysis</h2><p id="caseVerification"></p>
-  <div class="performance-table"><table aria-label="Track heading and recurvature diagnostics">
-  <thead><tr><th>Model</th><th>Heading</th><th>Speed<br>km/h</th><th>Turn</th><th>Onset lag</th><th>AT / CT<br>km</th></tr></thead>
-  <tbody id="turnRows"></tbody></table></div>
-  <p class="mini muted">Turn compares the two incoming 6 h segments. Onset lag uses the 12 h dwell sensitivity rule for a westward-to-northward transition. Negative lag means early. AT / CT is relative to observed motion, positive ahead / right.</p>
- </section>
+ </details>
+ <details id="paperInsights"><summary>Paper Results</summary><p id="paperInsightsText" class="mini muted"></p></details>
  <button id="fullBenchmark" type="button">Full Benchmark &amp; Research Archive</button>
 </section>
 <button id="performanceBack" type="button" hidden>Back to performance charts</button><div id="comparisonAlignment" role="status" hidden></div><section id="uncertaintyExplorer" aria-labelledby="uncertaintyTitle">
@@ -292,6 +326,8 @@ body[data-page=models] #mapLegend{bottom:195px}
  </div>
  <label>Model<select id="regionModel" aria-label="Conformal cone model"><option value="corrected">TabPFN · R-ICL</option></select></label>
  <div id="regionReadout" aria-label="Adaptive Conformal Cone statistics" aria-live="polite"></div>
+ <section id="guidancePanel" aria-labelledby="guidanceTitle"><h3 id="guidanceTitle">Probability Guidance</h3>
+ <div id="guidanceReadout"></div><div id="guidanceNarrative" hidden><h4 class="section-subtitle">Forecast Interpretation</h4><p id="guidanceInterpretation"></p></div></section>
  <details id="coneExplanation"><summary>How to read the cone</summary><p>Nominal coverage is the target used when ranking earlier verified errors. Empirical coverage is the share of matching fixes inside their own six-hour regions. The cone follows uncertainty in the cyclone center. Wind extent is a separate observed layer.</p></details>
 </section><div class="forecast-actions"><button id="observationsOpen" type="button">New storm data</button><button id="quickOpen" type="button">Quick Start</button><button id="import" type="button">Import research forecast</button></div>
 <details id="mapLayers"><summary>Map Layers</summary><div class="layers"><label><input id="observed" type="checkbox" checked> Observed track</label><label><input id="windRadii" type="checkbox"> Observed wind radii <small id="windNote"></small></label></div></details>
@@ -304,8 +340,9 @@ body[data-page=models] #mapLegend{bottom:195px}
  <div class="eyebrow">Tabular Foundation Models</div><h2 id="methodologyTitle">Forecast methodology</h2>
  <div class="method-grid">
   <article><h3>TabPFN Base</h3><p>Recent storm-centre records form the first in-context dataset. TabPFN predicts the future centre coordinates for each forecast lead.</p></article>
-  <article><h3>Residual In-Context Learning</h3><p>A second TabPFN learns from completed out-of-sample residuals. It predicts a coordinate correction that is added to the Base forecast.</p></article>
-  <article><h3>Predictive uncertainty</h3><p>R-ICL adds joint residual samples from the second TabPFN to the Base median. The Adaptive Conformal Cone adapts along-track and cross-track scales using earlier verified errors. Each model uses its own historical forecasts for calibration. The cone connects those regions for the cyclone center.</p></article>
+  <article><h3>Residual In-Context Learning</h3><p>A second TabPFN learns from completed out-of-sample residuals. Its conditional median corrects the Base forecast. Paired position errors measure predictive accuracy at each lead.</p></article>
+  <article><h3>Conditional distribution learning</h3><p>The second TabPFN supplies conditional residual quantiles for each coordinate. Historical residual dependence couples the quantiles into joint draws, which are added once to the Base median. The archived density estimates model probability in three directional zones at the selected lead. The grid tail is reported separately.</p></article>
+  <article><h3>Conformal reliability and efficiency</h3><p>The Adaptive Conformal Cone uses each model's earlier verified along-track and cross-track errors. Nominal coverage sets the historical calibration rank. Model probability guidance integrates the conditional distribution over these same local regions. Model Insights compares area and empirical coverage on matched verifying fixes.</p></article>
   <article><h3>Verification</h3><p>Model Insights matches issue, lead and verifying time. Forecast Discussion uses issued tracks and information available through the forecast cutoff. Archived best-track replay uses fix times as availability proxies.</p></article>
  </div>
  <p class="method-links"><a href="https://www.nhc.noaa.gov/experimental/cone/">NHC experimental forecast cone</a><a href="https://www.nhc.noaa.gov/aboutnhcprod.shtml">NHC advisory structure</a><a href="https://www.hko.gov.hk/en/wxinfo/currwx/tc_gis.htm">HKO track information</a></p>
@@ -366,8 +403,17 @@ body[data-page=models] #mapLegend{bottom:195px}
  <a href="./champi-cone-diagnosis.csv" download>CHAMPI six-hour cone diagnostics · CSV</a><br>
  <a href="./paper-cone-calibration.csv" download>Historical calibration audit · CSV</a></p>
  <div class="performance-bottom"><article><div class="row"><h3>All forecast leads</h3><span class="muted">Select a lead to inspect</span></div><div class="performance-table"><table><thead><tr><th scope="col">Lead</th><th scope="col">Paired N</th><th scope="col">Base · km</th><th scope="col">R-ICL · km</th><th scope="col">Error reduction</th></tr></thead><tbody id="performanceRows"></tbody></table></div></article><aside id="performanceDetail"></aside></div>
- <details id="performanceOverview"><summary>Four-storm overview · all archived leads</summary><div class="performance-table"><table><thead><tr><th>Storm</th><th>Paired N</th><th>Base · km</th><th>R-ICL · km</th><th>Error reduction</th></tr></thead><tbody id="performanceStormRows"></tbody></table></div></details>
-</section><div id="mapLabels"></div><div id="fieldLabels" aria-hidden="true"></div><div class="panel evidence" id="evidence"><div class="row"><span class="eyebrow">Paired position error · every archived node</span><button id="hideEvidence">Show chart</button></div><div id="evidencePlot" hidden></div><div id="evidenceNote" hidden class="mini muted"></div></div>
+ <details class="benchmark-node"><summary>Current case · detailed node diagnostic</summary>
+ <section id="turnVerification" aria-labelledby="turnTitle">
+  <h2 id="turnTitle">Motion Regime Analysis</h2><p id="caseVerification"></p>
+  <div class="performance-table"><table aria-label="Track heading and recurvature diagnostics">
+  <thead><tr><th>Model</th><th>Heading</th><th>Speed<br>km/h</th><th>Turn</th><th>Onset lag</th><th>AT / CT<br>km</th></tr></thead>
+  <tbody id="turnRows"></tbody></table></div>
+  <p class="mini muted">Turn compares the two incoming 6 h segments. Onset lag uses the 12 h dwell sensitivity rule for a westward-to-northward transition. Negative lag means early. AT / CT is relative to observed motion, positive ahead / right.</p>
+ </section>
+</details>
+<details id="performanceOverview"><summary>Four-storm overview · all archived leads</summary><div class="performance-table"><table><thead><tr><th>Storm</th><th>Paired N</th><th>Base · km</th><th>R-ICL · km</th><th>Error reduction</th></tr></thead><tbody id="performanceStormRows"></tbody></table></div></details>
+</section><div id="mapLabels"></div><div id="fieldLabels" aria-hidden="true"></div><div id="guidanceLabels" aria-hidden="true"></div><div class="panel evidence" id="evidence"><div class="row"><span class="eyebrow">Paired position error · every archived node</span><button id="hideEvidence">Show chart</button></div><div id="evidencePlot" hidden></div><div id="evidenceNote" hidden class="mini muted"></div></div>
 <div class="panel metrics" id="metrics">
  <div class="row"><h3>MULTI-MODEL COMMON SAMPLE</h3><button id="closeMetrics" aria-label="Close scientific analysis" style="padding:0 7px">×</button></div>
  <table><thead><tr><th>Model</th><th>Error · km</th><th>Coverage</th><th>Area · km²</th></tr></thead><tbody id="metricRows"></tbody></table>
@@ -375,4 +421,4 @@ body[data-page=models] #mapLegend{bottom:195px}
 </div>
 <div class="help">Drag to orbit · Scroll to zoom · Right-drag to pan · Select a forecast point</div><div id="fps"></div><div id="regionBadge"></div><button id="introSkip">Skip introduction</button><div id="tooltip"></div><div class="panel timeline"><div class="top"><button id="play" aria-label="Play timeline">▶</button><button id="resetTime">↤</button><select id="speed"><option value="3">3 h/s</option><option value="6" selected>6 h/s</option><option value="12">12 h/s</option></select><span id="clock"></span><span class="badge" id="leadBadge"></span><span id="forecastClockScope" class="muted mini" style="margin-left:auto">ARCHIVED FORECAST · UTC</span></div><input id="time" aria-label="Forecast lead time" type="range" min="0" max="72" step="0.1" value="72"><div class="ticks" id="ticks"></div></div>
 
-<script type="module" src="./assets/app.mjs?v=fb79142c0c22"></script></body></html>
+<script type="module" src="./assets/app.mjs?v=670d2fb449b5"></script></body></html>
