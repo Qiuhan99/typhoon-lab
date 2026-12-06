@@ -263,13 +263,15 @@ class TrackRenderer{
  load(c,colors){disposeGroup(this.group);disposeGroup(this.currentGroup);disposeGroup(this.guides);this.nodes=[];this.lines=[];this.currentKey='';this.guideKey='';
  const size=c.windowLead?Math.max(.2,Math.min(1,c.windowLead/36)):1;
  const add=(points,id,color,context=false)=>{
-  if(!points.length)return;const observed=id==='observed',extra=!['base','corrected','observed'].includes(id),radius=observed?1.012:1.009;
+  if(!points.length)return;
+  const observed=id==='observed',extra=!['base','corrected','observed'].includes(id),radius=observed?1.012:1.009;
+  const archivedModel=extra&&c.experiment==='direct_vector_feedback_v1';
   const differences=points.slice(1).map((p,i)=>p.h-points[i].h).filter(x=>x>0),step=Math.min(...differences,Infinity),chunks=[];let chunk=[];
   for(let i=0;i<points.length;i++){
    const p=points[i],gap=i&&(observed||c.replay||c.mode==='paper'||c.experiment==='cv_sensitivity')&&p.h-points[i-1].h>step*1.5;
    if(gap){chunks.push(chunk);chunk=[]}chunk.push(p);
    if(context)continue;
-   const node=new THREE.Mesh(new THREE.SphereGeometry(size*(observed?.00115:extra?.0012:.0016),10,8),new THREE.MeshBasicMaterial({color,transparent:true,opacity:extra?.65:1}));node.position.copy(GeoProjection.v(p.lat,p.lon,radius+.001));node.userData={p,id};node.renderOrder=observed?9:8;this.nodes.push(node);this.group.add(node);
+   const node=new THREE.Mesh(new THREE.SphereGeometry(size*(observed?.00115:archivedModel?.00145:extra?.0012:.0016),10,8),new THREE.MeshBasicMaterial({color,transparent:true,opacity:extra?.65:1}));node.position.copy(GeoProjection.v(p.lat,p.lon,radius+.001));node.userData={p,id};node.renderOrder=observed?9:8;this.nodes.push(node);this.group.add(node);
   }chunks.push(chunk);
   if(c.replay&&!observed)return;
   for(const ps of chunks){if(ps.length<2)continue;const smooth=$('smoothPaths').checked&&!c.replay&&!context,curve=new ForecastCurve(ps,smooth,radius),segments=(ps.length-1)*24,times=[];
@@ -280,7 +282,7 @@ class TrackRenderer{
     line.computeLineDistances();line.renderOrder=7;line.userData={id,times,context};this.lines.push(line);this.group.add(line);
     continue;
    }
-   const geo=new THREE.TubeGeometry(curve,segments,size*(context?.00022:observed?.0008:extra?.0003:.00076),5,false),line=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({color,transparent:true,opacity:context?.18:extra?.58:observed?1:.97,depthWrite:false}));line.renderOrder=context?3:observed?9:7;line.userData={id,times,context};this.lines.push(line);this.group.add(line);
+   const geo=new THREE.TubeGeometry(curve,segments,size*(context?.00022:observed?.0008:archivedModel?.00055:extra?.0003:.00076),5,false),line=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({color,transparent:true,opacity:context?.18:archivedModel?.86:extra?.58:observed?1:.97,depthWrite:false}));line.renderOrder=context?3:observed?9:7;line.userData={id,times,context};this.lines.push(line);this.group.add(line);
    if(!observed){const ghost=new THREE.Mesh(geo.clone(),new THREE.MeshBasicMaterial({color,transparent:true,opacity:c.landCheck?.length?(extra?.43:.65):.14,depthWrite:false}));ghost.userData={id,ghost:true};ghost.renderOrder=5;this.lines.push(ghost);this.group.add(ghost)}
   }
  };
@@ -3538,7 +3540,18 @@ openResearchArchive(view){
 }
 syncNavigation(c){
  this.setDesk(this.desk||'forecast');
- $('paperCaseName').textContent=c.paperFigure?'Paper case · 21 Oct, 12 UTC':'Issued '+utcLabel(c.issue);
+ const archived=this.view==='later'&&c.experiment==='direct_vector_feedback_v1';
+ $('paperCaseName').textContent=c.paperFigure?'Paper case · 21 Oct, 12 UTC':
+  (archived?'Later forecast archive · ':'Issued ')+utcLabel(c.issue);
+ $('archiveTracks').hidden=!archived||c.paths.length<=2;
+ if(archived){
+  const key=[c.stormId,c.experiment,c.issue].join('|');
+  if(this.archiveTrackCase!==key){
+   this.archiveTrackCase=key;
+   for(const path of c.paths)this.visible.add(path.id);
+   $('mapLayers').open=true;
+  }
+ }else this.archiveTrackCase=null;
  $('performanceBack').hidden=true;
  $('leadFocus').replaceChildren();
  for(const h of [24,48,72]){
@@ -3625,7 +3638,7 @@ navigate(view,issue){
  this.closeDeskPanels();
  if(['models','later'].includes(view))this.setDesk('models');
  this.view=view;if(view==='reference')$('smoothPaths').checked=false;
- $('singleIssue').checked=false;this.visible=new Set(['observed','base','corrected']);$('metrics').classList.remove('show');
+ $('singleIssue').checked=false;this.archiveTrackCase=null;this.visible=new Set(['observed','base','corrected']);$('metrics').classList.remove('show');
  this.issues('view');
  if(preserveH!=null&&app.currentSource.issue===issue){app.timeline.h=Math.min(preserveH,app.timeline.max);app.timeline.render();app.changed(false)}
 }
@@ -3656,8 +3669,7 @@ issues(reason='storm'){
  $('modeHelp').textContent=view==='imported'?'Imported forecast runs. Region membership uses the observed position at the same valid time.':view==='reference'?'The exact chronological-middle issue used in the paper figure: 21 Oct, 12 UTC. Original nodes and straight connectors.':view==='showcase'?'One selected issued forecast. Use Forecast window to inspect shorter leads; the full 72 h case remains available.':view==='later'?'Later eight-model archive through 29 October. NOAA/CIRA Track History verifies +6 h. Later leads have no matched fixes.':view==='issue'?'One issued forecast from the paper archive. Inspect its full track or choose a shorter window.':'Compare archived models at common issue, valid time and lead. Independent experiments are labelled separately.';
  if(select.options.length){
   const chosen=app.cases[+select.value];
-  if(['models','later'].includes(view))
-   for(const path of chosen.paths.filter(path=>path.protocol))this.visible.add(path.id);
+  if(view==='models')for(const path of chosen.paths.filter(path=>path.protocol))this.visible.add(path.id);
   app.load(+select.value);
  }
 }
@@ -3727,11 +3739,42 @@ load(c){
   if(this.view==='later'&&!this.laterExplanationSeen){this.laterExplanationSeen=true;$('archiveDialog').showModal()}
  }
  $('detail').textContent='';
- $('stormName').textContent=c.storm;$('branch').textContent=displayBranch(c.branch);$('models').replaceChildren();$('others').replaceChildren();let count=0;for(let p of c.paths){if(!this.colors[p.id])this.colors[p.id]=palette[count++%palette.length];let label=document.createElement('label'),input=document.createElement('input'),sw=document.createElement('span'),text=document.createElement('span');input.type='checkbox';input.checked=this.visible.has(p.id);input.onchange=()=>{input.checked?this.visible.add(p.id):this.visible.delete(p.id);app.changed()};sw.className='swatch';sw.style.background=this.colors[p.id];text.textContent=this.label(p);label.append(input,sw,text);(['base','corrected'].includes(p.id)?$('models'):$('others')).append(label)}$('others').parentElement.open=c.paths.length>2&&c.paths.length<12;$('moreTitle').textContent=`Other forecasts (${c.paths.filter(p=>!['base','corrected'].includes(p.id)).length})`;
+ $('stormName').textContent=c.storm;$('branch').textContent=displayBranch(c.branch);
+ this.renderTrackLayers(c);
  const windStatus=currentStormStatus(c);
  $('windRadii').disabled=!windStatus?.windRadii;
  $('windNote').textContent=windStatus?.windRadii?'('+Object.keys(windStatus.windRadii).join(' / ')+' kt)':'Unavailable at issue time';
  this.metrics();this.evidence();document.querySelector('.right').scrollTop=0;document.querySelector('.left').scrollTop=0;
+}
+renderTrackLayers(c){
+ const archiveColors={'Chronos-Bolt-small':'#c39be4','Chronos-2':'#e3c775','Moirai-1.1-R-small':'#ee91ac',
+  'ATCF:CMC / TECHNUM 03':'#88b7e6','ATCF:NGX / TECHNUM 03':'#b7d481','ATCF:UKM / TECHNUM 03':'#78d4ad'};
+ const archive=!$('archiveTracks').hidden,extra=$('others'),archived=$('archiveTrackToggles');
+ const modelList=$('models');
+ this.trackToggles=new Map();
+ for(const list of [modelList,extra,archived])list.replaceChildren();
+ let colorIndex=0;
+ for(const path of c.paths){
+  const archiveColor=archive&&archiveColors[path.id];
+  if(archiveColor)this.colors[path.id]=archiveColor;
+  else if(!this.colors[path.id])this.colors[path.id]=palette[colorIndex++%palette.length];
+  const primary=['base','corrected'].includes(path.id),container=primary?modelList:archive?archived:extra;
+  const label=document.createElement('label'),input=document.createElement('input'),
+   swatch=document.createElement('span'),text=document.createElement('span');
+  input.type='checkbox';input.checked=this.visible.has(path.id);
+  this.trackToggles.set(path.id,input);
+  input.onchange=()=>{if(input.checked)this.visible.add(path.id);else this.visible.delete(path.id);app.changed()};
+  swatch.className='swatch';swatch.style.background=this.colors[path.id];
+  text.textContent=this.label(path);label.append(input,swatch,text);
+  if(archive&&!primary){
+   const end=document.createElement('span');
+   end.className='track-end';end.textContent='+'+path.points.at(-1).forecastLead+' h';
+   end.title='Last displayed forecast lead';label.append(end);
+  }
+  container.append(label);
+ }
+ extra.parentElement.open=c.paths.length>2&&c.paths.length<12;
+ $('moreTitle').textContent='Other forecasts ('+c.paths.filter(p=>!['base','corrected'].includes(p.id)).length+')';
 }
 updateConeChoices(c){
  const select=$('regionModel'),level=+$('level').value;
@@ -3748,14 +3791,18 @@ updateConeChoices(c){
  $('compareCones').disabled=!['corrected','base'].every(id=>ids.includes(id));
  select.value=ids.includes(this.coneModel)||this.coneModel==='both'?this.coneModel:select.options[0].value;
  this.coneModel=select.value;
- if(ids.includes(this.coneModel))this.visible.add(this.coneModel);
+ if(ids.includes(this.coneModel)&&this.view!=='later')this.visible.add(this.coneModel);
 }
 selectCone(id){
  const path=app.current.paths.find(path=>path.id===id);
  if(id!=='both'&&(!path||!observatoryCone(app.current,path,+$('level').value).regions.some(hasConeRegion)))return;
- if(this.coneModel&&!['corrected','base','both',id].includes(this.coneModel))this.visible.delete(this.coneModel);
+ if(this.view!=='later'&&this.coneModel&&!['corrected','base','both',id].includes(this.coneModel))this.visible.delete(this.coneModel);
  this.coneModel=id;
- for(const model of id==='both'?['corrected','base']:[id])this.visible.add(model);
+ for(const model of id==='both'?['corrected','base']:[id]){
+  this.visible.add(model);
+  const control=this.trackToggles?.get(model);
+  if(control)control.checked=true;
+ }
  $('regionModel').value=id;$('regions').checked=true;
  app.changed(false);app.frame();
 }
@@ -3983,7 +4030,7 @@ class Application{async init(){await stage(0,'Loading forecast archive');const [
  }
  if(!presets.children.length&&!$('otherWindows').hidden){$('otherWindows').open=true;$('advancedSettings').open=true;}
  this.current=ForecastViews.window(raw,picker.value);$('issueSelect').value=i;this.regionKey=null;this.readoutKey=null;this.guidanceKey=null;this.timeline.set(this.current);this.ui.load(this.current);this.track.load(this.current,this.ui.colors);this.ui.dashboard?.update(this.current,activePlaybackPoint(this.current,this.timeline.h),true);this.changed();this.frame()}frame(){this.camera.fit(this.current,this.ui.visible)}changed(metrics=true){
- this.track.update($('regions').checked?this.timeline.max:this.timeline.h,this.ui.visible);
+ this.track.update($('regions').checked||this.ui.view==='later'?this.timeline.max:this.timeline.h,this.ui.visible);
  const active=activePlaybackPoint(this.current,this.timeline.h),h=active?.h;
  const model=this.ui.coneModel??'corrected';
  const key=[this.current.issue,this.current.branch,$('level').value,$('regions').checked,model].join('|');
